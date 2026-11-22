@@ -9,7 +9,16 @@ const earlyTrackFocus = `(() => {
   function currentList(link) {
     const list = link?.closest('ol[data-release-tracks]') || link?.closest('[data-directory-record-links]');
     const route = list?.dataset.releaseTracks || list?.dataset.directoryRecordLinks;
-    return route === location.pathname || route === location.pathname + location.search ? list : null;
+    if (route === location.pathname || route === location.pathname + location.search) return list;
+    if (!list?.dataset.directoryRecordLinks) return null;
+    // A native GET form emits its hidden filters before q. The directory
+    // serializes q before format, but both URLs select the same records.
+    const expected = new URL(route, location.origin);
+    const actual = new URL(location.href);
+    if (expected.origin !== actual.origin || expected.pathname !== actual.pathname) return null;
+    expected.searchParams.sort();
+    actual.searchParams.sort();
+    return expected.search === actual.search ? list : null;
   }
   function remember(event) {
     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -24,13 +33,14 @@ const earlyTrackFocus = `(() => {
     if (url.origin !== location.origin || url.pathname !== '/' || url.searchParams.get('returnTo') !== target || url.searchParams.get(kind) !== id) return;
     try {
       let state = history.state;
+      let path = location.pathname + location.search;
       if (list.dataset.directoryRecordLinks) {
-        const path = location.pathname + location.search;
+        path = listRoute;
         state = {...state,memberWorkFocus:{path,key:link.dataset.memberWorkTrigger},artistScroll:{path,y:window.scrollY}};
         const prior = state.timelineReturn;
-        if (prior?.path === path && (prior.identity?.eventId !== link.dataset.timelineEventTrigger || prior.identity?.kind !== kind || prior.identity?.targetId !== id)) delete state.timelineReturn;
+        if (prior?.path === location.pathname + location.search && (prior.identity?.eventId !== link.dataset.timelineEventTrigger || prior.identity?.kind !== kind || prior.identity?.targetId !== id)) delete state.timelineReturn;
       }
-      history.replaceState(state, '', location.pathname + location.search + '#' + link.id);
+      history.replaceState(state, '', path + '#' + link.id);
       link.referrerPolicy = 'same-origin';
     } catch { link.referrerPolicy = 'no-referrer'; }
   }

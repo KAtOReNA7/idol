@@ -28,17 +28,19 @@ function RecordLink({work,stage=false,returnTo,children,...props}:{
     referrerPolicy="no-referrer">{children}</a>;
 }
 
-function MovieCard({record,live,returnTo}:{record:DirectoryWork; live?:Work; returnTo:string}) {
+function MovieCard({record,live,returnTo,salon}:{record:DirectoryWork; live?:Work; returnTo:string;salon:boolean}) {
   const title=record.song||record.name;
   const poster=publicMvCover(record.id,record.videoId)?.src ?? (record.videoId?'https://i.ytimg.com/vi/'+record.videoId+'/hqdefault.jpg':undefined);
   return <article className="nx-directory-movie" data-work-id={record.id}>
     <RecordLink work={record} returnTo={returnTo} className="nx-directory-movie-link">
       <div className="nx-directory-cover"><ReliableImage src={poster} alt={title+' · 视频封面'} identityKey={'work:'+record.id+':thumbnail'}
         width={416} height={234} referrerPolicy="no-referrer" loading="lazy" fallback={<span>{title}</span>}/></div>
-      <div className="nx-directory-movie-copy"><h2>{title}</h2><p>{[record.releaseDate,record.version||record.videoType].filter(Boolean).join(' · ')}</p></div>
+      <div className="nx-directory-movie-copy">{salon&&<time dateTime={record.releaseDate}>{record.releaseDate}</time>}<h2>{title}</h2>
+        <p>{[!salon&&record.releaseDate,record.version||record.videoType].filter(Boolean).join(' · ')}</p></div>
     </RecordLink>
     {live&&<p className="nx-directory-score">我的 MV 分 <strong>{artistWorkScoreLabel(live.score)}{live.score===null?'':' / 10'}</strong></p>}
-    {record.stage&&<RecordLink work={record} stage returnTo={returnTo} className="nx-directory-stage-link" aria-label={title+' · '+record.stage.title}>
+    {record.stage&&<RecordLink work={record} stage returnTo={returnTo} className="nx-directory-stage-link"
+      aria-label={title+' · '+(record.stage.viewOnly?'查看其他现场':'看舞台')+' · '+record.stage.title}>
       {record.stage.viewOnly?'查看其他现场':'看舞台'}<span aria-hidden="true"> ↗</span></RecordLink>}
   </article>;
 }
@@ -54,12 +56,15 @@ function PerformanceCard({group,returnTo,ownerWorks}:{group:ReturnType<typeof di
       <div className="nx-directory-program"><h2>{stage.title}</h2><p>{[stage.channel,stage.date,stage.kind].filter(Boolean).join(' · ')}</p>
         {stage.viewOnly&&<span>其他现场 · 仅供观看</span>}</div>
     </RecordLink>
-    <div className="nx-directory-related"><h3>关联 MV</h3><ul>{works.map(work=><li key={work.id}>
+    <div className="nx-directory-related"><h3>关联 MV</h3><ul>{works.map(work=>{
+      const stageScore=score(work.id);
+      return <li key={work.id}>
       <RecordLink work={work} returnTo={returnTo}>{work.song||work.name} · {work.version||work.videoType}</RecordLink>
+      {work.stage?.viewOnly&&!stage.viewOnly&&<small>此作品的关联现场仅供观看。</small>}
       {work.stage?.versionNote&&<small>{work.stage.versionNote}</small>}
-      {score(work.id)!==null&&(work===first?<span className="nx-directory-score">我的整体舞台分 <strong>{score(work.id)}</strong></span>:
-        <RecordLink work={work} stage returnTo={returnTo} className="nx-directory-score">此作品的舞台评分 <strong>{score(work.id)}</strong></RecordLink>)}
-    </li>)}</ul></div>
+      {stageScore!==null&&(work===first?<span className="nx-directory-score">我的整体舞台分 <strong>{stageScore}</strong></span>:
+        <RecordLink work={work} stage returnTo={returnTo} className="nx-directory-score">此作品的舞台评分 <strong>{stageScore}</strong></RecordLink>)}
+    </li>;})}</ul></div>
   </article>;
 }
 
@@ -87,7 +92,7 @@ export function ExpandedWorkDirectory({slug,name,route,initial,live,loading,erro
         onClick={e=>followDirectoryLink(e,()=>navigate(change))}>{label}</a>;
     })}</nav>
     <main id="artist-content" className="nx-directory-content">
-      <header><h1>{name} 作品与舞台</h1>{!unavailable&&<p>{count} {stageView?'场舞台':'支 MV'}</p>}</header>
+      <header><h1>{slug==='aespa'?<i>{name}</i>:name} 作品与舞台</h1>{!unavailable&&<p>{count} {stageView?'场舞台':'支 MV'}</p>}</header>
       <ArtistDirectorySearch className="nx-directory-search" basePath={path} route={route} navigate={navigate}/>
       <nav className="nx-directory-filters" aria-label="播放内容">{([['mv','MV'],['stage','舞台']] as const).map(([key,label])=><a key={key}
         href={artistRouteUrl({...route,format:key},path)} aria-current={(stageView?key==='stage':key==='mv')?'true':undefined}
@@ -99,7 +104,7 @@ export function ExpandedWorkDirectory({slug,name,route,initial,live,loading,erro
       <ArtistDirectoryRecordLinks route={back} ready={!!live}>
         <div className={stageView?'nx-directory-shows':'nx-directory-grid'}>
           {stageView?shows.map(g=><PerformanceCard key={g.stage.key} group={g} returnTo={back} ownerWorks={ownerWorks}/>):
-            movies.map(record=><MovieCard key={record.id} record={record} returnTo={back} live={ownerWorks?.get(record.id)}/>)}
+            movies.map(record=><MovieCard key={record.id} record={record} returnTo={back} live={ownerWorks?.get(record.id)} salon={slug==='aespa'}/>)}
         </div>
       </ArtistDirectoryRecordLinks>
       {!count&&<div className="nx-directory-notice">{unavailable&&loading&&(!privateQueue||canEdit)?<p role="status">正在读取{privateQueue?'个人观看记录':'作品'}…</p>:<>

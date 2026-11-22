@@ -12,6 +12,6 @@ export default async function Page({searchParams}:{searchParams:Promise<ArtistPa
   const query=await searchParams ?? {};
   const share=query.section==='works'&&!query.member;
   const initial=share?(await import('@/data/xg-work-directory.json')).default:undefined;
-  return <ArtistRecognition slug="xg"><ExpandedArtist slug="xg" content={content} workDirectory={{initial}}
+  return <ArtistRecognition slug="xg"><ExpandedArtist slug="xg" content={content} initialWorks={initial}
     initialSearch={share?artistRequestSearch(query):''} releaseDetailPaths={{[newDnaReleaseId]:XG_NEW_DNA_PATH}}/></ArtistRecognition>;
 }

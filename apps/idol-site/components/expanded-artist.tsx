@@ -11,9 +11,9 @@ import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {readArtistCatalog} from '@/lib/idol/catalog-read-deadline';
 import {memberDisplayName} from '@/lib/idol/member-display-name';
 import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps} from 'react';
-import {ArrowLeft,ArrowUpRight,ChevronRight,ImageIcon,Play,Search} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,ChevronRight,ImageIcon,Play} from 'lucide-react';
 import type {CatalogView as Catalog,Member,Photo,Work} from '@/lib/idol/types';
-import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkRows,artistWorkUrl,artistWorkScoreLabel,artistSalesTotals,type ArtistSection,type ArtistSalesRelease} from '@/lib/idol/artist-preview';
+import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkUrl,artistWorkScoreLabel,artistSalesTotals,type ArtistSection,type ArtistSalesRelease} from '@/lib/idol/artist-preview';
 import {memberWorks,memberWorkSummary} from '@/lib/idol/member-works';
 import {safeGroupLink} from '@/lib/idol/group-detail';
 import {videoId} from '@/lib/idol/values';
@@ -39,7 +39,6 @@ export type ExpandedArtistContent={
  salesMetrics?:{release:string;metric:string;value:number;unit:string;periodStart:string;periodEnd:string;sourceUrl:string}[];
 };
 const sections:[ArtistSection,string][]=[['overview','概览'],['works','作品与舞台'],['members','成员'],['updates','大事时间轴'],['records','成绩']];
-const queues=[['all','全部作品'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']];
 const number=(value:number|null)=>value===null?'待评':value.toFixed(1);
 const media=(p:Photo)=>`/api/media?table=${p.table}&record=${p.recordId}&index=${p.index}`;
 const external=(url:string)=>safeGroupLink(url)??undefined;
@@ -50,9 +49,9 @@ function Wave(){return <svg className="nx-wave" viewBox="0 0 700 80" aria-hidden
 function Heading({title,label,onMore,primary=false}:{title:string;label:string;onMore?:()=>void;primary?:boolean}){const Title=primary?'h1':'h2';return <div className="nx-heading"><div><small>{label}</small><Title>{title}</Title></div>{onMore&&<button onClick={onMore}>查看全部<ArrowUpRight size={15}/></button>}</div>;}
 function Thumb({work}:{work:Work}){const id=videoId(work.url);return <div className="nx-thumb"><ReliableImage src={id?(publicVideoCover(id)?.src??`https://i.ytimg.com/vi/${id}/hqdefault.jpg`):null} identityKey={`work:${work.id}:thumbnail`} alt={`${work.song||work.name} 视频封面`} referrerPolicy="no-referrer" loading="lazy" fallback={<div className="nx-text-cover"><Wave/><strong>{work.song||work.name}</strong><Play size={22}/></div>}/></div>;}
 function WorkCard({work,returnTo}:{work:Work;returnTo:string}){return <article className="nx-work"><A href={artistWorkUrl(work,false,returnTo)}><Thumb work={work}/><div className="nx-work-copy"><small>{work.videoType||'MV'} · {work.releaseDate}</small><h3>{work.song||work.name}</h3><p>{work.version||work.videoType}</p><span>我的 MV 分 <strong>{artistWorkScoreLabel(work.score)}{work.score===null?'':' / 10'}</strong></span></div></A><div className="nx-work-actions"><A href={artistWorkUrl(work,false,returnTo)}><Play size={14}/>观看与评分</A>{!!(work.stage||work.stageSupplement?.alternatives.length)&&<A href={artistWorkUrl(work,true,returnTo)}>{work.stage?'看舞台':'其他现场'}<ArrowUpRight size={13}/></A>}</div></article>;}
-type ExpandedArtistProps={slug:'xg'|'aespa';content:ExpandedArtistContent;releaseDetailPaths?:Record<string,string>;initialSearch?:string;workDirectory?:{initial?:DirectoryWork[]}};
+type ExpandedArtistProps={slug:'xg'|'aespa';content:ExpandedArtistContent;releaseDetailPaths?:Record<string,string>;initialSearch?:string;initialWorks?:DirectoryWork[]};
 export default function ExpandedArtist(props:ExpandedArtistProps){return <ExpandedArtistSession key={props.slug} {...props}/>;}
-function ExpandedArtistSession({slug,content,releaseDetailPaths,initialSearch='',workDirectory}:ExpandedArtistProps){
+function ExpandedArtistSession({slug,content,releaseDetailPaths,initialSearch='',initialWorks}:ExpandedArtistProps){
  const xg=slug==='xg',name=content.profile.name,path='/artists/'+slug;
  const timelineOptions=useArtistTimelineHostOptions();
  const [fetchedData,setData]=useState<Catalog|null>(null),[fetchedError,setError]=useState(''),[fetchedLoading,setLoading]=useState(true),[year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
@@ -74,7 +73,7 @@ function ExpandedArtistSession({slug,content,releaseDetailPaths,initialSearch=''
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(active)void load();});return()=>{active=false;cancelLoad();};},[load,cancelLoad]);
  function retry(){if(timelineOptions.onRetry){timelineOptions.onRetry();return;}void load();}
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){rememberScroll();window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',artistRouteUrl({...route,...patch},path));window.dispatchEvent(new Event('artist-location-change'));if(!replace)document.getElementById('artist-content')?.scrollIntoView({block:'start'});}
- const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]),member=collection?.members.find(m=>m.id===route.member),rows=collection?artistWorkRows(collection.works,route.queue,route.search):[];
+ const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]),member=collection?.members.find(m=>m.id===route.member);
  const representative=collection?.works.find(w=>w.song.toLowerCase()===(xg?'woke up':'armageddon')&&w.videoType==='官方MV')??collection?.works.find(w=>!!w.url);
  const featured=collection?[representative,...collection.works.filter(w=>w.id!==representative?.id&&w.videoType==='官方MV')].filter((w):w is Work=>!!w).slice(0,xg?4:3):[];
  const members=collection?[...collection.members].sort((a,b)=>content.profile.members.indexOf(a.stageName)-content.profile.members.indexOf(b.stageName)):[];
@@ -102,8 +101,8 @@ function ExpandedArtistSession({slug,content,releaseDetailPaths,initialSearch=''
 <MemberCareerFacts member={m} part="history"/>
 <MemberCareerFacts member={m} part="sources"/>
 </>;}
- if(workDirectory&&route.section==='works'&&!route.member)return <ImageRecoveryProvider>
-   <ExpandedWorkDirectory slug={slug} name={name} route={route} initial={workDirectory.initial}
+ if(route.section==='works'&&!route.member)return <ImageRecoveryProvider>
+   <ExpandedWorkDirectory slug={slug} name={name} route={route} initial={initialWorks}
      live={collection?.works} loading={loading} error={error} retry={retry} navigate={navigate}/>
    <ImageRecoveryControls/>
  </ImageRecoveryProvider>;
@@ -123,7 +122,6 @@ function ExpandedArtistSession({slug,content,releaseDetailPaths,initialSearch=''
 {!!content.upcoming.length&&<div className="nx-upcoming">{content.upcoming.map(u=><A key={u.title} href={external(u.sourceUrl)} target="_blank" rel="noopener noreferrer"><small>即将发行</small><strong>{u.title}</strong><time>{publicCustomArtistText(u.date)}</time><ArrowUpRight size={16}/></A>)}</div>}
 <section><Heading title={xg?'BEYOND THE STAGE':'成绩与销量'} label={xg?'榜单 · 发行 · 巡演':'按年份查看发行与音乐节目记录'} onMore={()=>select('records')}/>{renderRecords(true)}</section>
 </>}
- {route.section==='works'&&<section><Heading primary={!xg} title={xg?'THE COLLECTION':'她们的作品集'} label={`${collection.works.length} 支作品 · MV 与现场`}/><div className="nx-work-tools"><label><Search size={17}/><input aria-label="搜索本团作品" placeholder="搜索歌曲或版本" value={route.search} onChange={e=>navigate({search:e.target.value},true)}/></label><div className="nx-pills">{queues.map(([key,label])=><button key={key} aria-pressed={route.queue===key} onClick={()=>navigate({queue:key})}>{label}<span>{artistWorkRows(collection.works,key,route.search).length}</span></button>)}</div></div><div className="nx-works-grid">{rows.map(w=><WorkCard key={w.id} work={w} returnTo={returnTo}/>)}</div>{!rows.length&&<div className="nx-empty"><p>没有符合条件的作品。</p><button className="nx-button" onClick={()=>navigate({queue:'all',search:''})}>查看全部作品</button></div>}</section>}
  {route.section==='members'&&<section><Heading primary={!xg} title={xg?'XG MEMBERS':'aespa 成员'} label="认识每一位成员"/>{renderRoster()}</section>}
  {route.section==='updates'&&<section><Heading primary={!xg} title="大事时间轴" label="TIMELINE"/><ArtistTimelineHost groupId={content.groupId} catalog={data} loading={loading} error={error} onRetry={retry} background={renderNews()}/></section>}
  {route.section==='records'&&<><section><Heading primary={!xg} title={xg?'BEYOND THE STAGE':'成绩与销量'} label="各项记录按统计口径分别展示"/>{renderRecords()}</section><section><Heading title={xg?'ON THE RECORD':'发行相册'} label="官方发行目录"/>{renderReleases(xg?content.releases.filter(r=>!/REMIX|ORCHESTRA VERSION|LIVE ALBUM/.test(r.type)):content.releases)}</section>{xg&&<><section><Heading title="特别版本与混音" label="REMIXES & VERSIONS"/>{renderReleases(content.releases.filter(r=>/REMIX|ORCHESTRA VERSION/.test(r.type)))}</section><section><Heading title="现场专辑" label="LIVE ALBUMS"/>{renderReleases(content.releases.filter(r=>/LIVE ALBUM/.test(r.type)))}</section>{!!content.memberSoloReleases?.length&&<section><Heading title="成员个人发行" label="MEMBER SOLO"/>{renderReleases(content.memberSoloReleases)}</section>}{!!content.videoReleases?.length&&<section><Heading title="演唱会影像" label="CONCERT FILMS"/>{renderReleases(content.videoReleases)}</section>}</>}</>}

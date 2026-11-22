@@ -51,11 +51,22 @@
 .nx-directory-related li {display:grid;justify-items:start}
 .nx-directory-notice {padding:16px 0;line-height:1.7}
 .nx-directory-notice :is(a,button) {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+.aespa-artist.nx-directory {--dir-card:#fcf9ff;--dir-muted:#65516f;--dir-active-text:#fff;--dir-radius:22px}
+.aespa-artist .nx-directory-content h1 {font-size:clamp(20px,2.4vw,34px)}
+.aespa-artist .nx-directory-content h1 i {font:italic 400 clamp(39px,4.7vw,66px)/1.1 var(--nx-display);margin-right:.15em}
+.aespa-artist .nx-directory-grid {column-gap:24px}
+.aespa-artist .nx-directory-movie {background:#faf7fc}
+.aespa-artist .nx-directory-movie, .aespa-artist .nx-directory-movie .nx-directory-cover {border-radius:0}
+.aespa-artist .nx-directory-movie-copy {padding:20px;gap:12px}
+.aespa-artist .nx-directory-movie-copy time {color:var(--dir-muted);font:400 11px/1.15 var(--nx-heading)}
+.aespa-artist .nx-directory-movie-copy h2 {font:800 24px/1.2 var(--nx-heading)}
+.aespa-artist .nx-directory-stage-link {display:flex;margin:0 20px;border-top:1px solid var(--nx-line)}
+.aespa-artist .nx-directory-movie>.nx-directory-score {padding-left:20px}
 @media (max-width:900px) and (min-width:701px) {.nx-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px) {
   .nx-directory {padding:16px 20px 40px}
   .nx-directory-site {margin-bottom:4px;justify-content:space-between}
-  .nx-directory-site-wide {display:none!important}
+  .nx-directory-site .nx-directory-site-wide {display:none}
   .nx-directory-site-menu {display:block;position:relative;font-size:12px}
   .nx-directory-site-menu summary {cursor:pointer;min-height:44px;display:flex;align-items:center}
   .nx-directory-site-menu nav {z-index:1;position:absolute;right:0;top:100%;display:grid;gap:0;min-width:128px;padding:4px 12px;background:var(--dir-card);border:1px solid var(--nx-line)}

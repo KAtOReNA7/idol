@@ -1,4 +1,5 @@
 import xgWorks from '../../data/xg-directory-work-keys.json';
+import aespaWorks from '../../data/aespa-directory-work-keys.json';
 
 // Public route IDs only. Unlisted records continue to use their ordinary directory return.
 const kiofEvents:Record<string,string[]> = {
@@ -60,7 +61,7 @@ export function timelineLinkAnchor(eventId:string, kind:'member'|'work', id:stri
 }
 export function workLinkAnchor(id:string, stage:boolean) { return (stage?'stage-':'mv-')+id; }
 
-const directoryWorks:Record<string,Record<string,boolean>> = {'/artists/xg': xgWorks};
+const directoryWorks:Record<string,Record<string,boolean>> = {'/artists/xg': xgWorks, '/artists/aespa': aespaWorks};
 export function hasExpandedDirectory(path:string) { return Object.hasOwn(directoryWorks,path); }
 
 const valid = new Map<string,Set<string>>();

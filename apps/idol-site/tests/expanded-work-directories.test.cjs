@@ -9,7 +9,9 @@ const {safeArtistReturn} = load('lib/idol/artist-navigation.ts');
 const {directoryWork, directoryPerformances} = load('lib/idol/expanded-work-directory.ts');
 const origin = 'https://site.example';
 const groups = [{slug:'xg',count:23,shows:19,bindings:20,viewOnly:0,query:'NEW DANCE',key:'RjmSBb-eeYU',
-  related:['recvxDMFHNLljT','recvxDMFHN1Y9G'],unrelated:'recvxyHuKMKPod',title:'KBS WORLD TV 230825'}];
+  related:['recvxDMFHNLljT','recvxDMFHN1Y9G'],unrelated:'recvxyHuKMKPod',title:'KBS WORLD TV 230825'},
+  {slug:'aespa',count:36,shows:22,bindings:32,viewOnly:1,query:'Armageddon',key:'DmbiyCSEC_8',
+    related:['recvxyHuKMKPod','recvxyHuKMCSdB'],unrelated:'recvxDMFHNLljT',title:'Mnet 240530'}];
 
 function target(link,id,stage,route) {
   assert.ok(link,id);
@@ -22,6 +24,22 @@ function target(link,id,stage,route) {
   assert.equal(url.searchParams.get('video'),stage?'stage':null);
   assert.equal(url.searchParams.get('returnTo'),back);assert.equal(safeArtistReturn(back),back);
 }
+
+test('aespa exposes the K-909 group fancam for viewing and preserves all eight sets of shared stage recordings',async()=>{
+  const group=registry.find(g=>g.slug==='aespa'),data=artistCatalog(group),published=require('../data/aespa-work-directory.json');
+  const concerts=directoryPerformances(published,'');
+  const duplicates=concerts.filter(g=>g.works.length>1);
+  assert.equal(duplicates.length,8);
+  const lemonade=duplicates.find(g=>g.stage.key==='0aEgFTk7B9o');
+  assert.equal(lemonade.works[0].version,'原版');assert.equal(lemonade.works.length,4);
+  for(const spec of [{catalog:null,loading:true},{catalog:data,loading:false}]){
+    const doc=parse(await renderArtist(group,{section:'works',format:'stage',q:'Welcome To MY World'},spec.catalog,{serverRoute:undefined,loading:spec.loading,canEdit:true}));
+    const card=doc.querySelector('.nx-directory-show');assert.equal(card.getAttribute('data-stage-source'),'0TeYnotdeoE');
+    assert.match(card.querySelector('h2').text,/JTBC K-909 230513/);
+    assert.match(card.text,/官方全团直拍/);assert.match(card.text,/其他现场 · 仅供观看/);
+    assert.equal(card.querySelector('.nx-directory-score'),null);assert.equal(card.querySelectorAll('.nx-directory-related li').length,1);
+  }
+});
 
 for (const spec of groups) {
   const group=registry.find(g=>g.slug===spec.slug), catalog=artistCatalog(group), base=group.path+'?section=works';

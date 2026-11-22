@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const os=require('node:os');
 const React=require('react');const {renderToReadableStream}=require('react-dom/server');
+const {parse}=require('next/dist/compiled/node-html-parser');
 const registry=require('../HANDOFF/artist-registry51.json');const {build}=require('./fixtures/image-reliability/build.cjs');
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'image-host-matrix-'));let bundle,proof;
 function freeze(value){if(value&&typeof value==='object'){Object.freeze(value);Object.values(value).forEach(freeze);}return value;}
@@ -15,7 +16,14 @@ function noNestedInteractive(html){
   if(!voids.has(tag)&&!match[0].endsWith('/>'))stack.push(tag);
  }
 }
-async function render(artist,route,mode){const stream=await renderToReadableStream(React.createElement(bundle.ArtistTimelineHostProvider,{value:{catalog:{...bundle.imageCatalog,mode},serverRoute:route,loading:false}},React.createElement(bundle.routes[artist.slug],{searchParams:Promise.resolve(Object.fromEntries(new URL(route,'https://image-fixture.example').searchParams))})));await stream.allReady;return new Response(stream).text();}
+async function render(artist,route,mode,canEdit=false){
+ const searchParams=Object.fromEntries(new URL(route,'https://image-fixture.example').searchParams);
+ const page=React.createElement(bundle.routes[artist.slug],{searchParams:Promise.resolve(searchParams)});
+ const host=React.createElement(bundle.ArtistTimelineHostProvider,{value:{catalog:{...bundle.imageCatalog,mode},serverRoute:route,loading:false}},page);
+ const stream=await renderToReadableStream(React.createElement(bundle.PublicAccessProvider,{canEdit},host));
+ await stream.allReady;
+ return new Response(stream).text();
+}
 test.before(async()=>{const output=path.join(directory,'entry.cjs');proof=await build({outfile:output});bundle=require(output);freeze(bundle.imageCatalog);});
 test.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
 const {artistCatalog, renderArtist, nativeSlugs} = require('./fixtures/current-artist-pages.cjs');
@@ -172,7 +180,18 @@ test('shared photo controls keep explicit priorities, aspect, video identities a
  const thumbs=images(listing).filter(img=>img.src?.startsWith('https://i.ytimg.com/vi/'));
  assert.deepEqual(new Set(thumbs.map(img=>img.src)),new Set(['FixtUrE0001','FixtUrE0002'].map(id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)));
  for(const thumb of thumbs){assert.equal(thumb.loading,'lazy');assert.equal(thumb.decoding,'async');}
- assert.ok((listing.match(/0\.0/g)||[]).length>=2);
+ const guest=parse(listing);
+ const owner=parse(await render(artist,artist.path+'?section=works','live',true));
+ const expectedWorks=['A','B'].map(suffix=>bundle.fixtureWorkId(registry.indexOf(artist),suffix));
+ for(const doc of [guest,owner]){
+  const cards=doc.querySelectorAll('article[data-work-id]');
+  assert.deepEqual(cards.map(card=>card.getAttribute('data-work-id')).sort(),expectedWorks);
+  for(const card of cards){
+   const score=card.querySelector('.nx-directory-score');
+   if(doc===guest)assert.equal(score,null);
+   else assert.equal(score?.text,'我的 MV 分 0.0 / 10');
+  }
+ }
  noNestedInteractive(overview);noNestedInteractive(listing);
 });
 test('actual 51 route closure has no data/API substitution outside the declared test-only input ports',()=>{

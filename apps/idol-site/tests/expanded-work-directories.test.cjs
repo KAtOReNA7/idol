@@ -59,7 +59,10 @@ for (const spec of groups) {
       const live=actual.find(r=>r.id===w.id);
       assert.equal(live.videoId,w.videoId);
       assert.equal(live.stage?.key,w.stage?.key);
-      if(w.stage?.poster.startsWith('/'))assert.ok(fs.existsSync(path.join('public',w.stage.poster)),w.stage.poster);
+      if(w.stage){
+        assert.match(w.stage.poster,/^\/artist\//,w.stage.key);
+        assert.ok(fs.existsSync(path.join('public',w.stage.poster)),w.stage.poster);
+      }
       assert.deepEqual(Object.keys(w).sort(),['id','name','song','officialTitle','videoType','version','releaseDate','videoId','stage'].sort());
     }
     for(const doc of [await cold(all),await ready(all)]){

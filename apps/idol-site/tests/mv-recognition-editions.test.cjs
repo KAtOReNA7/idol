@@ -11,7 +11,22 @@ const editions = require('../data/mv-recognition-editions.json');
 const media = require('../data/mv-public-media.json');
 const genieOriginal = (issue, file) =>
   `https://image.genie.co.kr/Y/IMAGE/IMG_MUZICAT/IV2/Genie_Magazine/${issue}/Mgz_Sub_IMG_${file}.jpg/dims/resize/Q_80,0`;
+const invincibleMembers = [
+  {memberId: 'rec28ldbniBdrJ', name: 'chaeyeon', number: 4, post: '1705597936263217510', mediaId: 'F6t95iLakAAd0G5'},
+  {memberId: 'rec28ldbniBdjB', name: 'jiwoo', number: 3, post: '1704873196632301721', mediaId: 'F6jj1iGa4AAqonR'},
+  {memberId: 'rec28ldbniBejo', name: 'kotone', number: 11, post: '1704511267590041844', mediaId: 'F6ej5ozWsAAp3we'},
+  {memberId: 'rec28ldbniBf3d', name: 'mayu', number: 16, post: '1703785971790270782', mediaId: 'F6UI48jbcAAWAyl'},
+  {memberId: 'rec28ldbniBdNB', name: 'nakyoung', number: 7, post: '1703423613171614119', mediaId: 'F6PGthaacAAa-wx'},
+  {memberId: 'rec28ldbniBdG4', name: 'soomin', number: 6, post: '1704148366903693491', mediaId: 'F6ZX1KYboAAXq5-'},
+  {memberId: 'rec28ldbniBerZ', name: 'yeonji', number: 12, post: '1705235543154659352', mediaId: 'F6os556aQAA0vP6'},
+  {memberId: 'rec28ldbniBdyR', name: 'yooyeon', number: 5, post: '1705960310119813391', mediaId: 'F6zHdqsaEAAfzcs'},
+];
 const publisherSeries = {
+  'triples-invincible-mujuk-202310': {
+    label: 'MUJUK · 本次发行概念照',
+    original: mediaId => `https://pbs.twimg.com/media/${mediaId}.jpg?name=orig`,
+    files: Object.fromEntries(invincibleMembers.map(({memberId, mediaId}) => [memberId, mediaId])),
+  },
   'vvup-debut-introductions-202402': {
     label: '2024 出道同期 · 官方成员介绍照',
     original: url => url,
@@ -260,6 +275,7 @@ test('COCOCO credits each member’s own official photo and keeps the following 
 });
 
 const reviewedReleases = [
+  ['Invincible', 'triples-invincible-mujuk-202310', 'rec28ldfRTrCaw', 'KMythzAnNK0', 8],
   ['LOVE BOMB', 'fromis-from9-201810', 'recvxyOz5XR2zO', '-SK6cvkK4c0', 9],
   ['To Heart', 'fromis-to-heart-201801', 'recvxyOz5X4q4h', 'iFUHS1Ei7qw', 9],
   ['DKDK', 'fromis-to-day-201806', 'recvxyOz5X3fM9', 'B3KuJqe3Epg', 8],
@@ -350,6 +366,33 @@ test('woo!ah! retains its six debut members and each member’s own original MV 
       assert.ok(html.includes('查看' + previousLabel) && html.includes('href="' + portrait.previousEdition.sourceUrl + '"'), name);
       assert.ok(fs.existsSync(path.join(__dirname, '../public', portrait.previousEdition.original)), name);
     }
+  }
+});
+
+test('Invincible keeps each EVOLution member’s Japanese profile and original MV still under the corresponding release photo', () => {
+  const work = {id: 'rec28ldfRTrCaw', url: 'https://www.youtube.com/watch?v=KMythzAnNK0'};
+  const previousProfileSource = 'https://www.triples-official.jp/profile/';
+  const edition = editions['triples-invincible-mujuk-202310'];
+  assert.deepEqual(edition.works[0].memberIds, invincibleMembers.map(({memberId}) => memberId));
+  for (const {memberId, name, number, post} of invincibleMembers) {
+    const old = media.portraits.find(row => row.workId === work.id && row.videoId === 'KMythzAnNK0' && row.memberId === memberId);
+    assert.ok(old, memberId);
+    const photo = mvRecognitionEdition(old);
+    assert.equal(photo.preview, '/artist/recognition-editions/triples/invincible-' + name + '.card.webp');
+    assert.equal(photo.sourceUrl, 'https://x.com/triplescosmos/status/' + post + '/photo/1');
+    assert.deepEqual(photo.previousEdition, {
+      label: '日本官网成员资料照',
+      original: `/artist/triples/batch-b-20261016/s${number}-${name}-original.jpg`,
+      sourceUrl: previousProfileSource,
+    });
+    assert.notEqual(old.src, photo.previousEdition.original);
+    assert.ok(fs.existsSync(path.join(__dirname, '../public', photo.previousEdition.original)));
+    assert.ok(fs.existsSync(path.join(__dirname, '../public', old.src)));
+    const tree = parse(renderToStaticMarkup(React.createElement(MvIdentityPhoto, {work, memberId, label: name, selectEdition: mvRecognitionEdition})));
+    assert.equal(tree.querySelector('figcaption a').getAttribute('href'), photo.sourceUrl);
+    const history = tree.querySelectorAll('.mv-identity-history');
+    assert.deepEqual(history.map(row => row.querySelector('button').text), ['查看日本官网成员资料照', '查看原作品图']);
+    assert.deepEqual(history.map(row => row.querySelector('a').getAttribute('href')), [previousProfileSource, old.sourceUrl]);
   }
 });
 

@@ -385,10 +385,21 @@ async function read(path) {
 }
 
 async function send(rows, session) {
-  const response = await request('/__qa/report', {
-    method:'POST', headers:{'Content-Type':'application/json', 'X-QA-Session':session}, body:JSON.stringify(rows),
-  });
-  return response.ok && await response.text() === 'OK';
+  try {
+    const response = await request('/__qa/report', {
+      method:'POST', headers:{'Content-Type':'application/json', 'X-QA-Session':session}, body:JSON.stringify(rows),
+    });
+    if (!response.ok) {
+      console.warn('本机测试回执 HTTP', response.status);
+      return false;
+    }
+    if (await response.text() === 'OK') return true;
+    console.warn('本机测试回执缺少确认');
+    return false;
+  } catch (error) {
+    console.warn(error?.name === 'TimeoutError' ? '本机测试回执超时' : '本机测试回执连接中断');
+    throw error;
+  }
 }
 
 function progress(plan, batch) {

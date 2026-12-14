@@ -5,16 +5,20 @@ const {randomUUID} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const {buildSync} = require('esbuild');
-const Module = require('node:module');
-const registry = require('../../data/artist-timeline-registry.json');
-const snapshot = require('../../data/snapshot.json');
-const root = path.resolve(__dirname, '../..');
+const {createJourneyCatalog} = require('./qa-inventory.cjs');
+const {publicRequestHeaders,publicResponseHeaders}=require('./qa-navigation.cjs');
 const port = Number(process.argv[2] || 8873);
 const workerPort = Number(process.argv[3] || 8872);
 // Simulate slow client scripts separately from a slow catalog or player.
 // Use the generated manifest so a new build cannot silently skip this fault.
 const slowStart=process.argv.includes('--slow-start');
+const slowArtistPhotos=process.argv.includes('--slow-artist-photos');
+const slowIznaFont=process.argv.includes('--slow-izna-font');
+const failIznaFont=process.argv.includes('--fail-izna-font');
+const slowVchaFont=process.argv.includes('--slow-vcha-font');
+const failVchaFont=process.argv.includes('--fail-vcha-font');
+if(slowIznaFont&&failIznaFont)throw Error('Select a single font failure mode.');
+if(slowVchaFont&&failVchaFont)throw Error('Select a single font failure mode.');
 const coldRequests=slowStart||process.argv.includes('--no-cache');
 const delayedScripts=slowStart?new Set(Object.entries(require('../../dist/client/.vite/manifest.json'))
   .filter(([key])=>key.startsWith('virtual:vinext-client-reference-module/'))
@@ -23,6 +27,8 @@ if(slowStart&&!delayedScripts.size)throw Error('Build the client references befo
 // Serial browser checks only. Arm one scoped public read per document, never
 // a production request. A retry in the same document gets the normal payload.
 const readFaults=process.argv.includes('--fail-artist-once') ? new Set() : null;
+const offlineArtists=process.argv.includes('--fail-artist-always');
+if(readFaults&&offlineArtists)throw Error('Select a single artist read failure mode.');
 const playerOnce=process.argv.includes('--fail-editorial-player-once');
 const playerUntilReload=process.argv.includes('--fail-editorial-player-until-reload');
 if(playerOnce && playerUntilReload)throw Error('Select a single editorial player failure mode.');
@@ -55,49 +61,7 @@ if (failStyle && (!styleAsset || failDetail)) throw Error('Build KISS OF LIFE st
 let styleFailures = 0;
 let detailFailures = 0;
 let recovered = false;
-const built = buildSync({stdin:{contents:[
-  "export {F} from './lib/idol/fields'",
-  "export {projectCatalog} from './lib/idol/catalog'",
-  "export {projectBrowserCatalog,withoutStageCandidates} from './lib/idol/browser-catalog'",
-  "export {projectArtistCatalog} from './lib/idol/artist-catalog'",
-  "export {findDetailWork,projectWorkCatalog} from './lib/idol/work-catalog'",
-  "export {catalogAccessHeader,preferredDetailWork} from './lib/idol/work-catalog-request'",
-  "export {projectPublicCatalog} from './lib/idol/public-catalog'",
-].join('\n'),resolveDir:root}, platform:'node',format:'cjs',bundle:true,write:false,
-  external:['cloudflare:workers','server-only'],logLevel:'silent'});
-const mod = new Module(__filename);
-mod.require = key => key === 'cloudflare:workers' ? {env:{}} : key === 'server-only' ? {} : require(key);
-mod._compile(built.outputFiles[0].text, __filename);
-const api = mod.exports;
-// The original snapshot is still the default for before/after comparisons.
-// Include the two approved later releases only in this process, never in D1.
-function reviewedCatalogTables(tables) {
-  const {works:f} = api.F;
-  const records = [...tables.works.records];
-  for (const item of require('../../data/reviewed-editorial-work-imports.json')) {
-    if (records.some(r=>r.recordId===item.workId) || !registry.some(g=>g.groupId===item.groupId && g.name===item.group)) {
-      throw Error('Check the reviewed import against the snapshot and group registry.');
-    }
-    records.push({recordId:item.workId,fields:{
-      [f.name]:item.group+' · '+item.song, [f.song]:item.song, [f.groups]:[item.groupId],
-      [f.url]:'https://www.youtube.com/watch?v='+item.videoId, [f.channel]:item.channel,
-      [f.videoType]:item.videoType, [f.version]:item.version, [f.officialTitle]:item.officialTitle,
-      [f.releaseDate]:item.releaseDate, [f.source]:item.source,
-    }});
-  }
-  return {...tables, works:{...tables.works,records}};
-}
-const tables=process.argv.includes('--reviewed-imports') ? reviewedCatalogTables(snapshot.tables) : snapshot.tables;
-const data = api.projectCatalog(tables,'live',snapshot.capturedAt);
-// Only identities and public content are needed to navigate. Do not serve personal observations.
-for (const row of [...data.groups,...data.members,...data.works,...data.ratings]) {
-  for (const field of ['note','memory','watched']) if (field in row) row[field]='';
-  for (const field of ['score','stageScore','stylingScore','average']) if (field in row) row[field]=null;
-  if ('favorite' in row) row.favorite=null;
-  if ('ratedCount' in row) row.ratedCount=0;
-}
-data.counts.ratedWorks=0;
-data.counts.scoreSum=0;
+const {registry, api, data, inventory} = createJourneyCatalog(process.argv.includes('--reviewed-imports'));
 const payloads = new Map();
 const rows = [];
 const progress = new Map();
@@ -124,12 +88,6 @@ function catalog(slug, omitCandidates, work) {
   }
   return payloads.get(key);
 }
-function inventory(libraryOnly) {
-  const helpers = libraryOnly ? null : require('../fixtures/artist-journey-routes.cjs');
-  return registry.map(g=>({...g, routes:helpers?[...helpers.artistJourneys(g.slug),...helpers.nativeMemberJourneys(g.slug)]:[],
-    members:data.members.filter(m=>[...m.groupIds,...(m.formerGroupIds||[])].includes(g.groupId)).map(m=>m.id),
-    works:data.works.filter(w=>w.groupIds.includes(g.groupId)).map(w=>({id:w.id,title:w.song||w.name,mv:!!w.url&&!w.placeholder,stage:!!w.stage}))}));
-}
 const server = http.createServer(async (req,res)=>{
   try {
     if(req.headers.host !== '127.0.0.1:'+port) { res.writeHead(403).end(); return; }
@@ -140,9 +98,15 @@ const server = http.createServer(async (req,res)=>{
         res.writeHead(409).end('QA server restarted');
         return;
       }
-      let bytes=0,body='';
-      for await(const part of req) {bytes+=part.length;if(bytes>1048576) throw Error('oversized receipt');body+=part;}
-      const items=JSON.parse(body);
+      // A Chinese character can straddle two incoming network chunks.
+      const chunks=[];
+      let bytes=0;
+      for await(const part of req) {
+        bytes+=part.length;
+        if(bytes>1048576) throw Error('oversized receipt');
+        chunks.push(part);
+      }
+      const items=JSON.parse(Buffer.concat(chunks).toString('utf8'));
       if(!Array.isArray(items)||items.length>1024) throw Error('invalid batch');
       for(const row of items) {
         if(!registry.some(g=>g.slug===row.slug) || typeof row.kind!=='string' || typeof row.ok!=='boolean') throw Error('invalid row');
@@ -165,6 +129,8 @@ const server = http.createServer(async (req,res)=>{
     if(url.pathname==='/__qa/speed') return send('text/html; charset=utf-8',qaPage('团页访问测量','catalog-speed.js'));
     if(url.pathname==='/__qa/error-states' && persistentFailure) return send('text/html; charset=utf-8',qaPage('作品加载失败时的可读性','error-states.js'));
     if(url.pathname==='/__qa/widths') return send('text/html; charset=utf-8',qaPage('团页在两档宽度之间的显示','artist-responsive.mjs'));
+    if(slowArtistPhotos&&url.pathname==='/__qa/slow-images') return send('text/html; charset=utf-8',qaPage('团页图片加载前后的位置','artist-slow-images.mjs'));
+    if(url.pathname==='/__qa/releases') return send('text/html; charset=utf-8',qaPage('发行详情返回原入口','artist-release-return.mjs'));
     if(url.pathname==='/__qa/interactions') return send('text/html; charset=utf-8',qaPage('团页操作与顺序','group-interaction.js'));
     if (portraitReview && url.pathname==='/__qa/portraits') return send('text/html; charset=utf-8',qaPage('核对作品成员图、历史和返回','portrait-review.js'));
     if (portraitReview && url.pathname==='/__qa/portrait-targets') return send('application/json',JSON.stringify(portraitReview.works));
@@ -175,7 +141,7 @@ const server = http.createServer(async (req,res)=>{
     if(url.pathname==='/__qa/speed-targets') return send('application/json',JSON.stringify(speedTargets()));
     if(url.pathname==='/__qa/alternatives')return send('application/json',JSON.stringify(require('../fixtures/alternative-viewing.cjs')));
     if(url.pathname==='/__qa/mixed-media-routes') return send('application/json',JSON.stringify(require('../fixtures/mixed-media-routes.cjs')));
-    if(['/__qa/catalog-speed.js','/__qa/catalog-speed-targets.mjs','/__qa/group-interaction.js','/__qa/qa-journeys.mjs','/__qa/artist-responsive.mjs','/__qa/error-states.js'].includes(url.pathname)) {
+    if(['/__qa/catalog-speed.js','/__qa/catalog-speed-targets.mjs','/__qa/group-interaction.js','/__qa/qa-journeys.mjs','/__qa/artist-responsive.mjs','/__qa/artist-slow-images.mjs','/__qa/artist-release-return.mjs','/__qa/error-states.js'].includes(url.pathname)) {
       res.setHeader('Cache-Control','no-store');
       return send('text/javascript; charset=utf-8',fs.readFileSync(path.join(__dirname,path.basename(url.pathname))));
     }
@@ -198,6 +164,24 @@ const server = http.createServer(async (req,res)=>{
       fs.appendFileSync(path.join(output,'slow-start.ndjson'),JSON.stringify({file:url.pathname,delayMs:1600})+'\n');
       await new Promise(resolve=>setTimeout(resolve,1600));
     }
+    // Make delayed image layout reproducible without slowing the route or its
+    // scripts. A thumbnail may still be loading after the group photo arrives.
+    const artistPhoto=slowArtistPhotos&&req.headers['sec-fetch-dest']==='image'&&
+      (url.pathname.startsWith('/artist/')||url.pathname.startsWith('/design-review/'));
+    if(artistPhoto){
+      const delayMs=url.pathname.includes('/preview-')?2600:1300;
+      const file=url.pathname.startsWith('/design-review/sol15/assets/')?'shared artwork':url.pathname;
+      fs.appendFileSync(path.join(output,'slow-artist-photos.ndjson'),JSON.stringify({file,delayMs})+'\n');
+      await new Promise(resolve=>setTimeout(resolve,delayMs));
+    }
+    const iznaFont=(slowIznaFont||failIznaFont)&&url.pathname==='/artist/izna/identity/BebasNeue-Regular.ttf';
+    const vchaFont=(slowVchaFont||failVchaFont)&&url.pathname==='/fonts/SpaceGrotesk.woff2';
+    if(iznaFont||vchaFont){
+      const fail=iznaFont?failIznaFont:failVchaFont;
+      fs.appendFileSync(path.join(output,iznaFont?'izna-font.ndjson':'vcha-font.ndjson'),JSON.stringify({fail,delayMs:fail?0:2100})+'\n');
+      if(fail){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
+      await new Promise(resolve=>setTimeout(resolve,2100));
+    }
     if(playerFault && url.pathname==='/'+playerAsset && (playerOnce ? playerFailures===0 : !playerRecovered)) {
       playerFailures++;
       res.writeHead(playerOnce?503:404,{'Cache-Control':'no-store'}).end();
@@ -219,9 +203,9 @@ const server = http.createServer(async (req,res)=>{
     if(url.pathname==='/api/catalog') {
       const slug=url.searchParams.get('artist')||'';
       if(slug&&!registry.some(g=>g.slug===slug)) {res.writeHead(404).end();return;}
-      if(readFaults && slug) {
-        const fail=readFaults.delete(slug);
-        if(fail)await new Promise(resolve=>setTimeout(resolve,850));
+      if((readFaults||offlineArtists) && slug) {
+        const fail=offlineArtists||readFaults.delete(slug);
+        if(fail&&!offlineArtists)await new Promise(resolve=>setTimeout(resolve,850));
         fs.appendFileSync(path.join(output,'artist-reads.ndjson'),JSON.stringify({slug,status:fail?503:200})+'\n');
         if(fail) {
           res.writeHead(503,{'Cache-Control':'no-store','Content-Type':'application/json'}).end('{"error":"资料暂时无法读取。"}');
@@ -238,10 +222,10 @@ const server = http.createServer(async (req,res)=>{
       if(applied.length)res.setHeader('Preference-Applied',applied.join(', '));
       return send('application/json; charset=utf-8',catalog(slug,omitCandidates,work));
     }
-    const proxy=http.request({hostname:'127.0.0.1',port:workerPort,path:url.pathname+url.search,method:'GET',headers:{accept:req.headers.accept||'*/*'}},upstream=>{
+    const proxy=http.request({hostname:'127.0.0.1',port:workerPort,path:url.pathname+url.search,method:'GET',headers:publicRequestHeaders(req.headers)},upstream=>{
       res.statusCode=upstream.statusCode;
-      for(const key of ['content-type','content-encoding','cache-control','content-length']) if(upstream.headers[key])res.setHeader(key,upstream.headers[key]);
-      if(coldRequests)res.setHeader('Cache-Control','no-store');
+      for(const [key,value] of Object.entries(publicResponseHeaders(upstream.headers)))res.setHeader(key,value);
+      if(coldRequests||artistPhoto||iznaFont||vchaFont)res.setHeader('Cache-Control','no-store');
       // Only the requested work can load its checked publisher images. There
       // is no external fetch proxy and no third-party frame or player.
       const photoPolicy = url.pathname==='/' ? portraitReview?.policies.get(url.searchParams.get('work'))

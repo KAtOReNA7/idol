@@ -4,12 +4,13 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {buildSync} from 'esbuild';
 import pages from './fixtures/current-artist-pages.cjs';
+import qaNavigation from './browser/qa-navigation.cjs';
 import journeys from './fixtures/artist-journey-routes.cjs';
 import videos from './fixtures/alternative-viewing.cjs';
 import load from './helpers/public-artist-loader.cjs';
 import renderers from './helpers/timeline-production-renderers.cjs';
 import {homeTimingTarget, matchesSampleMv, speedSample} from './browser/catalog-speed-targets.mjs';
-import {journeyOptions, journeyPlan, localDestination, matchesImportedVideo, matchesScoreScope, ReceiptError, ResumeError, startJourney} from './browser/qa-journeys.mjs';
+import {journeyOptions, journeyPlan, localDestination, releaseReturnPlan, releaseDestination, matchesImportedVideo, matchesScoreScope, ReceiptError, ResumeError, startJourney} from './browser/qa-journeys.mjs';
 
 const options = search => journeyOptions(new URLSearchParams(search));
 const inventory = pages.registry.map(group => {
@@ -27,6 +28,47 @@ function planFor(search, groups = inventory) {
   if (settings.inventoryMode === 'library') groups = groups.map(g => ({...g, routes:[]}));
   return journeyPlan(groups, settings, videos);
 }
+
+test('anonymous navigation preserves the RSC variant for Forward while excluding identity and write headers',()=>{
+  const route={accept:'text/x-component',rsc:'1','x-vinext-rsc-state-fingerprint':'from-list','next-router-state-tree':'artist'};
+  const excluded={cookie:'test',authorization:'test','x-vinext-revalidate':'test','next-action':'test','x-user-id':'test'};
+  assert.deepEqual(qaNavigation.publicRequestHeaders({...route,...excluded}),route);
+  assert.deepEqual(qaNavigation.publicRequestHeaders({...excluded,...route,rsc:'0'}),{accept:route.accept});
+  assert.deepEqual(qaNavigation.publicRequestHeaders(excluded),{accept:'*/*'});
+  const variant={'content-type':route.accept,vary:'RSC','x-vinext-rsc-build-id':'sample'};
+  assert.deepEqual(qaNavigation.publicResponseHeaders({...variant,'set-cookie':['test'],location:'/',...excluded}),variant);
+});
+
+test('release returns split 135 ordinary pages and eleven release filters without changing their origins',()=>{
+  const plan=(mode,params={})=>releaseReturnPlan(inventory,{part:0,parts:1,mode,...params});
+  for(const [mode,count] of [['directory',135],['filtered',11]]){
+    const all=plan(mode);
+    const parts=Array.from({length:4},(_,part)=>plan(mode,{part,parts:4})).flat();
+    assert.equal(new Set(all.map(r=>r.url)).size,count);
+    assert.equal(parts.length,count);
+    assert.deepEqual(new Set(parts.map(r=>r.url)),new Set(all.map(r=>r.url)));
+    for(const row of all){
+      assert.notEqual(row.slug,'udtt');
+      assert.equal(row.source,'/artists/'+row.slug);
+      assert.equal(row.url.includes('format=release'),mode==='filtered');
+    }
+  }
+  assert.equal(plan('directory',{slug:'unis'}).length,2);
+  assert.throws(()=>plan('other'),/模式/);
+});
+
+test('release return checks reject other artists, fragments, ambiguous releases and media links',()=>{
+  const origin='http://127.0.0.1:8873', base='/artists/ive';
+  const release=base+'?section=works&release=love-dive';
+  const accepts=path=>releaseDestination(base,new URL(path,origin),origin);
+  assert.equal(accepts(release),true);
+  assert.equal(accepts(base+'/releases/love-dive?from=overview'),true);
+  for(const wrong of [release+'#track',release+'&release=b',release+'&media=b',release+'&member=x',
+    release+'&work=w',release+'&track=2',release.replace('ive','idle'),'https://example.org'+release,
+    base+'/releases/',base+'/releases/detail/path',base+'?section=works&release=']){
+    assert.equal(accepts(wrong),false,wrong);
+  }
+});
 
 test('each timing target is a specific MV in the public group inventory',()=>{
   const expected={
@@ -391,7 +433,7 @@ test('runner updates the URL, allows retry after a rejected receipt and recovers
   const group = inventory.find(g => g.slug === 'udtt');
   const native = journeys.nativeMemberJourneys(group.slug);
   const origin = 'http://127.0.0.1:8873';
-  const attempts = [];
+  const attempts = [], warnings = [];
   function tab(address) {
     const location = new URL(address, origin);
     const button = {}, status = {};
@@ -417,13 +459,17 @@ test('runner updates the URL, allows retry after a rejected receipt and recovers
       assert.equal(path, '/__qa/report');
       assert.equal(init.headers['X-QA-Session'], session);
       attempts.push(JSON.parse(init.body));
-      return attempts.length === 1 ? new Response('error', {status:500}) : new Response('OK');
+      if (attempts.length === 1) return new Response('do not log', {status:500});
+      if (attempts.length === 2) throw new DOMException('do not log', 'TimeoutError');
+      if (attempts.length === 3) return new Response('do not log');
+      if (attempts.length === 4) throw new TypeError('do not log');
+      return new Response('OK');
     }
     const document = {querySelector:selector => ({iframe:frame, output:status, '#run':button})[selector]};
     const history = {replaceState:(_state, _title, url) => { location.href = url.href; }};
     runInNewContext(script, {
       location, history, document, fetch, localStorage:storage, URL, URLSearchParams, AbortSignal,
-      crypto, performance, TextEncoder, setTimeout, clearTimeout,
+      crypto, performance, TextEncoder, setTimeout, clearTimeout, console:{warn:(...args) => warnings.push(args.join(' '))},
     });
     return {location, button, status};
   }
@@ -435,19 +481,25 @@ test('runner updates the URL, allows retry after a rejected receipt and recovers
   const resumeAddress = page.location.href;
   assert.equal(page.location.searchParams.get('batch'), attempts[0][0].batchId);
   assert.ok(page.location.searchParams.has('resume'));
+  for (let i=0; i<3; i++) {
+    await page.button.onclick();
+    assert.match(page.status.value, /本批中断.*0\/1 团通过/);
+    assert.equal(page.location.href, resumeAddress);
+  }
+  assert.deepEqual(warnings,['本机测试回执 HTTP 500','本机测试回执超时','本机测试回执缺少确认','本机测试回执连接中断']);
   await page.button.onclick();
   assert.match(page.status.value, /1\/1 团通过.*本次检查 5 项.*失败 0 项/);
-  assert.equal(attempts[1][0].batchId, attempts[0][0].batchId);
-  assert.notEqual(attempts[1][0].attemptId, attempts[0][0].attemptId);
+  assert.equal(new Set(attempts.map(batch=>batch[0].batchId)).size,1);
+  assert.equal(new Set(attempts.map(batch=>batch[0].attemptId)).size,5);
   const other = tab(resumeAddress);
   await other.button.onclick();
   assert.match(other.status.value, /已恢复 1 团.*本次检查 0 项/);
-  assert.equal(attempts.length, 2);
+  assert.equal(attempts.length, 5);
   assert.match(other.button.textContent, /新建/);
   await other.button.onclick();
-  assert.notEqual(attempts[2][0].batchId, attempts[0][0].batchId);
+  assert.notEqual(attempts.at(-1)[0].batchId, attempts[0][0].batchId);
   const empty = tab('/__qa/?mode=alternatives&slug=udtt');
   await empty.button.onclick();
   assert.match(empty.status.value, /1 团均无对应项，未执行测试/);
-  assert.equal(attempts.length, 3);
+  assert.equal(attempts.length, 6);
 });

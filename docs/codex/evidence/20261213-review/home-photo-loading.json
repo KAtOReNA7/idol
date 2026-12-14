@@ -1,0 +1,2735 @@
+{
+  "date": "2026-12-14",
+  "scope": "本机生产构建，Codex 内置浏览器，匿名只读。50 团首页各三宽，UDTT 受限原生页另列。每批次图片在页面加载前后配对，不统计视口以外的全部图片或全站 CLS。",
+  "method": "浏览高 820。仅让 /artist/ 下的图片延后 1.3 秒，文件名以 preview- 开始的图延后 2.6 秒。对照时必须先看见未解码状态，再实际加载成功。以初次读取时顶部不超过两屏、前后都能匹配的图片为样本。两轮普通测量发现的图片数量可受加载时序影响，同一团、文件、出现序号和宽度的交集单独比较。56 处原始问题使用 detail 模式逐项复测，选改前变化最大的同一相邻元素。相邻位置可重叠，不把两图造成的一次位移加总。",
+  "units": "CSS 像素。loaded 和 waiting 依次为 x、宽、高、y。next 依次为图片出现前的 y、显示后的 y 和差值。level=0 是图片的下一个兄弟，1 是其父级的下一个兄弟，依此类推。",
+  "rounds": {
+    "before": "Windows 95 构建，延迟测试 96",
+    "after": "Windows 99",
+    "firstRepeat": "Windows 97 对同一批 56 项独立复测，全部保持图像和相邻布局。"
+  },
+  "summary": {
+    "groups": 15,
+    "files": 19,
+    "cases": 56,
+    "changedImageSize": [
+      56,
+      0
+    ],
+    "neighborShift": [
+      36,
+      0
+    ],
+    "maxShiftPx": [
+      1035.73,
+      0
+    ],
+    "finalImageDifference": 0
+  },
+  "survey": [
+    {
+      "viewport": 320,
+      "matchedPages": 50,
+      "bodyPixels": [
+        {
+          "305": 50
+        },
+        {
+          "305": 50
+        }
+      ],
+      "groupsWithImages": [
+        50,
+        49
+      ],
+      "paired": [
+        264,
+        233
+      ],
+      "common": 233,
+      "outsideOrNotDecoded": [
+        38,
+        43
+      ],
+      "changedOverOne": [
+        18,
+        0
+      ],
+      "commonSizeChanged": [
+        18,
+        0
+      ],
+      "commonFinalDifferenceCount": 0,
+      "commonDifferences": [],
+      "extras": [
+        [],
+        []
+      ],
+      "overflows": [
+        [],
+        [
+          "izna"
+        ]
+      ]
+    },
+    {
+      "viewport": 390,
+      "matchedPages": 50,
+      "bodyPixels": [
+        {
+          "375": 50
+        },
+        {
+          "375": 50
+        }
+      ],
+      "groupsWithImages": [
+        50,
+        50
+      ],
+      "paired": [
+        245,
+        243
+      ],
+      "common": 243,
+      "outsideOrNotDecoded": [
+        34,
+        19
+      ],
+      "changedOverOne": [
+        18,
+        0
+      ],
+      "commonSizeChanged": [
+        18,
+        0
+      ],
+      "commonFinalDifferenceCount": 0,
+      "commonDifferences": [],
+      "extras": [
+        [],
+        []
+      ],
+      "overflows": [
+        [],
+        []
+      ]
+    },
+    {
+      "viewport": 1440,
+      "matchedPages": 50,
+      "bodyPixels": [
+        {
+          "1425": 50
+        },
+        {
+          "1425": 50
+        }
+      ],
+      "groupsWithImages": [
+        50,
+        50
+      ],
+      "paired": [
+        273,
+        266
+      ],
+      "common": 266,
+      "outsideOrNotDecoded": [
+        55,
+        24
+      ],
+      "changedOverOne": [
+        20,
+        0
+      ],
+      "commonSizeChanged": [
+        20,
+        0
+      ],
+      "commonFinalDifferenceCount": 0,
+      "commonDifferences": [],
+      "extras": [
+        [],
+        []
+      ],
+      "overflows": [
+        [],
+        []
+      ]
+    }
+  ],
+  "design": {
+    "section": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8488",
+    "states": 112,
+    "positionDeviationPx": 0.000156,
+    "readbackFailures": [],
+    "groups": [
+      {
+        "slug": "adya",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1442-1553",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1442-1561"
+        ],
+        "assets": [
+          {
+            "file": "/artist/adya/batch-b-20261016-webp-v1/group-display.webp",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1442-1556"
+          }
+        ]
+      },
+      {
+        "slug": "atheart",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1168-1095",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1169-3403"
+        ],
+        "assets": [
+          {
+            "file": "/artist/atheart/batch-b-20261016/hero-original.png",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1168-1182"
+          }
+        ]
+      },
+      {
+        "slug": "bewave",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=977-1096",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=977-1103"
+        ],
+        "assets": [
+          {
+            "file": "/artist/bewave/be-wave/platform-chrome.webp",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1405-1109"
+          }
+        ]
+      },
+      {
+        "slug": "candyshop",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1425-1842",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1425-1856"
+        ],
+        "assets": [
+          {
+            "file": "/artist/candyshop/japan/artist.webp",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1438-1659"
+          }
+        ]
+      },
+      {
+        "slug": "geenius",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1425-3629",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1425-3645"
+        ],
+        "assets": [
+          {
+            "file": "/artist/geenius/batch-b-20261016-webp-v1/group-display.webp",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1438-3448"
+          },
+          {
+            "file": "/artist/geenius/review-20261024/preview-KnoZi2E7RDw.jpg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1438-3452"
+          }
+        ]
+      },
+      {
+        "slug": "hitgs",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1148-2360",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1151-1154"
+        ],
+        "assets": [
+          {
+            "file": "/artist/hitgs/batch-b-20261016/hero-original.jpg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1148-2426"
+          }
+        ]
+      },
+      {
+        "slug": "illit",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1267-1215",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1267-1223"
+        ],
+        "assets": [
+          {
+            "file": "/artist/illit/redesign-20261025/real-me-41.jpg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1277-1311"
+          }
+        ]
+      },
+      {
+        "slug": "ive",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1415-3517",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1415-3528"
+        ],
+        "assets": [
+          {
+            "file": "/artist/ive/love-dive/official-mark.png",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1415-3518"
+          }
+        ]
+      },
+      {
+        "slug": "katseye",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1128-43318",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1128-45083"
+        ],
+        "assets": [
+          {
+            "file": "/artist/katseye/hero.webp",
+            "source": "工程官网团照缩略预览 400 × 320。页面沿用 1000 × 800 原件。"
+          }
+        ]
+      },
+      {
+        "slug": "madein",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1126",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1131"
+        ],
+        "assets": [
+          {
+            "file": "/artist/madein/redesign-20261025/logo-white.png",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1128"
+          }
+        ]
+      },
+      {
+        "slug": "purplekiss",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1267-1147",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1267-1155"
+        ],
+        "assets": [
+          {
+            "file": "/artist/purplekiss/redesign-20261025/hide-seek-cover-art.jpg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1274-1179"
+          },
+          {
+            "file": "/artist/purplekiss/redesign-20261025/official-group-01.jpg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1274-1175"
+          },
+          {
+            "file": "/artist/purplekiss/redesign-20261025/official-mark.png",
+            "source": "工程原标按原有 CSS 反色，保持 290 × 178。"
+          }
+        ]
+      },
+      {
+        "slug": "qwer",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1267-1130",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1267-1138"
+        ],
+        "assets": [
+          {
+            "file": "/artist/qwer/redesign-20261025/hero-band.jpeg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1273-5870"
+          },
+          {
+            "file": "/artist/qwer/redesign-20261025/logo.png",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1273-5816"
+          }
+        ]
+      },
+      {
+        "slug": "rescene",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1208",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1213"
+        ],
+        "assets": [
+          {
+            "file": "/artist/rescene/redesign-20261025/official-emblem.webp",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1209"
+          }
+        ]
+      },
+      {
+        "slug": "spia",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1425-10597",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1425-10618"
+        ],
+        "assets": [
+          {
+            "file": "/artist/spia/review-20261024/deeeep-group-original.jpg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1438-10420"
+          }
+        ]
+      },
+      {
+        "slug": "triples",
+        "homes": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1136",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1172"
+        ],
+        "assets": [
+          {
+            "file": "/artist/triples/redesign-20261025/typo.svg",
+            "source": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1400-1137"
+          }
+        ]
+      }
+    ]
+  },
+  "positions": [
+    {
+      "slug": "adya",
+      "viewport": 1440,
+      "file": "/artist/adya/batch-b-20261016-webp-v1/group-display.webp",
+      "occurrence": 0,
+      "loaded": [
+        48,
+        974,
+        649.53,
+        219
+      ],
+      "waitingBefore": [
+        48,
+        974,
+        0,
+        219
+      ],
+      "waitingAfter": [
+        48,
+        974,
+        649.53,
+        219
+      ],
+      "next": {
+        "level": 1,
+        "selector": "DETAILS.photo-source-disclosure idol-adya-photo-credit",
+        "before": [
+          231,
+          880.53,
+          649.53
+        ],
+        "after": [
+          880.53,
+          880.53,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8489",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8492"
+      ]
+    },
+    {
+      "slug": "adya",
+      "viewport": 390,
+      "file": "/artist/adya/batch-b-20261016-webp-v1/group-display.webp",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        334.67,
+        223.18,
+        237.55
+      ],
+      "waitingBefore": [
+        20,
+        334.67,
+        0,
+        237.55
+      ],
+      "waitingAfter": [
+        20,
+        334.67,
+        223.18,
+        237.55
+      ],
+      "next": {
+        "level": 1,
+        "selector": "DETAILS.photo-source-disclosure idol-adya-photo-credit",
+        "before": [
+          249.55,
+          472.73,
+          223.18
+        ],
+        "after": [
+          472.73,
+          472.73,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8495",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8498"
+      ]
+    },
+    {
+      "slug": "adya",
+      "viewport": 320,
+      "file": "/artist/adya/batch-b-20261016-webp-v1/group-display.webp",
+      "occurrence": 0,
+      "loaded": [
+        16,
+        272.67,
+        181.83,
+        260.65
+      ],
+      "waitingBefore": [
+        16,
+        272.67,
+        0,
+        260.65
+      ],
+      "waitingAfter": [
+        16,
+        272.67,
+        181.83,
+        260.65
+      ],
+      "next": {
+        "level": 2,
+        "selector": "ASIDE.idol-adya-poster-index",
+        "before": [
+          331.31,
+          513.15,
+          181.84
+        ],
+        "after": [
+          513.15,
+          513.15,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8501",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8504"
+      ]
+    },
+    {
+      "slug": "atheart",
+      "viewport": 1440,
+      "file": "/artist/atheart/batch-b-20261016/hero-original.png",
+      "occurrence": 0,
+      "loaded": [
+        112.33,
+        1200,
+        801,
+        131.13
+      ],
+      "waitingBefore": [
+        112.33,
+        1200,
+        0,
+        131.13
+      ],
+      "waitingAfter": [
+        112.33,
+        1200,
+        801,
+        131.13
+      ],
+      "next": {
+        "level": 1,
+        "selector": "FIGCAPTION.",
+        "before": [
+          131.13,
+          932.13,
+          801
+        ],
+        "after": [
+          932.13,
+          932.13,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8507",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8510"
+      ]
+    },
+    {
+      "slug": "atheart",
+      "viewport": 390,
+      "file": "/artist/atheart/batch-b-20261016/hero-original.png",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        334.67,
+        223.39,
+        122.67
+      ],
+      "waitingBefore": [
+        20,
+        334.67,
+        0,
+        122.67
+      ],
+      "waitingAfter": [
+        20,
+        334.67,
+        223.39,
+        122.67
+      ],
+      "next": {
+        "level": 3,
+        "selector": "DIV.artist-information-host",
+        "before": [
+          347.24,
+          570.63,
+          223.39
+        ],
+        "after": [
+          570.63,
+          570.63,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8513",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8516"
+      ]
+    },
+    {
+      "slug": "atheart",
+      "viewport": 320,
+      "file": "/artist/atheart/batch-b-20261016/hero-original.png",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        264.67,
+        176.66,
+        122.67
+      ],
+      "waitingBefore": [
+        20,
+        264.67,
+        0,
+        122.67
+      ],
+      "waitingAfter": [
+        20,
+        264.67,
+        176.66,
+        122.67
+      ],
+      "next": {
+        "level": 1,
+        "selector": "FIGCAPTION.",
+        "before": [
+          122.67,
+          299.32,
+          176.65
+        ],
+        "after": [
+          299.32,
+          299.32,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8519",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8522"
+      ]
+    },
+    {
+      "slug": "bewave",
+      "viewport": 1440,
+      "file": "/artist/bewave/be-wave/platform-chrome.webp",
+      "occurrence": 0,
+      "loaded": [
+        64,
+        138.86,
+        34,
+        29.23
+      ],
+      "waitingBefore": [
+        64,
+        140,
+        34,
+        29.23
+      ],
+      "waitingAfter": [
+        64,
+        138.86,
+        34,
+        29.23
+      ],
+      "next": {
+        "level": 2,
+        "selector": "NAV.",
+        "before": [
+          24,
+          24,
+          0
+        ],
+        "after": [
+          24,
+          24,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8525",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8528"
+      ]
+    },
+    {
+      "slug": "bewave",
+      "viewport": 390,
+      "file": "/artist/bewave/be-wave/platform-chrome.webp",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        138.86,
+        34,
+        20
+      ],
+      "waitingBefore": [
+        20,
+        140,
+        34,
+        20
+      ],
+      "waitingAfter": [
+        20,
+        138.86,
+        34,
+        20
+      ],
+      "next": {
+        "level": 2,
+        "selector": "NAV.",
+        "before": [
+          68,
+          68,
+          0
+        ],
+        "after": [
+          68,
+          68,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8531",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8534"
+      ]
+    },
+    {
+      "slug": "bewave",
+      "viewport": 320,
+      "file": "/artist/bewave/be-wave/platform-chrome.webp",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        138.86,
+        34,
+        20
+      ],
+      "waitingBefore": [
+        20,
+        140,
+        34,
+        20
+      ],
+      "waitingAfter": [
+        20,
+        138.86,
+        34,
+        20
+      ],
+      "next": {
+        "level": 2,
+        "selector": "NAV.",
+        "before": [
+          68,
+          68,
+          0
+        ],
+        "after": [
+          68,
+          68,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8537",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8540"
+      ]
+    },
+    {
+      "slug": "candyshop",
+      "viewport": 1440,
+      "file": "/artist/candyshop/japan/artist.webp",
+      "occurrence": 0,
+      "loaded": [
+        112.33,
+        779.35,
+        519.91,
+        99.68
+      ],
+      "waitingBefore": [
+        112.33,
+        779.35,
+        0,
+        99.68
+      ],
+      "waitingAfter": [
+        112.33,
+        779.35,
+        519.91,
+        99.68
+      ],
+      "next": {
+        "level": 3,
+        "selector": "FOOTER.cs-footer",
+        "before": [
+          3560.77,
+          3670.46,
+          109.69
+        ],
+        "after": [
+          3670.46,
+          3670.46,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8543",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8546"
+      ]
+    },
+    {
+      "slug": "candyshop",
+      "viewport": 390,
+      "file": "/artist/candyshop/japan/artist.webp",
+      "occurrence": 0,
+      "loaded": [
+        16,
+        342.67,
+        228.59,
+        111.67
+      ],
+      "waitingBefore": [
+        16,
+        342.67,
+        0,
+        111.67
+      ],
+      "waitingAfter": [
+        16,
+        342.67,
+        228.59,
+        111.67
+      ],
+      "next": {
+        "level": 3,
+        "selector": "FOOTER.cs-footer",
+        "before": [
+          3602.85,
+          3831.45,
+          228.6
+        ],
+        "after": [
+          3831.45,
+          3831.45,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8549",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8552"
+      ]
+    },
+    {
+      "slug": "candyshop",
+      "viewport": 320,
+      "file": "/artist/candyshop/japan/artist.webp",
+      "occurrence": 0,
+      "loaded": [
+        16,
+        272.67,
+        181.9,
+        111.67
+      ],
+      "waitingBefore": [
+        16,
+        272.67,
+        0,
+        111.67
+      ],
+      "waitingAfter": [
+        16,
+        272.67,
+        181.9,
+        111.67
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.artist-information-host",
+        "before": [
+          421.61,
+          603.51,
+          181.9
+        ],
+        "after": [
+          603.51,
+          603.51,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8555",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8558"
+      ]
+    },
+    {
+      "slug": "geenius",
+      "viewport": 1440,
+      "file": "/artist/geenius/batch-b-20261016-webp-v1/group-display.webp",
+      "occurrence": 0,
+      "loaded": [
+        124.33,
+        619.96,
+        776.16,
+        228.19
+      ],
+      "waitingBefore": [
+        124.33,
+        619.96,
+        0,
+        228.19
+      ],
+      "waitingAfter": [
+        124.33,
+        619.96,
+        776.16,
+        228.19
+      ],
+      "next": {
+        "level": 1,
+        "selector": "FIGCAPTION.",
+        "before": [
+          234.19,
+          1010.34,
+          776.15
+        ],
+        "after": [
+          1010.34,
+          1010.34,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8561",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8564"
+      ]
+    },
+    {
+      "slug": "geenius",
+      "viewport": 390,
+      "file": "/artist/geenius/batch-b-20261016-webp-v1/group-display.webp",
+      "occurrence": 0,
+      "loaded": [
+        16,
+        342.67,
+        429,
+        173.67
+      ],
+      "waitingBefore": [
+        16,
+        342.67,
+        0,
+        173.67
+      ],
+      "waitingAfter": [
+        16,
+        342.67,
+        429,
+        173.67
+      ],
+      "next": {
+        "level": 4,
+        "selector": "DIV.artist-information-host",
+        "before": [
+          461.03,
+          1082.78,
+          621.75
+        ],
+        "after": [
+          1082.78,
+          1082.78,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8567",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8570"
+      ]
+    },
+    {
+      "slug": "geenius",
+      "viewport": 320,
+      "file": "/artist/geenius/batch-b-20261016-webp-v1/group-display.webp",
+      "occurrence": 0,
+      "loaded": [
+        16,
+        272.67,
+        341.36,
+        173.67
+      ],
+      "waitingBefore": [
+        16,
+        272.67,
+        0,
+        173.67
+      ],
+      "waitingAfter": [
+        16,
+        272.67,
+        341.36,
+        173.67
+      ],
+      "next": {
+        "level": 4,
+        "selector": "DIV.artist-information-host",
+        "before": [
+          486.53,
+          981.27,
+          494.74
+        ],
+        "after": [
+          981.27,
+          981.27,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8573",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8576"
+      ]
+    },
+    {
+      "slug": "geenius",
+      "viewport": 1440,
+      "file": "/artist/geenius/review-20261024/preview-KnoZi2E7RDw.jpg",
+      "occurrence": 0,
+      "loaded": [
+        808.29,
+        492.04,
+        276.77,
+        293.75
+      ],
+      "waitingBefore": [
+        808.29,
+        492.04,
+        0,
+        293.75
+      ],
+      "waitingAfter": [
+        808.29,
+        492.04,
+        276.77,
+        293.75
+      ],
+      "next": {
+        "level": 6,
+        "selector": "DIV.artist-information-host",
+        "before": [
+          514.55,
+          1033.09,
+          518.54
+        ],
+        "after": [
+          1033.09,
+          1033.09,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8579",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8582"
+      ]
+    },
+    {
+      "slug": "geenius",
+      "viewport": 390,
+      "file": "/artist/geenius/review-20261024/preview-KnoZi2E7RDw.jpg",
+      "occurrence": 0,
+      "loaded": [
+        16,
+        342.67,
+        192.75,
+        697.42
+      ],
+      "waitingBefore": [
+        16,
+        342.67,
+        0,
+        268.42
+      ],
+      "waitingAfter": [
+        16,
+        342.67,
+        192.75,
+        697.42
+      ],
+      "next": {
+        "level": 2,
+        "selector": "A.ge-home-sleeve",
+        "before": [
+          278.42,
+          900.17,
+          621.75
+        ],
+        "after": [
+          900.17,
+          900.17,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8585",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8588"
+      ]
+    },
+    {
+      "slug": "geenius",
+      "viewport": 320,
+      "file": "/artist/geenius/review-20261024/preview-KnoZi2E7RDw.jpg",
+      "occurrence": 0,
+      "loaded": [
+        16,
+        272.67,
+        153.38,
+        609.78
+      ],
+      "waitingBefore": [
+        16,
+        272.67,
+        0,
+        268.42
+      ],
+      "waitingAfter": [
+        16,
+        272.67,
+        153.38,
+        609.78
+      ],
+      "next": {
+        "level": 2,
+        "selector": "A.ge-home-sleeve",
+        "before": [
+          278.42,
+          773.16,
+          494.74
+        ],
+        "after": [
+          773.16,
+          773.16,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8591",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8594"
+      ]
+    },
+    {
+      "slug": "hitgs",
+      "viewport": 1440,
+      "file": "/artist/hitgs/batch-b-20261016/hero-original.jpg",
+      "occurrence": 0,
+      "loaded": [
+        157.63,
+        1109.42,
+        625.66,
+        363.94
+      ],
+      "waitingBefore": [
+        157.63,
+        1109.42,
+        0,
+        363.94
+      ],
+      "waitingAfter": [
+        157.63,
+        1109.42,
+        625.66,
+        363.94
+      ],
+      "next": {
+        "level": 3,
+        "selector": "DIV.artist-information-host",
+        "before": [
+          574.98,
+          1200.64,
+          625.66
+        ],
+        "after": [
+          1200.64,
+          1200.64,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8597",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8600"
+      ]
+    },
+    {
+      "slug": "hitgs",
+      "viewport": 390,
+      "file": "/artist/hitgs/batch-b-20261016/hero-original.jpg",
+      "occurrence": 0,
+      "loaded": [
+        36.73,
+        301.21,
+        169.86,
+        299.36
+      ],
+      "waitingBefore": [
+        36.73,
+        301.21,
+        0,
+        299.36
+      ],
+      "waitingAfter": [
+        36.73,
+        301.21,
+        169.86,
+        299.36
+      ],
+      "next": {
+        "level": 1,
+        "selector": "FIGCAPTION.",
+        "before": [
+          311.36,
+          481.23,
+          169.87
+        ],
+        "after": [
+          481.23,
+          481.23,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8603",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8606"
+      ]
+    },
+    {
+      "slug": "hitgs",
+      "viewport": 320,
+      "file": "/artist/hitgs/batch-b-20261016/hero-original.jpg",
+      "occurrence": 0,
+      "loaded": [
+        33.23,
+        238.21,
+        134.33,
+        285.81
+      ],
+      "waitingBefore": [
+        33.23,
+        238.21,
+        0,
+        285.81
+      ],
+      "waitingAfter": [
+        33.23,
+        238.21,
+        134.33,
+        285.81
+      ],
+      "next": {
+        "level": 1,
+        "selector": "FIGCAPTION.",
+        "before": [
+          297.81,
+          432.15,
+          134.34
+        ],
+        "after": [
+          432.15,
+          432.15,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8609",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8612"
+      ]
+    },
+    {
+      "slug": "illit",
+      "viewport": 1440,
+      "file": "/artist/illit/redesign-20261025/real-me-41.jpg",
+      "occurrence": 0,
+      "loaded": [
+        174.33,
+        1076,
+        719.48,
+        385.65
+      ],
+      "waitingBefore": [
+        174.33,
+        1076,
+        0,
+        385.65
+      ],
+      "waitingAfter": [
+        174.33,
+        1076,
+        719.48,
+        385.65
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.sr-illit-bottom",
+        "before": [
+          417.65,
+          1137.13,
+          719.48
+        ],
+        "after": [
+          1137.13,
+          1137.13,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8615",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8618"
+      ]
+    },
+    {
+      "slug": "illit",
+      "viewport": 390,
+      "file": "/artist/illit/redesign-20261025/real-me-41.jpg",
+      "occurrence": 0,
+      "loaded": [
+        20.73,
+        333.21,
+        222.8,
+        258.23
+      ],
+      "waitingBefore": [
+        20.73,
+        333.21,
+        0,
+        258.23
+      ],
+      "waitingAfter": [
+        20.73,
+        333.21,
+        222.8,
+        258.23
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.sr-illit-bottom",
+        "before": [
+          282.23,
+          505.03,
+          222.8
+        ],
+        "after": [
+          505.03,
+          505.03,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8621",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8624"
+      ]
+    },
+    {
+      "slug": "illit",
+      "viewport": 320,
+      "file": "/artist/illit/redesign-20261025/real-me-41.jpg",
+      "occurrence": 0,
+      "loaded": [
+        17.23,
+        270.21,
+        180.68,
+        241.75
+      ],
+      "waitingBefore": [
+        17.23,
+        270.21,
+        0,
+        241.75
+      ],
+      "waitingAfter": [
+        17.23,
+        270.21,
+        180.68,
+        241.75
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.sr-illit-bottom",
+        "before": [
+          265.75,
+          446.43,
+          180.68
+        ],
+        "after": [
+          446.43,
+          446.43,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8627",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8630"
+      ]
+    },
+    {
+      "slug": "ive",
+      "viewport": 1440,
+      "file": "/artist/ive/love-dive/official-mark.png",
+      "occurrence": 0,
+      "loaded": [
+        97.67,
+        33.33,
+        45,
+        9.17
+      ],
+      "waitingBefore": [
+        114.33,
+        0,
+        45,
+        9.17
+      ],
+      "waitingAfter": [
+        97.67,
+        33.33,
+        45,
+        9.17
+      ],
+      "next": {
+        "level": 2,
+        "selector": "MAIN.",
+        "before": [
+          64,
+          64,
+          0
+        ],
+        "after": [
+          64,
+          64,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8633",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8636"
+      ]
+    },
+    {
+      "slug": "ive",
+      "viewport": 390,
+      "file": "/artist/ive/love-dive/official-mark.png",
+      "occurrence": 0,
+      "loaded": [
+        26.66,
+        28.15,
+        38,
+        8.67
+      ],
+      "waitingBefore": [
+        40.73,
+        0,
+        38,
+        8.67
+      ],
+      "waitingAfter": [
+        26.66,
+        28.15,
+        38,
+        8.67
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          5.67,
+          5.67,
+          0
+        ],
+        "after": [
+          5.67,
+          5.67,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8639",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8642"
+      ]
+    },
+    {
+      "slug": "ive",
+      "viewport": 320,
+      "file": "/artist/ive/love-dive/official-mark.png",
+      "occurrence": 0,
+      "loaded": [
+        23.16,
+        28.15,
+        38,
+        8.67
+      ],
+      "waitingBefore": [
+        37.23,
+        0,
+        38,
+        8.67
+      ],
+      "waitingAfter": [
+        23.16,
+        28.15,
+        38,
+        8.67
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          5.67,
+          5.67,
+          0
+        ],
+        "after": [
+          5.67,
+          5.67,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8645",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8648"
+      ]
+    },
+    {
+      "slug": "ive",
+      "viewport": 1440,
+      "file": "/artist/ive/love-dive/official-mark.png",
+      "occurrence": 1,
+      "loaded": [
+        92.33,
+        100.79,
+        136.06,
+        188.99
+      ],
+      "waitingBefore": [
+        92.33,
+        100.79,
+        0,
+        257.02
+      ],
+      "waitingAfter": [
+        92.33,
+        100.79,
+        136.06,
+        188.99
+      ],
+      "next": {
+        "level": 0,
+        "selector": "DIV.",
+        "before": [
+          257.02,
+          325.05,
+          68.03
+        ],
+        "after": [
+          325.05,
+          325.05,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8651",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8654"
+      ]
+    },
+    {
+      "slug": "katseye",
+      "viewport": 1440,
+      "file": "/artist/katseye/hero.webp",
+      "occurrence": 0,
+      "loaded": [
+        65,
+        1294.67,
+        1035.73,
+        351.27
+      ],
+      "waitingBefore": [
+        65,
+        1294.67,
+        0,
+        351.27
+      ],
+      "waitingAfter": [
+        65,
+        1294.67,
+        1035.73,
+        351.27
+      ],
+      "next": {
+        "level": 0,
+        "selector": "DIV.ke-hero-end",
+        "before": [
+          374.27,
+          1410,
+          1035.73
+        ],
+        "after": [
+          1410,
+          1410,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8657",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8660"
+      ]
+    },
+    {
+      "slug": "katseye",
+      "viewport": 390,
+      "file": "/artist/katseye/hero.webp",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        334.67,
+        267.73,
+        281.79
+      ],
+      "waitingBefore": [
+        20,
+        334.67,
+        0,
+        281.79
+      ],
+      "waitingAfter": [
+        20,
+        334.67,
+        267.73,
+        281.79
+      ],
+      "next": {
+        "level": 0,
+        "selector": "DIV.ke-hero-end",
+        "before": [
+          295.79,
+          563.52,
+          267.73
+        ],
+        "after": [
+          563.52,
+          563.52,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8663",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8666"
+      ]
+    },
+    {
+      "slug": "katseye",
+      "viewport": 320,
+      "file": "/artist/katseye/hero.webp",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        264.67,
+        211.73,
+        309.49
+      ],
+      "waitingBefore": [
+        20,
+        264.67,
+        0,
+        309.49
+      ],
+      "waitingAfter": [
+        20,
+        264.67,
+        211.73,
+        309.49
+      ],
+      "next": {
+        "level": 0,
+        "selector": "DIV.ke-hero-end",
+        "before": [
+          323.49,
+          535.22,
+          211.73
+        ],
+        "after": [
+          535.22,
+          535.22,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8669",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8672"
+      ]
+    },
+    {
+      "slug": "madein",
+      "viewport": 1440,
+      "file": "/artist/madein/redesign-20261025/logo-white.png",
+      "occurrence": 0,
+      "loaded": [
+        49.85,
+        150,
+        22.93,
+        36.53
+      ],
+      "waitingBefore": [
+        49.85,
+        150,
+        0,
+        48
+      ],
+      "waitingAfter": [
+        49.85,
+        150,
+        22.93,
+        36.53
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          26,
+          26,
+          0
+        ],
+        "after": [
+          26,
+          26,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8675",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8678"
+      ]
+    },
+    {
+      "slug": "madein",
+      "viewport": 390,
+      "file": "/artist/madein/redesign-20261025/logo-white.png",
+      "occurrence": 0,
+      "loaded": [
+        18.73,
+        125,
+        19.1,
+        26.45
+      ],
+      "waitingBefore": [
+        18.73,
+        125,
+        0,
+        36
+      ],
+      "waitingAfter": [
+        18.73,
+        125,
+        19.1,
+        26.45
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          14,
+          14,
+          0
+        ],
+        "after": [
+          14,
+          14,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8681",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8684"
+      ]
+    },
+    {
+      "slug": "madein",
+      "viewport": 320,
+      "file": "/artist/madein/redesign-20261025/logo-white.png",
+      "occurrence": 0,
+      "loaded": [
+        15.23,
+        125,
+        19.1,
+        26.45
+      ],
+      "waitingBefore": [
+        15.23,
+        125,
+        0,
+        36
+      ],
+      "waitingAfter": [
+        15.23,
+        125,
+        19.1,
+        26.45
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          14,
+          14,
+          0
+        ],
+        "after": [
+          14,
+          14,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8687",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8690"
+      ]
+    },
+    {
+      "slug": "purplekiss",
+      "viewport": 1440,
+      "file": "/artist/purplekiss/redesign-20261025/hide-seek-cover-art.jpg",
+      "occurrence": 0,
+      "loaded": [
+        1029.52,
+        343.37,
+        484.52,
+        486.19
+      ],
+      "waitingBefore": [
+        1049.56,
+        303.3,
+        26.54,
+        426.99
+      ],
+      "waitingAfter": [
+        1029.52,
+        343.37,
+        484.52,
+        486.19
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.sr-purple-bottom",
+        "before": [
+          508.59,
+          1084.98,
+          576.39
+        ],
+        "after": [
+          1084.98,
+          1084.98,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8693",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8696"
+      ]
+    },
+    {
+      "slug": "purplekiss",
+      "viewport": 1440,
+      "file": "/artist/purplekiss/redesign-20261025/official-group-01.jpg",
+      "occurrence": 0,
+      "loaded": [
+        73.04,
+        883.59,
+        606.19,
+        414.03
+      ],
+      "waitingBefore": [
+        83.1,
+        863.47,
+        30.15,
+        413.86
+      ],
+      "waitingAfter": [
+        73.04,
+        883.59,
+        606.19,
+        414.03
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.sr-purple-bottom",
+        "before": [
+          508.59,
+          1084.98,
+          576.39
+        ],
+        "after": [
+          1084.98,
+          1084.98,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8699",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8702"
+      ]
+    },
+    {
+      "slug": "purplekiss",
+      "viewport": 390,
+      "file": "/artist/purplekiss/redesign-20261025/official-group-01.jpg",
+      "occurrence": 0,
+      "loaded": [
+        23.38,
+        327.6,
+        221.68,
+        280.38
+      ],
+      "waitingBefore": [
+        25.27,
+        323.83,
+        5.65,
+        280.36
+      ],
+      "waitingAfter": [
+        23.38,
+        327.6,
+        221.68,
+        280.38
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.sr-purple-bottom",
+        "before": [
+          332.19,
+          548.25,
+          216.06
+        ],
+        "after": [
+          548.25,
+          548.25,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8705",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8708"
+      ]
+    },
+    {
+      "slug": "purplekiss",
+      "viewport": 320,
+      "file": "/artist/purplekiss/redesign-20261025/official-group-01.jpg",
+      "occurrence": 0,
+      "loaded": [
+        20.25,
+        263.87,
+        178.56,
+        280.35
+      ],
+      "waitingBefore": [
+        21.76,
+        260.84,
+        4.55,
+        280.34
+      ],
+      "waitingAfter": [
+        20.25,
+        263.87,
+        178.56,
+        280.35
+      ],
+      "next": {
+        "level": 2,
+        "selector": "DIV.sr-purple-bottom",
+        "before": [
+          331.61,
+          505.65,
+          174.04
+        ],
+        "after": [
+          505.65,
+          505.65,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8711",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8714"
+      ]
+    },
+    {
+      "slug": "purplekiss",
+      "viewport": 1440,
+      "file": "/artist/purplekiss/redesign-20261025/official-mark.png",
+      "occurrence": 0,
+      "loaded": [
+        49.85,
+        84.72,
+        52,
+        22
+      ],
+      "waitingBefore": [
+        49.85,
+        0,
+        52,
+        22
+      ],
+      "waitingAfter": [
+        49.85,
+        84.72,
+        52,
+        22
+      ],
+      "next": {
+        "level": 2,
+        "selector": "MAIN.",
+        "before": [
+          96.67,
+          96.67,
+          0
+        ],
+        "after": [
+          96.67,
+          96.67,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8717",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8720"
+      ]
+    },
+    {
+      "slug": "purplekiss",
+      "viewport": 390,
+      "file": "/artist/purplekiss/redesign-20261025/official-mark.png",
+      "occurrence": 0,
+      "loaded": [
+        18.73,
+        68.42,
+        42,
+        19
+      ],
+      "waitingBefore": [
+        18.73,
+        0,
+        42,
+        19
+      ],
+      "waitingAfter": [
+        18.73,
+        68.42,
+        42,
+        19
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          18,
+          18,
+          0
+        ],
+        "after": [
+          18,
+          18,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8723",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8726"
+      ]
+    },
+    {
+      "slug": "purplekiss",
+      "viewport": 320,
+      "file": "/artist/purplekiss/redesign-20261025/official-mark.png",
+      "occurrence": 0,
+      "loaded": [
+        15.23,
+        68.42,
+        42,
+        19
+      ],
+      "waitingBefore": [
+        15.23,
+        0,
+        42,
+        19
+      ],
+      "waitingAfter": [
+        15.23,
+        68.42,
+        42,
+        19
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          18,
+          18,
+          0
+        ],
+        "after": [
+          18,
+          18,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8729",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8732"
+      ]
+    },
+    {
+      "slug": "qwer",
+      "viewport": 1440,
+      "file": "/artist/qwer/redesign-20261025/hero-band.jpeg",
+      "occurrence": 0,
+      "loaded": [
+        0,
+        1424.67,
+        831.15,
+        116
+      ],
+      "waitingBefore": [
+        0,
+        1424.67,
+        0,
+        108
+      ],
+      "waitingAfter": [
+        0,
+        1424.67,
+        831.15,
+        116
+      ],
+      "next": {
+        "level": 1,
+        "selector": "DIV.sr-band-strip",
+        "before": [
+          108,
+          947.15,
+          839.15
+        ],
+        "after": [
+          947.15,
+          947.15,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8735",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8738"
+      ]
+    },
+    {
+      "slug": "qwer",
+      "viewport": 390,
+      "file": "/artist/qwer/redesign-20261025/hero-band.jpeg",
+      "occurrence": 0,
+      "loaded": [
+        0,
+        374.67,
+        218.57,
+        84
+      ],
+      "waitingBefore": [
+        0,
+        374.67,
+        0,
+        84
+      ],
+      "waitingAfter": [
+        0,
+        374.67,
+        218.57,
+        84
+      ],
+      "next": {
+        "level": 2,
+        "selector": "P.sr-hero-credit",
+        "before": [
+          243.86,
+          462.44,
+          218.58
+        ],
+        "after": [
+          462.44,
+          462.44,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8741",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8744"
+      ]
+    },
+    {
+      "slug": "qwer",
+      "viewport": 320,
+      "file": "/artist/qwer/redesign-20261025/hero-band.jpeg",
+      "occurrence": 0,
+      "loaded": [
+        0,
+        304.67,
+        177.74,
+        84
+      ],
+      "waitingBefore": [
+        0,
+        304.67,
+        0,
+        84
+      ],
+      "waitingAfter": [
+        0,
+        304.67,
+        177.74,
+        84
+      ],
+      "next": {
+        "level": 1,
+        "selector": "DIV.sr-band-strip",
+        "before": [
+          84,
+          261.74,
+          177.74
+        ],
+        "after": [
+          261.74,
+          261.74,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8747",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8750"
+      ]
+    },
+    {
+      "slug": "qwer",
+      "viewport": 1440,
+      "file": "/artist/qwer/redesign-20261025/logo.png",
+      "occurrence": 0,
+      "loaded": [
+        49.85,
+        72,
+        72,
+        22
+      ],
+      "waitingBefore": [
+        49.85,
+        72,
+        0,
+        54
+      ],
+      "waitingAfter": [
+        49.85,
+        72,
+        72,
+        22
+      ],
+      "next": {
+        "level": 2,
+        "selector": "MAIN.",
+        "before": [
+          108,
+          116,
+          8
+        ],
+        "after": [
+          116,
+          116,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8753",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8756"
+      ]
+    },
+    {
+      "slug": "qwer",
+      "viewport": 390,
+      "file": "/artist/qwer/redesign-20261025/logo.png",
+      "occurrence": 0,
+      "loaded": [
+        18.73,
+        46,
+        46,
+        19
+      ],
+      "waitingBefore": [
+        18.73,
+        46,
+        0,
+        42
+      ],
+      "waitingAfter": [
+        18.73,
+        46,
+        46,
+        19
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          20,
+          20,
+          0
+        ],
+        "after": [
+          20,
+          20,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8759",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8762"
+      ]
+    },
+    {
+      "slug": "qwer",
+      "viewport": 320,
+      "file": "/artist/qwer/redesign-20261025/logo.png",
+      "occurrence": 0,
+      "loaded": [
+        15.23,
+        46,
+        46,
+        19
+      ],
+      "waitingBefore": [
+        15.23,
+        46,
+        0,
+        42
+      ],
+      "waitingAfter": [
+        15.23,
+        46,
+        46,
+        19
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          20,
+          20,
+          0
+        ],
+        "after": [
+          20,
+          20,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8765",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8768"
+      ]
+    },
+    {
+      "slug": "rescene",
+      "viewport": 1440,
+      "file": "/artist/rescene/redesign-20261025/official-emblem.webp",
+      "occurrence": 0,
+      "loaded": [
+        49.85,
+        62.38,
+        45,
+        25.17
+      ],
+      "waitingBefore": [
+        49.85,
+        0,
+        45,
+        25.17
+      ],
+      "waitingAfter": [
+        49.85,
+        62.38,
+        45,
+        25.17
+      ],
+      "next": {
+        "level": 2,
+        "selector": "MAIN.",
+        "before": [
+          96,
+          96,
+          0
+        ],
+        "after": [
+          96,
+          96,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8771",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8774"
+      ]
+    },
+    {
+      "slug": "rescene",
+      "viewport": 390,
+      "file": "/artist/rescene/redesign-20261025/official-emblem.webp",
+      "occurrence": 0,
+      "loaded": [
+        18.73,
+        58.21,
+        42,
+        19
+      ],
+      "waitingBefore": [
+        18.73,
+        0,
+        42,
+        19
+      ],
+      "waitingAfter": [
+        18.73,
+        58.21,
+        42,
+        19
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          18,
+          18,
+          0
+        ],
+        "after": [
+          18,
+          18,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8777",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8780"
+      ]
+    },
+    {
+      "slug": "rescene",
+      "viewport": 320,
+      "file": "/artist/rescene/redesign-20261025/official-emblem.webp",
+      "occurrence": 0,
+      "loaded": [
+        15.23,
+        58.21,
+        42,
+        19
+      ],
+      "waitingBefore": [
+        15.23,
+        0,
+        42,
+        19
+      ],
+      "waitingAfter": [
+        15.23,
+        58.21,
+        42,
+        19
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          18,
+          18,
+          0
+        ],
+        "after": [
+          18,
+          18,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8783",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8786"
+      ]
+    },
+    {
+      "slug": "spia",
+      "viewport": 1440,
+      "file": "/artist/spia/review-20261024/deeeep-group-original.jpg",
+      "occurrence": 0,
+      "loaded": [
+        92.33,
+        660,
+        440,
+        214.03
+      ],
+      "waitingBefore": [
+        92.33,
+        660,
+        0,
+        214.03
+      ],
+      "waitingAfter": [
+        92.33,
+        660,
+        440,
+        214.03
+      ],
+      "next": {
+        "level": 1,
+        "selector": "FIGCAPTION.",
+        "before": [
+          214.03,
+          654.03,
+          440
+        ],
+        "after": [
+          654.03,
+          654.03,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8789",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8792"
+      ]
+    },
+    {
+      "slug": "spia",
+      "viewport": 390,
+      "file": "/artist/spia/review-20261024/deeeep-group-original.jpg",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        334.67,
+        223.1,
+        218.66
+      ],
+      "waitingBefore": [
+        20,
+        334.67,
+        0,
+        218.66
+      ],
+      "waitingAfter": [
+        20,
+        334.67,
+        223.1,
+        218.66
+      ],
+      "next": {
+        "level": 2,
+        "selector": "FIGURE.sp-marquee-art",
+        "before": [
+          259.85,
+          482.96,
+          223.11
+        ],
+        "after": [
+          482.96,
+          482.96,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8795",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8798"
+      ]
+    },
+    {
+      "slug": "spia",
+      "viewport": 320,
+      "file": "/artist/spia/review-20261024/deeeep-group-original.jpg",
+      "occurrence": 0,
+      "loaded": [
+        20,
+        264.67,
+        176.44,
+        218.66
+      ],
+      "waitingBefore": [
+        20,
+        264.67,
+        0,
+        218.66
+      ],
+      "waitingAfter": [
+        20,
+        264.67,
+        176.44,
+        218.66
+      ],
+      "next": {
+        "level": 2,
+        "selector": "FIGURE.sp-marquee-art",
+        "before": [
+          282.05,
+          458.49,
+          176.44
+        ],
+        "after": [
+          458.49,
+          458.49,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8801",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8804"
+      ]
+    },
+    {
+      "slug": "triples",
+      "viewport": 1440,
+      "file": "/artist/triples/redesign-20261025/typo.svg",
+      "occurrence": 0,
+      "loaded": [
+        49.85,
+        136,
+        40.61,
+        27.69
+      ],
+      "waitingBefore": [
+        49.85,
+        136,
+        0,
+        48
+      ],
+      "waitingAfter": [
+        49.85,
+        136,
+        40.61,
+        27.69
+      ],
+      "next": {
+        "level": 2,
+        "selector": "MAIN.",
+        "before": [
+          96,
+          96,
+          0
+        ],
+        "after": [
+          96,
+          96,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8807",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8818"
+      ]
+    },
+    {
+      "slug": "triples",
+      "viewport": 390,
+      "file": "/artist/triples/redesign-20261025/typo.svg",
+      "occurrence": 0,
+      "loaded": [
+        18.73,
+        136,
+        40.61,
+        19.69
+      ],
+      "waitingBefore": [
+        18.73,
+        136,
+        0,
+        40
+      ],
+      "waitingAfter": [
+        18.73,
+        136,
+        40.61,
+        19.69
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          18,
+          18,
+          0
+        ],
+        "after": [
+          18,
+          18,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8829",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8840"
+      ]
+    },
+    {
+      "slug": "triples",
+      "viewport": 320,
+      "file": "/artist/triples/redesign-20261025/typo.svg",
+      "occurrence": 0,
+      "loaded": [
+        15.23,
+        136,
+        40.61,
+        19.69
+      ],
+      "waitingBefore": [
+        15.23,
+        136,
+        0,
+        40
+      ],
+      "waitingAfter": [
+        15.23,
+        136,
+        40.61,
+        19.69
+      ],
+      "next": {
+        "level": 1,
+        "selector": "BUTTON.sr-menu",
+        "before": [
+          18,
+          18,
+          0
+        ],
+        "after": [
+          18,
+          18,
+          0
+        ]
+      },
+      "frames": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8851",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2015-8862"
+      ]
+    }
+  ]
+}

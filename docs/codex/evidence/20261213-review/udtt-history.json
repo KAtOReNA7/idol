@@ -1,0 +1,353 @@
+{
+  "date": "2026-12-14",
+  "published": false,
+  "scope": "Codex 内置浏览器的两份独立本机页面。沿用 tests/udtt-public-actions.test.cjs 的合成目录、原生宿主、身份校验和已验收的两份样式。未传入受限原件，图片无 src，实际页面没有外部图片和视频请求。",
+  "steps": {
+    "origin": "打开 UDTT 发行与影像的发行筛选，点 VIPER 文字标题。",
+    "two": "点页内返回。按四次 Tab 至 School Rush 的发行详情，Enter 打开。后退三次并核对每次标题。",
+    "nav": "点顶部的发行与影像，再后退两次。",
+    "final": "回到最初列表读取当前焦点，再按一次 Tab 检查下一个控件。每个版本每宽各一次。"
+  },
+  "checked": 6,
+  "previousPassed": 0,
+  "currentPassed": 6,
+  "units": "视口高 820，坐标为 CSS 像素，top 取整。另有新版首次试运行新标签实际为 1280，排除该次，改成新建标签后再设宽度。",
+  "rows": [
+    {
+      "version": "single",
+      "width": 320,
+      "body": 305,
+      "path": "nav",
+      "afterFirst": {
+        "focused": "VIPER 发行封面",
+        "release": "VIPER",
+        "top": 141,
+        "scrollY": 472.67
+      },
+      "next": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 467,
+        "scrollY": 472.67
+      },
+      "ok": false
+    },
+    {
+      "version": "single",
+      "width": 320,
+      "body": 305,
+      "path": "two",
+      "initialTitleAfterNativeBack": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 550.67
+      },
+      "beforeSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1104
+      },
+      "afterSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1104
+      },
+      "afterFirst": {
+        "focused": "VIPER 发行封面",
+        "release": "VIPER",
+        "top": 63,
+        "scrollY": 550.67
+      },
+      "next": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 550.67
+      },
+      "ok": false
+    },
+    {
+      "version": "single",
+      "width": 390,
+      "body": 375,
+      "path": "nav",
+      "afterFirst": {
+        "focused": "VIPER 发行封面",
+        "release": "VIPER",
+        "top": -7,
+        "scrollY": 620.67
+      },
+      "next": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 620.67
+      },
+      "ok": false
+    },
+    {
+      "version": "single",
+      "width": 390,
+      "body": 375,
+      "path": "two",
+      "initialTitleAfterNativeBack": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 620.67
+      },
+      "beforeSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1244
+      },
+      "afterSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1244
+      },
+      "afterFirst": {
+        "focused": "VIPER 发行封面",
+        "release": "VIPER",
+        "top": -7,
+        "scrollY": 620.67
+      },
+      "next": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 620.67
+      },
+      "ok": false
+    },
+    {
+      "version": "single",
+      "width": 1440,
+      "body": 1425,
+      "path": "nav",
+      "afterFirst": {
+        "focused": "VIPER 发行封面",
+        "release": "VIPER",
+        "top": 334,
+        "scrollY": 426.67
+      },
+      "next": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 374,
+        "scrollY": 426.67
+      },
+      "ok": false
+    },
+    {
+      "version": "single",
+      "width": 1440,
+      "body": 1425,
+      "path": "two",
+      "initialTitleAfterNativeBack": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 374,
+        "scrollY": 426.67
+      },
+      "beforeSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 685,
+        "scrollY": 740.67
+      },
+      "afterSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 685,
+        "scrollY": 740.67
+      },
+      "afterFirst": {
+        "focused": "VIPER 发行封面",
+        "release": "VIPER",
+        "top": 334,
+        "scrollY": 426.67
+      },
+      "next": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 374,
+        "scrollY": 426.67
+      },
+      "ok": false
+    },
+    {
+      "version": "history",
+      "width": 320,
+      "body": 305,
+      "path": "nav",
+      "afterFirst": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 550.67
+      },
+      "next": {
+        "focused": "发行详情 →",
+        "release": "VIPER",
+        "top": 509,
+        "scrollY": 550.67
+      },
+      "ok": true
+    },
+    {
+      "version": "history",
+      "width": 320,
+      "body": 305,
+      "path": "two",
+      "initialTitleAfterNativeBack": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 550.67
+      },
+      "beforeSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1104
+      },
+      "afterSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1104
+      },
+      "afterFirst": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 550.67
+      },
+      "next": {
+        "focused": "发行详情 →",
+        "release": "VIPER",
+        "top": 509,
+        "scrollY": 550.67
+      },
+      "ok": true
+    },
+    {
+      "version": "history",
+      "width": 390,
+      "body": 375,
+      "path": "nav",
+      "afterFirst": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 620.67
+      },
+      "next": {
+        "focused": "发行详情 →",
+        "release": "VIPER",
+        "top": 509,
+        "scrollY": 620.67
+      },
+      "ok": true
+    },
+    {
+      "version": "history",
+      "width": 390,
+      "body": 375,
+      "path": "two",
+      "initialTitleAfterNativeBack": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 620.67
+      },
+      "beforeSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1244
+      },
+      "afterSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 509,
+        "scrollY": 1244
+      },
+      "afterFirst": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 389,
+        "scrollY": 620.67
+      },
+      "next": {
+        "focused": "发行详情 →",
+        "release": "VIPER",
+        "top": 509,
+        "scrollY": 620.67
+      },
+      "ok": true
+    },
+    {
+      "version": "history",
+      "width": 1440,
+      "body": 1425,
+      "path": "nav",
+      "afterFirst": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 374,
+        "scrollY": 426.67
+      },
+      "next": {
+        "focused": "发行详情 →",
+        "release": "VIPER",
+        "top": 519,
+        "scrollY": 426.67
+      },
+      "ok": true
+    },
+    {
+      "version": "history",
+      "width": 1440,
+      "body": 1425,
+      "path": "two",
+      "initialTitleAfterNativeBack": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 374,
+        "scrollY": 426.67
+      },
+      "beforeSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 685,
+        "scrollY": 740.67
+      },
+      "afterSecond": {
+        "focused": "发行详情 →",
+        "release": "School Rush",
+        "top": 685,
+        "scrollY": 740.67
+      },
+      "afterFirst": {
+        "focused": "VIPER",
+        "release": "VIPER",
+        "top": 374,
+        "scrollY": 426.67
+      },
+      "next": {
+        "focused": "发行详情 →",
+        "release": "VIPER",
+        "top": 519,
+        "scrollY": 426.67
+      },
+      "ok": true
+    }
+  ]
+}

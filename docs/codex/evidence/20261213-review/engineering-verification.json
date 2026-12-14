@@ -1,0 +1,688 @@
+{
+  "date": "2026-12-14",
+  "branch": "codex/project-optimization-20261121",
+  "published": false,
+  "scope": "正式工程在 Windows 和本机 WSL Ubuntu 隔离目录验证。Linux 模拟 CI 精简构建。两边都使用完整历史所需的文件，未触发 GitHub Actions，未发布正式站。",
+  "versions": {
+    "node": "24.16.0",
+    "npm": "11.13.0",
+    "vite": "8.3.8",
+    "vinext": "1.4.8",
+    "@cloudflare/vite-plugin": "1.72.2",
+    "wrangler": "4.171.0",
+    "react": "19.3.1",
+    "PythonWindows": "3.11.4",
+    "PythonUbuntu": "3.11.18",
+    "Pillow": "13.0.0"
+  },
+  "rounds": {
+    "windows": 102,
+    "ubuntu": 28,
+    "regression": "第 95 轮旧测试环境补入 URLSearchParams 后复验。第 97 轮 Windows 在测试进行中读到新增 UNIS 检查，报一项失败，Ubuntu 25 尚无该用例。最终两端固定同一版应用和用例重跑，包含新增检查。"
+  },
+  "commands": {
+    "npm run verify": {
+      "windowsSeconds": 236.24,
+      "ubuntuSeconds": 208.6,
+      "ubuntuMaxRSSKiB": 2990880,
+      "node": {
+        "groups": [
+          2879,
+          21,
+          31,
+          6
+        ],
+        "total": 2937,
+        "passed": 2937,
+        "skipped": 0,
+        "failed": 0
+      },
+      "pythonPassed": [
+        4,
+        4,
+        8
+      ]
+    },
+    "npm test": {
+      "windowsSeconds": 375.45,
+      "ubuntuSeconds": 331.48,
+      "ubuntuMaxRSSKiB": 1090648,
+      "node": {
+        "groups": [
+          5667,
+          9,
+          31,
+          31
+        ],
+        "total": 5738,
+        "passed": 5724,
+        "skipped": 14,
+        "failed": 0
+      },
+      "pythonPassed": [
+        4,
+        4
+      ]
+    }
+  },
+  "checks": {
+    "nameOrderResultAndSkipDifferences": 0,
+    "skippedBySource": {
+      "MV_POSTER_APPROVAL_SOURCE": 1,
+      "TRIPLES_REVIEW_SOURCE": 1,
+      "UDTT_NATIVE_ORIGINAL": 12
+    },
+    "eslint": {
+      "errors": 0,
+      "warnings": 137,
+      "sameWarningsAndLocationsOnBothPlatforms": true,
+      "positionChangesFrom101": [],
+      "byRule": {
+        "@next/next/no-img-element": 83,
+        "@next/next/no-css-tags": 3,
+        "import/no-anonymous-default-export": 5,
+        "@typescript-eslint/no-unused-vars": 45,
+        "@typescript-eslint/no-unused-expressions": 1
+      }
+    },
+    "workflow": "actionlint 1.7.12，校验通过。仅限 pull_request 与手动触发。",
+    "additionalOfflineReceiptProbe": {
+      "modes": 11,
+      "wirePlanComparisons": 22,
+      "mediaGroups": 24,
+      "syntheticMediaRows": 228,
+      "reviewedTargets": 2,
+      "wrongCatalogRejected": true,
+      "restrictedScopeRejected": true,
+      "incompleteDetected": true,
+      "scope": "In-memory synthetic rows and browser-equivalent JSON transport over the real public projection, both with and without the two reviewed imports. Excluded from the npm totals and all browser evidence."
+    }
+  },
+  "audit": {
+    "scope": "npm audit 的完整响应。生产依赖另用 --omit=dev 复核。调用失败的网络响应不作统计。",
+    "full": [
+      {
+        "dependencies": 876,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 1,
+          "moderate": 1,
+          "high": 4,
+          "critical": 1,
+          "total": 7
+        }
+      },
+      {
+        "dependencies": 923,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        }
+      }
+    ],
+    "production": [
+      {
+        "dependencies": 876,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        }
+      },
+      {
+        "dependencies": 923,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        }
+      }
+    ],
+    "sandbox": [
+      {
+        "dependencies": 108,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 1,
+          "total": 1
+        }
+      },
+      {
+        "dependencies": 108,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        }
+      }
+    ]
+  },
+  "sandbox": {
+    "scope": "根目录独立 Next 沙盒，在隔离副本执行",
+    "next": [
+      "16.3.4",
+      "16.4.6"
+    ],
+    "verifyTestsPassed": 100,
+    "build": "npm run build 通过，Next 静态生成进度 13/13。另有项目外锁文件提示。"
+  },
+  "clients": {
+    "method": "以同工具链的首次对照构建和整合构建逐一比较，仅静态 JS 依赖，每个文件用 Node gzip 级别 6。逐入口合计，跨页面不能相加。详见 final-client.csv。",
+    "baseline": "../20261213-access/client-graph.json",
+    "tool": "node scripts/report-artist-client.mjs",
+    "identicalRoutes": 54,
+    "verifiedReferences": 78,
+    "js": {
+      "files": 224,
+      "bytes": 7473553,
+      "gzip6": 1630557
+    },
+    "css": {
+      "files": 135,
+      "bytes": 2033514,
+      "gzip6": 424062
+    },
+    "gzip": {
+      "withLayout": {
+        "artistPages": 51,
+        "smaller": 48,
+        "medianPercent": -28.12,
+        "increases": {
+          "izna": {
+            "before": 205819,
+            "after": 207854,
+            "byteDifference": 2035,
+            "percent": 0.989
+          },
+          "ifeye": {
+            "before": 202543,
+            "after": 204587,
+            "byteDifference": 2044,
+            "percent": 1.009
+          },
+          "udtt": {
+            "before": 321877,
+            "after": 323202,
+            "byteDifference": 1325,
+            "percent": 0.412
+          }
+        },
+        "publicPages": {
+          "home": {
+            "before": 245210,
+            "after": 248325,
+            "byteDifference": 3115,
+            "percent": 1.27
+          },
+          "work": {
+            "before": 597511,
+            "after": 497528,
+            "byteDifference": -99983,
+            "percent": -16.733
+          },
+          "member": {
+            "before": 597186,
+            "after": 473690,
+            "byteDifference": -123496,
+            "percent": -20.68
+          }
+        }
+      },
+      "direct": {
+        "artistPages": 51,
+        "smaller": 48,
+        "medianPercent": -30.072,
+        "increases": {
+          "izna": {
+            "before": 167501,
+            "after": 169709,
+            "byteDifference": 2208,
+            "percent": 1.318
+          },
+          "ifeye": {
+            "before": 164225,
+            "after": 166442,
+            "byteDifference": 2217,
+            "percent": 1.35
+          },
+          "udtt": {
+            "before": 266041,
+            "after": 267337,
+            "byteDifference": 1296,
+            "percent": 0.487
+          }
+        },
+        "publicPages": {
+          "home": {
+            "before": 209878,
+            "after": 212965,
+            "byteDifference": 3087,
+            "percent": 1.471
+          },
+          "work": {
+            "before": 562179,
+            "after": 462168,
+            "byteDifference": -100011,
+            "percent": -17.79
+          },
+          "member": {
+            "before": 561854,
+            "after": 438330,
+            "byteDifference": -123524,
+            "percent": -21.985
+          }
+        }
+      }
+    },
+    "identicalBuiltFiles": {
+      "matchedChunksBetweenPlatforms": 224,
+      "matchedStylesBetweenPlatforms": 135,
+      "matchedAuxiliaryScripts": 2
+    },
+    "lateModules": {
+      "izna": {
+        "additionalHost": [
+          7,
+          775108,
+          134104
+        ],
+        "withHost": [
+          28,
+          1463663,
+          341958
+        ]
+      },
+      "ifeye": {
+        "additionalHost": [
+          7,
+          772420,
+          133634
+        ],
+        "withHost": [
+          28,
+          1439568,
+          338221
+        ]
+      }
+    },
+    "lateModuleColumns": [
+      "JS 文件数",
+      "原字节",
+      "按文件 gzip 字节"
+    ]
+  },
+  "assets": {
+    "manifests": 5,
+    "fixedOriginals": {
+      "files": 5418,
+      "bytes": 3222592791
+    },
+    "remote": {
+      "files": 6008,
+      "bytes": 4009124932
+    },
+    "local": {
+      "files": 729,
+      "bytes": 50051664
+    },
+    "protected": {
+      "files": 10,
+      "bytes": 1833566
+    },
+    "public": {
+      "count": 8369,
+      "bytes": 4197237461,
+      "gifNames": 0,
+      "gifHeaders": 0
+    },
+    "artist": {
+      "count": 2216,
+      "bytes": 176543834,
+      "gifNames": 0,
+      "gifHeaders": 0
+    },
+    "runtimeProjections": 8,
+    "publicBytesEqual": {
+      "files": 8369,
+      "bytes": 4197237461,
+      "fonts": 99,
+      "fontBytes": 13669444,
+      "types": {
+        ".woff": 7,
+        ".woff2": 66,
+        ".ttf": 24,
+        ".otf": 2
+      }
+    },
+    "builtFonts": {
+      "emittedFonts": 99,
+      "emittedBytes": 13669444,
+      "equalToSource": true,
+      "spaceGrotesk": {
+        "SpaceGrotesk.ttf": 136676,
+        "SpaceGrotesk.woff2": 49256
+      },
+      "VchaHeadlineFallback": {
+        "weight": 700,
+        "woff2Bytes": 1280,
+        "selectors": [
+          ".vc-hero h1",
+          ".vc-related>strong"
+        ],
+        "matchingStylesOnBothPlatforms": [
+          "client",
+          "server/ssr"
+        ],
+        "stylesheet": "COTjjtQK.css"
+      }
+    }
+  },
+  "delivery": {
+    "scope": "交付模拟排除已核原件与受限副本。按展开 TAR 的 256 MiB 上限再扣 2 MiB 预留，Windows 使用 bsdtar，Ubuntu 使用 GNU tar。实际发布时须核归档。",
+    "windows": {
+      "rawFiles": 9327,
+      "rawBytes": 4226613205,
+      "eligibleFiles": 3309,
+      "eligibleBytes": 215654707,
+      "tarBytes": 218429440,
+      "tarGzipBytes": 189603840,
+      "headroomAfterReserveMiB": 45.689
+    },
+    "ubuntu": {
+      "rawFiles": 3319,
+      "rawBytes": 217490773,
+      "eligibleFiles": 3309,
+      "eligibleBytes": 215657207,
+      "tarBytes": 218439680,
+      "tarGzipBytes": 189547829,
+      "headroomAfterReserveMiB": 45.68
+    }
+  },
+  "previous": {
+    "rounds": {
+      "windows": 101,
+      "ubuntu": 27
+    },
+    "commands": {
+      "npm run verify": {
+        "windowsSeconds": 289.87,
+        "ubuntuSeconds": 240.35,
+        "ubuntuMaxRSSKiB": 2949712,
+        "node": {
+          "groups": [
+            2865,
+            21,
+            31,
+            6
+          ],
+          "total": 2923,
+          "passed": 2923,
+          "skipped": 0,
+          "failed": 0
+        },
+        "pythonPassed": [
+          4,
+          4,
+          8
+        ]
+      },
+      "npm test": {
+        "windowsSeconds": 376.78,
+        "ubuntuSeconds": 296.37,
+        "ubuntuMaxRSSKiB": 1087864,
+        "node": {
+          "groups": [
+            5653,
+            9,
+            31,
+            31
+          ],
+          "total": 5724,
+          "passed": 5710,
+          "skipped": 14,
+          "failed": 0
+        },
+        "pythonPassed": [
+          4,
+          4
+        ]
+      }
+    },
+    "delivery": {
+      "scope": "交付模拟排除已核原件与受限副本。按展开 TAR 的 256 MiB 上限再扣 2 MiB 预留，Windows 使用 bsdtar，Ubuntu 使用 GNU tar。实际发布时须核归档。",
+      "windows": {
+        "rawFiles": 9327,
+        "rawBytes": 4226613003,
+        "eligibleFiles": 3309,
+        "eligibleBytes": 215654505,
+        "tarBytes": 218429440,
+        "tarGzipBytes": 189603840,
+        "headroomAfterReserveMiB": 45.689
+      },
+      "ubuntu": {
+        "rawFiles": 3319,
+        "rawBytes": 217490571,
+        "eligibleFiles": 3309,
+        "eligibleBytes": 215657005,
+        "tarBytes": 218439680,
+        "tarGzipBytes": 189548223,
+        "headroomAfterReserveMiB": 45.68
+      }
+    },
+    "previous": {
+      "rounds": {
+        "windows": 99,
+        "ubuntu": 26
+      },
+      "commands": {
+        "npm run verify": {
+          "windowsSeconds": 261.68,
+          "ubuntuSeconds": 207.7,
+          "ubuntuMaxRSSKiB": 2952628,
+          "node": {
+            "groups": [
+              2852,
+              21,
+              31,
+              6
+            ],
+            "total": 2910,
+            "passed": 2910,
+            "skipped": 0,
+            "failed": 0
+          },
+          "pythonPassed": [
+            4,
+            4,
+            8
+          ]
+        },
+        "npm test": {
+          "windowsSeconds": 320.93,
+          "ubuntuSeconds": 255.53,
+          "ubuntuMaxRSSKiB": 1067780,
+          "node": {
+            "groups": [
+              5640,
+              9,
+              31,
+              31
+            ],
+            "total": 5711,
+            "passed": 5697,
+            "skipped": 14,
+            "failed": 0
+          },
+          "pythonPassed": [
+            4,
+            4
+          ]
+        }
+      },
+      "delivery": {
+        "scope": "交付模拟排除已核原件与受限副本。按展开 TAR 的 256 MiB 上限再扣 2 MiB 预留，Windows 使用 bsdtar，Ubuntu 使用 GNU tar。实际发布时须核归档。",
+        "windows": {
+          "rawFiles": 9327,
+          "rawBytes": 4226609909,
+          "eligibleFiles": 3309,
+          "eligibleBytes": 215651411,
+          "tarBytes": 218424832,
+          "tarGzipBytes": 189593600,
+          "headroomAfterReserveMiB": 45.694
+        },
+        "ubuntu": {
+          "rawFiles": 3319,
+          "rawBytes": 217487477,
+          "eligibleFiles": 3309,
+          "eligibleBytes": 215653911,
+          "tarBytes": 218429440,
+          "tarGzipBytes": 189542662,
+          "headroomAfterReserveMiB": 45.689
+        }
+      },
+      "comparison": "两端第 99 / 26 轮完成后，补了末次发行图、页脚和字体测试，同一版本应用和测试在 Windows 101、Ubuntu 27 再跑。",
+      "newFullTestCount": 13,
+      "newVerifyTestCount": 13
+    },
+    "comparison": "Windows 101 和 Ubuntu 27 同步后，补了 12 个批次回执检查、2 个 UDTT 多次后退用例及对应修复，分别在 Windows 102 和 Ubuntu 28 固定同一套代码与测试复验。",
+    "newFullTestCount": 14,
+    "newVerifyTestCount": 14,
+    "changedStaticRoutes": {
+      "udtt": [
+        0,
+        101,
+        90
+      ]
+    },
+    "allScriptsDelta": [
+      0,
+      101,
+      89
+    ],
+    "columns": [
+      "文件数变化",
+      "原字节变化",
+      "gzip 字节变化"
+    ],
+    "clients101": {
+      "js": {
+        "files": 224,
+        "bytes": 7473452,
+        "gzip6": 1630468
+      },
+      "css": {
+        "files": 135,
+        "bytes": 2033514,
+        "gzip6": 424062
+      },
+      "gzip": {
+        "withLayout": {
+          "artistPages": 51,
+          "smaller": 48,
+          "medianPercent": -28.12,
+          "increases": {
+            "izna": {
+              "before": 205819,
+              "after": 207854,
+              "byteDifference": 2035,
+              "percent": 0.989
+            },
+            "ifeye": {
+              "before": 202543,
+              "after": 204587,
+              "byteDifference": 2044,
+              "percent": 1.009
+            },
+            "udtt": {
+              "before": 321877,
+              "after": 323112,
+              "byteDifference": 1235,
+              "percent": 0.384
+            }
+          },
+          "publicPages": {
+            "home": {
+              "before": 245210,
+              "after": 248325,
+              "byteDifference": 3115,
+              "percent": 1.27
+            },
+            "work": {
+              "before": 597511,
+              "after": 497528,
+              "byteDifference": -99983,
+              "percent": -16.733
+            },
+            "member": {
+              "before": 597186,
+              "after": 473690,
+              "byteDifference": -123496,
+              "percent": -20.68
+            }
+          }
+        },
+        "direct": {
+          "artistPages": 51,
+          "smaller": 48,
+          "medianPercent": -30.072,
+          "increases": {
+            "izna": {
+              "before": 167501,
+              "after": 169709,
+              "byteDifference": 2208,
+              "percent": 1.318
+            },
+            "ifeye": {
+              "before": 164225,
+              "after": 166442,
+              "byteDifference": 2217,
+              "percent": 1.35
+            },
+            "udtt": {
+              "before": 266041,
+              "after": 267247,
+              "byteDifference": 1206,
+              "percent": 0.453
+            }
+          },
+          "publicPages": {
+            "home": {
+              "before": 209878,
+              "after": 212965,
+              "byteDifference": 3087,
+              "percent": 1.471
+            },
+            "work": {
+              "before": 562179,
+              "after": 462168,
+              "byteDifference": -100011,
+              "percent": -17.79
+            },
+            "member": {
+              "before": 561854,
+              "after": 438330,
+              "byteDifference": -123524,
+              "percent": -21.985
+            }
+          }
+        }
+      }
+    }
+  }
+}

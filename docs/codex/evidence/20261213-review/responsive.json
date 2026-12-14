@@ -1,0 +1,980 @@
+{
+  "date": "2026-12-14",
+  "scope": "Windows 本机正式构建，匿名数据，Codex 内置浏览器。各批重叠，按批比较。UDTT 在超宽轮使用备用页，未参与其他批次。",
+  "width": "CSS 媒体查询宽度由浏览器按条件反查至 0.01 像素，正文另扣实际滚动条。",
+  "survey": {
+    "pages": 1060,
+    "checks": 13780,
+    "groups": 50,
+    "widths": [
+      320.01,
+      390.01,
+      600.01,
+      700.01,
+      768.01,
+      820.01,
+      912.01,
+      1024.01,
+      1051.35,
+      1152.01,
+      1201.35,
+      1280.01,
+      1440.01
+    ],
+    "bodyWidths": [
+      305,
+      320,
+      375,
+      390,
+      585,
+      600,
+      685,
+      700,
+      753,
+      768,
+      805,
+      820,
+      897,
+      912,
+      1009,
+      1024,
+      1036,
+      1051,
+      1137,
+      1152,
+      1186,
+      1201,
+      1265,
+      1280,
+      1425,
+      1440
+    ],
+    "beforeFailures": 51,
+    "afterFailures": 0,
+    "previousByGroup": {
+      "genblue": 48,
+      "unis": 3
+    },
+    "changedBody": []
+  },
+  "boundaries": {
+    "pages": 141,
+    "checks": 603,
+    "groups": 13,
+    "widths": [
+      388.01,
+      389.35,
+      391.35,
+      698.01,
+      699.35,
+      700.68,
+      701.35,
+      702.01,
+      719.35,
+      720.68,
+      722.01,
+      759.35,
+      760.68,
+      762.01,
+      766.01,
+      767.35,
+      769.35,
+      799.35,
+      800.68,
+      802.01,
+      1019.35,
+      1020.68,
+      1022.01,
+      1798.01,
+      1799.35,
+      1801.35
+    ],
+    "bodyWidths": [
+      373,
+      374,
+      376,
+      683,
+      684,
+      685,
+      686,
+      687,
+      701,
+      702,
+      704,
+      705,
+      707,
+      744,
+      745,
+      747,
+      751,
+      752,
+      754,
+      761,
+      762,
+      784,
+      785,
+      787,
+      801,
+      802,
+      1004,
+      1005,
+      1007,
+      1783,
+      1784,
+      1786
+    ],
+    "beforeFailures": 117,
+    "afterFailures": 0,
+    "previousByGroup": {
+      "meovv": 5,
+      "genblue": 25,
+      "unis": 73,
+      "badvillain": 13,
+      "babymonster": 1
+    },
+    "changedBody": [
+      {
+        "page": "/artists/babymonster?section=members",
+        "width": 720.68,
+        "before": 721,
+        "after": 705
+      }
+    ]
+  },
+  "gridColumns": [
+    {
+      "group": "xg",
+      "page": "members",
+      "widths": [
+        759.35,
+        760.68,
+        762.01
+      ],
+      "before": [
+        2,
+        7,
+        4
+      ],
+      "after": [
+        2,
+        4,
+        4
+      ]
+    },
+    {
+      "group": "babymonster",
+      "page": "members",
+      "widths": [
+        719.35,
+        720.68,
+        722.01
+      ],
+      "before": [
+        2,
+        7,
+        4
+      ],
+      "after": [
+        2,
+        4,
+        4
+      ]
+    },
+    {
+      "group": "xg",
+      "page": "works",
+      "widths": [
+        699.35,
+        700.68,
+        702.01
+      ],
+      "before": [
+        1,
+        3,
+        2
+      ],
+      "after": [
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "group": "aespa",
+      "page": "works",
+      "widths": [
+        699.35,
+        700.68,
+        702.01
+      ],
+      "before": [
+        1,
+        3,
+        2
+      ],
+      "after": [
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "group": "kissoflife",
+      "page": "works",
+      "widths": [
+        699.35,
+        700.68,
+        702.01
+      ],
+      "before": [
+        1,
+        3,
+        2
+      ],
+      "after": [
+        1,
+        2,
+        2
+      ]
+    }
+  ],
+  "unis": {
+    "pages": [
+      "works",
+      "SWICY",
+      "WE UNIS",
+      "CURIOUS",
+      "Milky Way",
+      "もしもし♡",
+      "See you in my dream",
+      "幸せになんかならないでね",
+      "ギミサマ☆",
+      "UNI☆Sparkle!",
+      "하늘땅 별땅",
+      "members",
+      "陈贤珠",
+      "娜娜",
+      "格利",
+      "科托科",
+      "房允夏",
+      "艾莉西亚",
+      "吴润雅",
+      "林书媛",
+      "timeline",
+      "home"
+    ],
+    "widths": [
+      320,
+      340,
+      341,
+      375,
+      388,
+      389,
+      390,
+      391,
+      478,
+      599,
+      698,
+      699,
+      700,
+      701,
+      720,
+      760,
+      761,
+      768,
+      820,
+      899,
+      960,
+      1024,
+      1198,
+      1199,
+      1200,
+      1280,
+      1440,
+      1798,
+      1799,
+      1800,
+      2048,
+      2560
+    ],
+    "checks": 704,
+    "beforeFailures": 66,
+    "afterFailures": 0
+  },
+  "featuredRelease": {
+    "widths": [
+      320,
+      340,
+      341,
+      375,
+      388,
+      389,
+      390,
+      391,
+      478,
+      599,
+      698,
+      699,
+      700,
+      701,
+      720,
+      760,
+      761,
+      768,
+      820,
+      899,
+      960,
+      1024,
+      1198,
+      1199,
+      1200,
+      1280,
+      1440,
+      1798,
+      1799,
+      1800,
+      2048,
+      2560,
+      800,
+      850,
+      900,
+      1000,
+      1100,
+      1140,
+      1180
+    ],
+    "beforeOverflow": [
+      699,
+      700,
+      701,
+      720,
+      760,
+      761,
+      768
+    ],
+    "afterOverflow": [],
+    "before700": {
+      "body": 685,
+      "textWidth": 0,
+      "button": [
+        0,
+        105
+      ]
+    },
+    "after700": {
+      "body": 685,
+      "textWidth": 136,
+      "button": [
+        73,
+        44
+      ]
+    }
+  },
+  "unisFooter": {
+    "widths": [
+      320,
+      340,
+      341,
+      390,
+      699,
+      700,
+      760,
+      761,
+      1440,
+      2048,
+      2560
+    ],
+    "controls": 33,
+    "beforeHits": 255,
+    "afterHits": 297,
+    "testedPoints": 297,
+    "extraPages": [
+      "members",
+      "hyeonju",
+      "works",
+      "swicy",
+      "updates",
+      "home"
+    ],
+    "extraRows": 66,
+    "extraFocusVisible": 66,
+    "extraHits": 1782,
+    "extraPoints": 1782
+  },
+  "kissoflife": [
+    {
+      "width": 390,
+      "body": 375,
+      "points": 15,
+      "beforeHits": 15,
+      "afterHits": 15
+    },
+    {
+      "width": 320,
+      "body": 305,
+      "points": 15,
+      "beforeHits": 15,
+      "afterHits": 15
+    },
+    {
+      "width": 1440,
+      "body": 1425,
+      "points": 15,
+      "beforeHits": 0,
+      "afterHits": 15
+    },
+    {
+      "width": 2048,
+      "body": 2033,
+      "points": 15,
+      "beforeHits": 0,
+      "afterHits": 15
+    },
+    {
+      "width": 2560,
+      "body": 2545,
+      "points": 15,
+      "beforeHits": 0,
+      "afterHits": 15
+    }
+  ],
+  "genblue": {
+    "widths": [
+      320,
+      390,
+      700,
+      760,
+      761,
+      762,
+      768,
+      790,
+      800,
+      820,
+      862,
+      900,
+      950,
+      1024,
+      1050,
+      1051,
+      1080,
+      1100,
+      1120,
+      1180,
+      1200,
+      1240,
+      1280,
+      1440
+    ],
+    "homeBefore": {
+      "internal": [
+        320,
+        761,
+        762,
+        768,
+        1051,
+        1080,
+        1100
+      ],
+      "overflow": []
+    },
+    "personBefore": {
+      "internal": [
+        320,
+        761,
+        762,
+        768,
+        790,
+        800,
+        820,
+        862,
+        1051,
+        1080,
+        1100,
+        1120,
+        1180,
+        1200,
+        1240
+      ],
+      "overflow": [
+        761,
+        762,
+        768,
+        790,
+        800,
+        1051,
+        1080,
+        1100,
+        1120,
+        1180,
+        1200
+      ]
+    },
+    "homeAfter": {
+      "internal": [],
+      "overflow": []
+    },
+    "personAfter": {
+      "internal": [],
+      "overflow": []
+    }
+  },
+  "wide": {
+    "before": {
+      "widths": [
+        [
+          2048,
+          1152,
+          2033
+        ],
+        [
+          2560,
+          1440,
+          2545
+        ]
+      ],
+      "fallback": "UDTT",
+      "passed": 102,
+      "stretchCandidates": {
+        "Kep1er": 6,
+        "UNIS": 3
+      }
+    },
+    "after": {
+      "widths": [
+        [
+          2048,
+          1152,
+          2033
+        ],
+        [
+          2560,
+          1440,
+          2545
+        ]
+      ],
+      "fallback": "UDTT",
+      "passed": 102,
+      "stretchCandidates": {
+        "UNIS": 3,
+        "Kep1er": 6
+      }
+    }
+  },
+  "figma": {
+    "created": [
+      [
+        "KISS OF LIFE / 1440 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1996-9787"
+      ],
+      [
+        "KISS OF LIFE / 1440 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1996-9794"
+      ],
+      [
+        "KISS OF LIFE / 390 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1996-9802"
+      ],
+      [
+        "KISS OF LIFE / 390 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1996-9809"
+      ],
+      [
+        "UNIS / 页尾 / 320 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8483"
+      ],
+      [
+        "UNIS / 页尾 / 320 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8495"
+      ],
+      [
+        "UNIS / 页尾 / 390 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8508"
+      ],
+      [
+        "UNIS / 页尾 / 390 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8520"
+      ],
+      [
+        "UNIS / 页尾 / 1440 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8533"
+      ],
+      [
+        "UNIS / 页尾 / 1440 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8545"
+      ],
+      [
+        "UNIS / 页尾 / 2560 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8558"
+      ],
+      [
+        "UNIS / 页尾 / 2560 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1998-8570"
+      ],
+      [
+        "UNIS / 娜娜 / 699 / 照片上置",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2005-8511"
+      ],
+      [
+        "UNIS / 娜娜 / 700 / 图文分栏",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2005-8539"
+      ],
+      [
+        "UNIS / 发行精选 / 700 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2005-8570"
+      ],
+      [
+        "UNIS / 发行精选 / 700 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2005-8591"
+      ],
+      [
+        "UNIS / 发行精选 / 960 / 默认",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2005-8613"
+      ],
+      [
+        "UNIS / 发行精选 / 960 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2005-8634"
+      ],
+      [
+        "UNIS / 精选发行 / 1440 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2006-8486"
+      ],
+      [
+        "UNIS / 精选发行 / 390 / 键盘焦点",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2006-8507"
+      ],
+      [
+        "GENBLUE / 认识成员 / 320",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9723"
+      ],
+      [
+        "GENBLUE / 王心茗 · 查看完整资料卡 / 键盘焦点 / 320",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9730"
+      ],
+      [
+        "GENBLUE / COCOCO · 关联作品 / 320",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9742"
+      ],
+      [
+        "GENBLUE / 认识成员 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9749"
+      ],
+      [
+        "GENBLUE / 王心茗 · 查看完整资料卡 / 键盘焦点 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9756"
+      ],
+      [
+        "GENBLUE / COCOCO · 关联作品 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9768"
+      ],
+      [
+        "GENBLUE / 认识成员 / 768",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9775"
+      ],
+      [
+        "GENBLUE / 王心茗 · 查看完整资料卡 / 键盘焦点 / 768",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9782"
+      ],
+      [
+        "GENBLUE / COCOCO · 关联作品 / 768",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9794"
+      ],
+      [
+        "GENBLUE / 认识成员 / 1051",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9801"
+      ],
+      [
+        "GENBLUE / 王心茗 · 查看完整资料卡 / 键盘焦点 / 1051",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9808"
+      ],
+      [
+        "GENBLUE / COCOCO · 关联作品 / 1051",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9820"
+      ],
+      [
+        "GENBLUE / 认识成员 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9827"
+      ],
+      [
+        "GENBLUE / 王心茗 · 查看完整资料卡 / 键盘焦点 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9834"
+      ],
+      [
+        "GENBLUE / COCOCO · 关联作品 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=2008-9846"
+      ]
+    ],
+    "reused": [
+      [
+        "GENBLUE · Blue Cut",
+        "01 · 首页 · 1440 · 实图候选",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-1134",
+        [
+          "IMAGE · groups/genblue/assets/hero.jpg",
+          "IMAGE · groups/genblue/assets/vnext2-cover-genblue-co"
+        ]
+      ],
+      [
+        "GENBLUE · Blue Cut",
+        "02 · 首页 · 390 · 实图候选",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-1421",
+        [
+          "IMAGE · groups/genblue/assets/hero.jpg",
+          "IMAGE · groups/genblue/assets/vnext2-cover-genblue-co"
+        ]
+      ],
+      [
+        "GENBLUE · Blue Cut",
+        "05 · 成员详情 · 1440 · 实图候选",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-1888",
+        [
+          "IMAGE · groups/genblue/assets/portrait-recvxAPQCFknfS"
+        ]
+      ],
+      [
+        "GENBLUE · Blue Cut",
+        "06 · 成员详情 · 390 · 实图候选",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-1933",
+        [
+          "IMAGE · groups/genblue/assets/portrait-recvxAPQCFknfS"
+        ]
+      ],
+      [
+        "GENBLUE · Blue Cut",
+        "09 · 发行详情 · 1440 · 实图候选",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-2428",
+        [
+          "IMAGE · groups/genblue/assets/vnext2-cover-genblue-co"
+        ]
+      ],
+      [
+        "GENBLUE · Blue Cut",
+        "10 · 发行详情 · 390 · 实图候选",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-2479",
+        [
+          "IMAGE · groups/genblue/assets/vnext2-cover-genblue-co"
+        ]
+      ],
+      [
+        "GENBLUE · Blue Cut",
+        "COCOCO · 同曲不同版本 · 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1441-2653",
+        []
+      ],
+      [
+        "GENBLUE · Blue Cut",
+        "COCOCO · 同曲不同版本 · 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1441-2670",
+        []
+      ],
+      [
+        "BADVILLAIN · 独立设计",
+        "BADVILLAIN / home · 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=431-11958",
+        [
+          "Image/hero",
+          "Link / member:recvxAPQCFrpke:1440"
+        ]
+      ],
+      [
+        "BADVILLAIN · 独立设计",
+        "BADVILLAIN / home · 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=431-12091",
+        [
+          "Image/hero",
+          "Link / member:recvxAPQCFrpke:390"
+        ]
+      ],
+      [
+        "BADVILLAIN · 独立设计",
+        "BADVILLAIN / member · recvxAPQCFrpke · 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=434-2381",
+        [
+          "Image/member-chloe-young"
+        ]
+      ],
+      [
+        "BADVILLAIN · 独立设计",
+        "BADVILLAIN / member · recvxAPQCFrpke · 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=434-2597",
+        [
+          "Image/member-chloe-young"
+        ]
+      ],
+      [
+        "BADVILLAIN · 独立设计",
+        "BADVILLAIN / release · badvillain-thriller · 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=434-3792",
+        [
+          "Image/cover-thriller",
+          "Link / media:badvillain-mv-thriller:1440"
+        ]
+      ],
+      [
+        "BADVILLAIN · 独立设计",
+        "BADVILLAIN / release · badvillain-thriller · 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=434-4141",
+        [
+          "Image/cover-thriller",
+          "Link / media:badvillain-mv-thriller:390"
+        ]
+      ],
+      [
+        "01 · STAGE / 设计",
+        "33 BABYMONSTER · ARTIST HOME · Desktop",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=87-531",
+        [
+          "hero-seven-member",
+          "featured-drip-cover"
+        ]
+      ],
+      [
+        "01 · STAGE / 设计",
+        "34 BABYMONSTER · ARTIST HOME · Mobile",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=87-532",
+        [
+          "mobile-seven-member-complete",
+          "mobile-feature-drip"
+        ]
+      ],
+      [
+        "BABYMONSTER / 成员、作品与时间轴 / 分享入口",
+        "BABYMONSTER / 分享直达 / 成员名录 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1678-1478",
+        [
+          "本人概念照",
+          "本人概念照"
+        ]
+      ],
+      [
+        "BABYMONSTER / 成员、作品与时间轴 / 分享入口",
+        "BABYMONSTER / 分享直达 / 成员名录 / 375",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1678-1545",
+        [
+          "本人概念照",
+          "本人概念照"
+        ]
+      ],
+      [
+        "MEOVV · 独立设计",
+        "MEOVV / 金粹仁个人页 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=252-2062",
+        [
+          "官方白字标 / logo",
+          "金粹仁 / SOOIN / rec28ldbniBa8G / sooin-mnet-profile.jpg"
+        ]
+      ],
+      [
+        "MEOVV · 独立设计",
+        "MEOVV / 金粹仁个人页 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=252-2088",
+        [
+          "官方白字标 / logo",
+          "金粹仁 / SOOIN / rec28ldbniBa8G / sooin-mnet-profile.jpg"
+        ]
+      ],
+      [
+        "MEOVV · 独立设计",
+        "MEOVV / 成员库 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=419-18147",
+        [
+          "官方白字标"
+        ]
+      ],
+      [
+        "MEOVV · 独立设计",
+        "MEOVV / 成员库 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=419-18192",
+        [
+          "官方白字标",
+          "肖像 / 金粹仁 / SOOIN / rec28ldbniBa8G"
+        ]
+      ],
+      [
+        "01 · STAGE / 设计",
+        "XG / 作品目录 / 全部 MV / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1719-2212",
+        [
+          "对应视频封面",
+          "对应视频封面"
+        ]
+      ],
+      [
+        "01 · STAGE / 设计",
+        "XG / 作品目录 / 全部 MV / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1719-2425",
+        [
+          "对应视频封面",
+          "对应视频封面"
+        ]
+      ],
+      [
+        "XG · THE CORE 成员名录",
+        "XG / 成员名录直达 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1719-8302",
+        [
+          "XGALX 具名个人版封面",
+          "XGALX 具名个人版封面"
+        ]
+      ],
+      [
+        "XG · THE CORE 成员名录",
+        "XG / 成员名录直达 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1719-8323",
+        [
+          "XGALX 具名个人版封面",
+          "XGALX 具名个人版封面"
+        ]
+      ],
+      [
+        "01 · STAGE / 设计",
+        "aespa / 作品目录 / 全部 MV / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1724-2494",
+        [
+          "Work image",
+          "Work image"
+        ]
+      ],
+      [
+        "01 · STAGE / 设计",
+        "aespa / 作品目录 / 全部 MV / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1724-3037",
+        [
+          "Work image",
+          "Work image"
+        ]
+      ],
+      [
+        "KISS OF LIFE / 三个分享栏目 / SWEAT",
+        "KISS OF LIFE / 分享直达 / 作品与舞台 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1694-2184",
+        [
+          "KISS OF LIFE 日本官网原团标"
+        ]
+      ],
+      [
+        "KISS OF LIFE / 三个分享栏目 / SWEAT",
+        "KISS OF LIFE / 分享直达 / 作品与舞台 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1694-2420",
+        [
+          "KISS OF LIFE 日本官网原团标"
+        ]
+      ],
+      [
+        "KISS OF LIFE / 三个分享栏目 / SWEAT",
+        "KISS OF LIFE / 分享直达 / 成员名录 / 1440",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1693-2144",
+        [
+          "KISS OF LIFE 日本官网原团标"
+        ]
+      ],
+      [
+        "KISS OF LIFE / 三个分享栏目 / SWEAT",
+        "KISS OF LIFE / 分享直达 / 成员名录 / 390",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1693-2212",
+        [
+          "KISS OF LIFE 日本官网原团标"
+        ]
+      ]
+    ]
+  }
+}

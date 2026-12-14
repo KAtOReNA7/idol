@@ -1,0 +1,268 @@
+{
+  "date": "2026-12-14",
+  "version": 101,
+  "environment": "Windows 同一机器的 Codex 内置浏览器，单一前台标签。390 和 1440 宽，高 820，匿名目录、相同脚本、独立空分库，禁止外部视频。A 为接手早期分包优化前副本，保留先前 XG 和部分工具、来源校验改动。B 为整合后本机生产构建。",
+  "source": "apps/idol-site/tests/browser/catalog-speed.js",
+  "method": "每个宽度先分别预热，再按 ABBA BAAB 或 BAAB ABBA 交替。核对实际正文宽度、可见性、版本及完整目标地址与返回参数。中位和最近秩 P90 按所有单次样本计算。末次轮询间隔和首次就绪 350 毫秒后脚本传输另记。",
+  "notes": "热缓存测三团进入首页、点同一 MV 到播放按钮可用、回到首页和打开目录的指定目标。未测视频起播。禁止浏览器缓存时只看首页选定影像入口可用，包含屏外入口。UDTT 公共备用入口单独列出。每团每版每宽 4 次，不能推断公网速度。",
+  "warm": {
+    "operations": 768,
+    "excluded": {
+      "a": 24,
+      "b": 24
+    },
+    "matchedTargets": 24,
+    "labelChanges": [],
+    "widths": {
+      "390": {
+        "home": {
+          "before": {
+            "n": 48,
+            "medianMs": 47.4,
+            "p90Ms": 70.6,
+            "lastPollMs": 33.45,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 45.5,
+            "p90Ms": 67.5,
+            "lastPollMs": 32,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": -1.9,
+          "scriptPercent": null
+        },
+        "detail": {
+          "before": {
+            "n": 48,
+            "medianMs": 397,
+            "p90Ms": 417.2,
+            "lastPollMs": 26,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 103.3,
+            "p90Ms": 135.8,
+            "lastPollMs": 34.15,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": -293.7,
+          "scriptPercent": null
+        },
+        "return": {
+          "before": {
+            "n": 48,
+            "medianMs": 46.4,
+            "p90Ms": 62.2,
+            "lastPollMs": 31.05,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 44.55,
+            "p90Ms": 58.3,
+            "lastPollMs": 30.55,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": -1.85,
+          "scriptPercent": null
+        },
+        "works": {
+          "before": {
+            "n": 48,
+            "medianMs": 34.7,
+            "p90Ms": 98.6,
+            "lastPollMs": 33.35,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 32.65,
+            "p90Ms": 41.6,
+            "lastPollMs": 23.8,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": -2.05,
+          "scriptPercent": null
+        }
+      },
+      "1440": {
+        "home": {
+          "before": {
+            "n": 48,
+            "medianMs": 46.9,
+            "p90Ms": 68.3,
+            "lastPollMs": 34,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 46.8,
+            "p90Ms": 67.9,
+            "lastPollMs": 33.3,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": -0.1,
+          "scriptPercent": null
+        },
+        "detail": {
+          "before": {
+            "n": 48,
+            "medianMs": 391.95,
+            "p90Ms": 403.6,
+            "lastPollMs": 32.45,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 90.2,
+            "p90Ms": 101.4,
+            "lastPollMs": 29.9,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": -301.75,
+          "scriptPercent": null
+        },
+        "return": {
+          "before": {
+            "n": 48,
+            "medianMs": 41.3,
+            "p90Ms": 54.7,
+            "lastPollMs": 27.8,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 41.7,
+            "p90Ms": 54.6,
+            "lastPollMs": 28.3,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": 0.4,
+          "scriptPercent": null
+        },
+        "works": {
+          "before": {
+            "n": 48,
+            "medianMs": 27.2,
+            "p90Ms": 72,
+            "lastPollMs": 19.8,
+            "scriptMedianBytes": 0
+          },
+          "after": {
+            "n": 48,
+            "medianMs": 26.85,
+            "p90Ms": 41.7,
+            "lastPollMs": 25.2,
+            "scriptMedianBytes": 0
+          },
+          "changeMs": -0.35,
+          "scriptPercent": null
+        }
+      }
+    }
+  },
+  "noCache": {
+    "operations": 816,
+    "excluded": {
+      "a": 102,
+      "b": 102
+    },
+    "matchedTargets": 102,
+    "labelChanges": [
+      "aespa",
+      "xg"
+    ],
+    "widths": {
+      "390": {
+        "home": {
+          "before": {
+            "n": 200,
+            "medianMs": 195.55,
+            "p90Ms": 266.6,
+            "lastPollMs": 37.85,
+            "scriptMedianBytes": 3419071
+          },
+          "after": {
+            "n": 200,
+            "medianMs": 182.2,
+            "p90Ms": 267.5,
+            "lastPollMs": 40,
+            "scriptMedianBytes": 2346991.5
+          },
+          "changeMs": -13.35,
+          "scriptPercent": -31.356
+        },
+        "udtt": {
+          "before": {
+            "n": 4,
+            "medianMs": 143.05,
+            "p90Ms": 948,
+            "lastPollMs": 16.75,
+            "scriptMedianBytes": 1347000
+          },
+          "after": {
+            "n": 4,
+            "medianMs": 228.95,
+            "p90Ms": 403,
+            "lastPollMs": 18.75,
+            "scriptMedianBytes": 1353622
+          },
+          "changeMs": 85.9,
+          "scriptPercent": 0.492
+        },
+        "reducedScriptGroups": 48,
+        "increasesBytes": {
+          "ifeye": 10990,
+          "izna": 11332
+        }
+      },
+      "1440": {
+        "home": {
+          "before": {
+            "n": 200,
+            "medianMs": 183.65,
+            "p90Ms": 268,
+            "lastPollMs": 40.05,
+            "scriptMedianBytes": 3419071
+          },
+          "after": {
+            "n": 200,
+            "medianMs": 185.25,
+            "p90Ms": 282.8,
+            "lastPollMs": 42.15,
+            "scriptMedianBytes": 2346991.5
+          },
+          "changeMs": 1.6,
+          "scriptPercent": -31.356
+        },
+        "udtt": {
+          "before": {
+            "n": 4,
+            "medianMs": 144.9,
+            "p90Ms": 250.6,
+            "lastPollMs": 17.5,
+            "scriptMedianBytes": 1347000
+          },
+          "after": {
+            "n": 4,
+            "medianMs": 142.4,
+            "p90Ms": 162.8,
+            "lastPollMs": 17.45,
+            "scriptMedianBytes": 1353622
+          },
+          "changeMs": -2.5,
+          "scriptPercent": 0.492
+        },
+        "reducedScriptGroups": 48,
+        "increasesBytes": {
+          "ifeye": 10990,
+          "izna": 11332
+        }
+      }
+    }
+  },
+  "scope": "本机生产构建第 101 轮。其后仅 UDTT 原生发行的连续后退处理有产品代码改动，该团因缺受限原件单列公开备用入口。"
+}

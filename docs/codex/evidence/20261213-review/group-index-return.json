@@ -1,0 +1,1276 @@
+{
+  "date": "2026-12-14",
+  "environment": "本机 Windows 生产构建，Codex 内置浏览器，匿名目录，外部媒体关闭。开发版第 83 轮。",
+  "scope": "每个宽度从团体索引进入 51 团，依次试初始可见或原生折叠菜单内的索引链接，未展示入口则用浏览器后退。脚本菜单展开另记。",
+  "success": "返回同一地址、保留原搜索、结果数相等、键盘焦点在原团。旧版有四次借助键盘继续，包括一次影子根外层命中。",
+  "before": {
+    "links": 206,
+    "passed": 0,
+    "keyboardFallbacks": 4,
+    "back": 11,
+    "backPassed": 11
+  },
+  "after": {
+    "links": 206,
+    "passed": 206,
+    "keyboardFallbacks": 0,
+    "back": 11,
+    "backPassed": 11
+  },
+  "widths": [
+    {
+      "width": 320,
+      "height": 825,
+      "before": {
+        "links": 66,
+        "passed": 0,
+        "keyboardFallbacks": 1,
+        "back": 4,
+        "backPassed": 4
+      },
+      "after": {
+        "links": 66,
+        "passed": 66,
+        "keyboardFallbacks": 0,
+        "back": 4,
+        "backPassed": 4
+      },
+      "backOnly": [
+        "ifeye",
+        "UDTT",
+        "VCHA",
+        "Kep1er"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 936,
+      "before": {
+        "links": 66,
+        "passed": 0,
+        "keyboardFallbacks": 1,
+        "back": 4,
+        "backPassed": 4
+      },
+      "after": {
+        "links": 66,
+        "passed": 66,
+        "keyboardFallbacks": 0,
+        "back": 4,
+        "backPassed": 4
+      },
+      "backOnly": [
+        "ifeye",
+        "UDTT",
+        "VCHA",
+        "Kep1er"
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 950,
+      "before": {
+        "links": 74,
+        "passed": 0,
+        "keyboardFallbacks": 2,
+        "back": 3,
+        "backPassed": 3
+      },
+      "after": {
+        "links": 74,
+        "passed": 74,
+        "keyboardFallbacks": 0,
+        "back": 3,
+        "backPassed": 3
+      },
+      "backOnly": [
+        "ifeye",
+        "UDTT",
+        "Kep1er"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "group": "IVE",
+      "url": "/artists/ive",
+      "search": "STARSHIP",
+      "results": 2,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "NewJeans",
+      "url": "/artists/newjeans",
+      "search": "NewJeans",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "ADYA",
+      "url": "/artists/adya",
+      "search": "ADYA",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "W!TCHX",
+      "url": "/artists/witchx",
+      "search": "W!TCHX",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Hearts2Hearts",
+      "url": "/artists/hearts2hearts",
+      "search": "Hearts2Hearts",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "ILLIT",
+      "url": "/artists/illit",
+      "search": "ILLIT",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "KiiiKiii",
+      "url": "/artists/kiiikiii",
+      "search": "KiiiKiii",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "BABYMONSTER",
+      "url": "/artists/babymonster",
+      "search": "BABYMONSTER",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "MEOVV",
+      "url": "/artists/meovv",
+      "search": "MEOVV",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "KISS OF LIFE",
+      "url": "/artists/kissoflife",
+      "search": "KISS OF LIFE",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "SAY MY NAME",
+      "url": "/artists/saymyname",
+      "search": "SAY MY NAME",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "izna",
+      "url": "/artists/izna",
+      "search": "WAKEONE",
+      "results": 2,
+      "via": {
+        "320": [
+          "HEADER"
+        ],
+        "390": [
+          "HEADER"
+        ],
+        "1440": [
+          "HEADER"
+        ]
+      }
+    },
+    {
+      "group": "tripleS",
+      "url": "/artists/triples",
+      "search": "tripleS",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "MADEIN",
+      "url": "/artists/madein",
+      "search": "MADEIN",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "ifeye",
+      "url": "/artists/ifeye",
+      "search": "ifeye",
+      "results": 1,
+      "via": {
+        "320": [
+          "Back"
+        ],
+        "390": [
+          "Back"
+        ],
+        "1440": [
+          "Back"
+        ]
+      }
+    },
+    {
+      "group": "GENBLUE",
+      "url": "/artists/genblue",
+      "search": "GENBLUE",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "RESCENE",
+      "url": "/artists/rescene",
+      "search": "RESCENE",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "UNIS",
+      "url": "/artists/unis",
+      "search": "UNIS",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "BADVILLAIN",
+      "url": "/artists/badvillain",
+      "search": "BADVILLAIN",
+      "results": 1,
+      "via": {
+        "320": [
+          "HEADER"
+        ],
+        "390": [
+          "HEADER"
+        ],
+        "1440": [
+          "HEADER"
+        ]
+      }
+    },
+    {
+      "group": "QWER",
+      "url": "/artists/qwer",
+      "search": "QWER",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "VVUP",
+      "url": "/artists/vvup",
+      "search": "VVUP",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "YOUNG POSSE",
+      "url": "/artists/youngposse",
+      "search": "YOUNG POSSE",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "BEWAVE",
+      "url": "/artists/bewave",
+      "search": "BEWAVE",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Candy Shop",
+      "url": "/artists/candyshop",
+      "search": "Candy Shop",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "ODD YOUTH",
+      "url": "/artists/oddyouth",
+      "search": "ODD YOUTH",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Geenius",
+      "url": "/artists/geenius",
+      "search": "Geenius",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "TRACER",
+      "url": "/artists/tracer",
+      "search": "TRACER",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "SPIA",
+      "url": "/artists/spia",
+      "search": "SPIA",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "UDTT",
+      "url": "/artists/udtt",
+      "search": "UDTT",
+      "results": 1,
+      "via": {
+        "320": [
+          "Back"
+        ],
+        "390": [
+          "Back"
+        ],
+        "1440": [
+          "Back"
+        ]
+      }
+    },
+    {
+      "group": "KATSEYE",
+      "url": "/artists/katseye",
+      "search": "KATSEYE",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "HEADER",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "VCHA",
+      "url": "/artists/vcha",
+      "search": "VCHA",
+      "results": 1,
+      "via": {
+        "320": [
+          "Back"
+        ],
+        "390": [
+          "Back"
+        ],
+        "1440": [
+          "HEADER"
+        ]
+      }
+    },
+    {
+      "group": "HITGS",
+      "url": "/artists/hitgs",
+      "search": "HITGS",
+      "results": 1,
+      "via": {
+        "320": [
+          "HEADER"
+        ],
+        "390": [
+          "HEADER"
+        ],
+        "1440": [
+          "HEADER"
+        ]
+      }
+    },
+    {
+      "group": "AtHeart",
+      "url": "/artists/atheart",
+      "search": "AtHeart",
+      "results": 1,
+      "via": {
+        "320": [
+          "HEADER"
+        ],
+        "390": [
+          "HEADER"
+        ],
+        "1440": [
+          "HEADER"
+        ]
+      }
+    },
+    {
+      "group": "i-dle",
+      "url": "/artists/idle",
+      "search": "i-dle",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "IZ*ONE",
+      "url": "/artists/izone",
+      "search": "IZ*ONE",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "fromis_9",
+      "url": "/artists/fromis9",
+      "search": "fromis_9",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "LOONA",
+      "url": "/artists/loona",
+      "search": "LOONA",
+      "results": 1,
+      "via": {
+        "320": [
+          "HEADER"
+        ],
+        "390": [
+          "HEADER"
+        ],
+        "1440": [
+          "HEADER"
+        ]
+      }
+    },
+    {
+      "group": "ITZY",
+      "url": "/artists/itzy",
+      "search": "ITZY",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "EVERGLOW",
+      "url": "/artists/everglow",
+      "search": "EVERGLOW",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Rocket Punch",
+      "url": "/artists/rocketpunch",
+      "search": "Rocket Punch",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Cherry Bullet",
+      "url": "/artists/cherrybullet",
+      "search": "Cherry Bullet",
+      "results": 1,
+      "via": {
+        "320": [
+          "HEADER",
+          "FOOTER"
+        ],
+        "390": [
+          "HEADER",
+          "FOOTER"
+        ],
+        "1440": [
+          "HEADER",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "aespa",
+      "url": "/artists/aespa",
+      "search": "aespa",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "STAYC",
+      "url": "/artists/stayc",
+      "search": "STAYC",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Weeekly",
+      "url": "/artists/weeekly",
+      "search": "Weeekly",
+      "results": 1,
+      "via": {
+        "320": [
+          "HEADER",
+          "FOOTER"
+        ],
+        "390": [
+          "HEADER",
+          "FOOTER"
+        ],
+        "1440": [
+          "HEADER",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "WOOAH",
+      "url": "/artists/wooah",
+      "search": "WOOAH",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "PURPLE KISS",
+      "url": "/artists/purplekiss",
+      "search": "PURPLE KISS",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Billlie",
+      "url": "/artists/billlie",
+      "search": "Billlie",
+      "results": 1,
+      "via": {
+        "320": [
+          "FOOTER"
+        ],
+        "390": [
+          "FOOTER"
+        ],
+        "1440": [
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "Kep1er",
+      "url": "/artists/kep1er",
+      "search": "Kep1er",
+      "results": 1,
+      "via": {
+        "320": [
+          "Back"
+        ],
+        "390": [
+          "Back"
+        ],
+        "1440": [
+          "Back"
+        ]
+      }
+    },
+    {
+      "group": "NMIXX",
+      "url": "/artists/nmixx",
+      "search": "NMIXX",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "LE SSERAFIM",
+      "url": "/artists/lesserafim",
+      "search": "LE SSERAFIM",
+      "results": 1,
+      "via": {
+        "320": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ]
+      }
+    },
+    {
+      "group": "XG",
+      "url": "/artists/xg",
+      "search": "XG",
+      "results": 2,
+      "via": {
+        "320": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "390": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ],
+        "1440": [
+          "NAV",
+          "-",
+          "FOOTER"
+        ]
+      }
+    }
+  ],
+  "keyboardFallbacksBefore": [
+    {
+      "width": 1440,
+      "group": "KISS OF LIFE",
+      "hit": "H1"
+    },
+    {
+      "width": 1440,
+      "group": "izna",
+      "hit": "DIV"
+    },
+    {
+      "width": 390,
+      "group": "UNIS",
+      "hit": "timeout"
+    },
+    {
+      "width": 320,
+      "group": "UNIS",
+      "hit": "timeout"
+    }
+  ],
+  "slowStart": {
+    "delayMs": 1600,
+    "steps": [
+      "旧版",
+      "服务端冒泡",
+      "浏览器 load 前捕获",
+      "限定目标后持续捕获"
+    ],
+    "passes": [
+      0,
+      1,
+      8,
+      12
+    ],
+    "cases": [
+      {
+        "width": 1440,
+        "group": "IVE",
+        "action": "click",
+        "query": "STARSHIP",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 1440,
+        "group": "IVE",
+        "action": "key",
+        "query": "STARSHIP",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 1440,
+        "group": "NewJeans",
+        "action": "click",
+        "query": "NewJeans",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 1440,
+        "group": "W!TCHX",
+        "action": "key",
+        "query": "W!TCHX",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 390,
+        "group": "KISS OF LIFE",
+        "action": "click",
+        "query": "KISS OF LIFE",
+        "ok": [
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "width": 390,
+        "group": "XG",
+        "action": "key",
+        "query": "XG",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 390,
+        "group": "ADYA",
+        "action": "click",
+        "query": "ADYA",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 390,
+        "group": "IVE",
+        "action": "key",
+        "query": "STARSHIP",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 320,
+        "group": "KISS OF LIFE",
+        "action": "key",
+        "query": "KISS OF LIFE",
+        "ok": [
+          false,
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "width": 320,
+        "group": "XG",
+        "action": "click",
+        "query": "XG",
+        "ok": [
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "width": 320,
+        "group": "NewJeans",
+        "action": "key",
+        "query": "NewJeans",
+        "ok": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "width": 320,
+        "group": "W!TCHX",
+        "action": "click",
+        "query": "W!TCHX",
+        "ok": [
+          false,
+          false,
+          false,
+          true
+        ]
+      }
+    ]
+  },
+  "compound": {
+    "query": "STAR",
+    "filters": [
+      "第五代",
+      "STARSHIP Entertainment"
+    ],
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "via": [
+      "home",
+      "memberBack",
+      "members",
+      "profile",
+      "work"
+    ],
+    "focus": "IVE",
+    "passed": 15
+  },
+  "longList": [
+    {
+      "filters": [
+        "第六代",
+        "所有公司"
+      ],
+      "focused": "AtHeart",
+      "height": 825,
+      "query": "ent",
+      "width": 320,
+      "y": 1283,
+      "top": 576,
+      "bottom": 710,
+      "cards": 18
+    },
+    {
+      "filters": [
+        "第六代",
+        "所有公司"
+      ],
+      "focused": "AtHeart",
+      "height": 936,
+      "query": "ent",
+      "width": 390,
+      "y": 1250,
+      "top": 682,
+      "bottom": 840,
+      "cards": 18
+    },
+    {
+      "filters": [
+        "第六代",
+        "所有公司"
+      ],
+      "focused": "AtHeart",
+      "height": 635,
+      "query": "ent",
+      "width": 1440,
+      "y": 916,
+      "top": 382,
+      "bottom": 603,
+      "cards": 18
+    }
+  ],
+  "longListResult": "三次返回时该行所有字段不变。",
+  "limits": "普通链接是回退路径。未核实同源索引历史、直接分享、跨团或浏览器不提供对应历史 API 时，不尝试后退。UDTT 使用本机公开备用入口。"
+}

@@ -1,0 +1,577 @@
+{
+  "date": "2026-12-14",
+  "published": false,
+  "windowsBuild": 102,
+  "applicationCommit": "79b9586f",
+  "runnerCommit": "3447f539",
+  "method": "本机生产构建、合成空分、匿名投影和两个已核补录。Codex 内置浏览器，三宽四个常规分片，另查 UDTT 的通用作品和成员以及全团其他现场和目录顺序。外部播放器被阻止。",
+  "uniqueChecks": 11226,
+  "differentTargetsVs54": 0,
+  "rawRows": 11382,
+  "initialFailures": 4,
+  "separateFirstAttempts": 156,
+  "failedInLastAttempts": 0,
+  "independent": 156,
+  "coverage": [
+    {
+      "viewport": 320,
+      "observedWidths": {
+        "305": 1780,
+        "320": 13
+      },
+      "groups": 51,
+      "checks": 3742,
+      "initialTimeouts": [
+        {
+          "url": "/artists/unis",
+          "pathWhenTimedOut": "/artists/unis",
+          "headings": [
+            "UNIS",
+            "信息",
+            "MEMBERS",
+            "MV",
+            "RELEASES",
+            "《Universe Ticket》最终八人成团"
+          ],
+          "reason": "页面打开超时"
+        }
+      ],
+      "acceptedAfterRetry": 3742,
+      "initialOverflow": 0,
+      "finalOverflow": 0,
+      "focusSame": 607,
+      "maxDelta": 0,
+      "counts": {
+        "media-order": 97,
+        "search": 51,
+        "mv": 607,
+        "stage": 527,
+        "return": 607,
+        "no-stage": 80,
+        "library": 51,
+        "section": 342,
+        "member": 338,
+        "artist-member": 333,
+        "release": 385,
+        "media": 226,
+        "event": 78,
+        "placeholder": 9,
+        "alternative": 11
+      },
+      "soloUnis": 52
+    },
+    {
+      "viewport": 390,
+      "observedWidths": {
+        "375": 1783,
+        "390": 10
+      },
+      "groups": 51,
+      "checks": 3742,
+      "initialTimeouts": [
+        {
+          "url": "/artists/unis?section=works",
+          "pathWhenTimedOut": "/artists/unis?section=works",
+          "headings": [
+            "MUSIC / VIDEO",
+            "影像",
+            "发行"
+          ],
+          "reason": "页面打开超时"
+        },
+        {
+          "url": "/artists/unis?section=works&format=mv",
+          "pathWhenTimedOut": "/artists/unis?section=works&format=mv",
+          "headings": [
+            "MUSIC / VIDEO",
+            "影像",
+            "发行"
+          ],
+          "reason": "页面打开超时"
+        }
+      ],
+      "acceptedAfterRetry": 3742,
+      "initialOverflow": 0,
+      "finalOverflow": 0,
+      "focusSame": 607,
+      "maxDelta": 0,
+      "counts": {
+        "media-order": 97,
+        "search": 51,
+        "mv": 607,
+        "stage": 527,
+        "return": 607,
+        "no-stage": 80,
+        "library": 51,
+        "section": 342,
+        "member": 338,
+        "artist-member": 333,
+        "release": 385,
+        "media": 226,
+        "event": 78,
+        "placeholder": 9,
+        "alternative": 11
+      },
+      "soloUnis": 52
+    },
+    {
+      "viewport": 1440,
+      "observedWidths": {
+        "1425": 1776,
+        "1440": 17
+      },
+      "groups": 51,
+      "checks": 3742,
+      "initialTimeouts": [
+        {
+          "url": "/artists/unis",
+          "pathWhenTimedOut": "/artists/unis",
+          "headings": [
+            "UNIS",
+            "信息",
+            "MEMBERS",
+            "MV",
+            "RELEASES",
+            "《Universe Ticket》最终八人成团"
+          ],
+          "reason": "页面打开超时"
+        }
+      ],
+      "acceptedAfterRetry": 3742,
+      "initialOverflow": 0,
+      "finalOverflow": 0,
+      "focusSame": 607,
+      "maxDelta": 0,
+      "counts": {
+        "media-order": 97,
+        "search": 51,
+        "mv": 607,
+        "stage": 527,
+        "return": 607,
+        "no-stage": 80,
+        "library": 51,
+        "section": 342,
+        "member": 338,
+        "artist-member": 333,
+        "release": 385,
+        "media": 226,
+        "event": 78,
+        "placeholder": 9,
+        "alternative": 11
+      },
+      "soloUnis": 52
+    }
+  ],
+  "recovery": "并行首轮在 UNIS 有 4 次等页面 load 事件超过 18 秒。超时时地址和标题已经出现，原因未独立查明。保留三宽各 52 条首次尝试。每宽按原地址和批次重试，在其分片恢复 11 团，仅重新操作 UNIS 的 52 项。独立服务再逐宽运行 UNIS 的相同 52 项，全部通过。每个目标只计一次。",
+  "batchReview": {
+    "mode": "按各页面开始检查后的原始链接，仅在本机核对。恢复链接、会话和原日志不写入仓库。",
+    "mainBatches": 21,
+    "matched": 21,
+    "covered": 10935,
+    "separateOrder": 291,
+    "terminalCheck": [
+      "UDTT 390 宽五名成员齐全，退出 0",
+      "390 宽第四片检查途中，310/865 项分团通过，2 项 UNIS 打开超时，退出 1",
+      "同片移除补录选项或改为只查 UNIS，均拒绝错误清单并退出 2"
+    ],
+    "reports": [
+      {
+        "w": 390,
+        "mode": "all",
+        "part": 0,
+        "groups": 12,
+        "received": 941,
+        "accepted": 941,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 390,
+        "mode": "all",
+        "part": 1,
+        "groups": 13,
+        "received": 851,
+        "accepted": 851,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 390,
+        "mode": "all",
+        "part": 2,
+        "groups": 13,
+        "received": 966,
+        "accepted": 966,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 390,
+        "mode": "library",
+        "part": 0,
+        "groups": 1,
+        "received": 6,
+        "accepted": 6,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 390,
+        "mode": "all",
+        "part": 3,
+        "groups": 12,
+        "received": 917,
+        "accepted": 865,
+        "superseded": 52,
+        "planMatched": true
+      },
+      {
+        "w": 390,
+        "mode": "alternatives",
+        "part": 0,
+        "groups": 9,
+        "received": 11,
+        "accepted": 11,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 390,
+        "mode": "member",
+        "part": 0,
+        "groups": 1,
+        "received": 5,
+        "accepted": 5,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 320,
+        "mode": "all",
+        "part": 0,
+        "groups": 12,
+        "received": 941,
+        "accepted": 941,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 320,
+        "mode": "all",
+        "part": 1,
+        "groups": 13,
+        "received": 851,
+        "accepted": 851,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 320,
+        "mode": "all",
+        "part": 2,
+        "groups": 13,
+        "received": 966,
+        "accepted": 966,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 320,
+        "mode": "all",
+        "part": 3,
+        "groups": 12,
+        "received": 917,
+        "accepted": 865,
+        "superseded": 52,
+        "planMatched": true
+      },
+      {
+        "w": 320,
+        "mode": "library",
+        "part": 0,
+        "groups": 1,
+        "received": 6,
+        "accepted": 6,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 320,
+        "mode": "member",
+        "part": 0,
+        "groups": 1,
+        "received": 5,
+        "accepted": 5,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 320,
+        "mode": "alternatives",
+        "part": 0,
+        "groups": 9,
+        "received": 11,
+        "accepted": 11,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 1440,
+        "mode": "all",
+        "part": 0,
+        "groups": 12,
+        "received": 941,
+        "accepted": 941,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 1440,
+        "mode": "all",
+        "part": 1,
+        "groups": 13,
+        "received": 851,
+        "accepted": 851,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 1440,
+        "mode": "all",
+        "part": 2,
+        "groups": 13,
+        "received": 966,
+        "accepted": 966,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 1440,
+        "mode": "all",
+        "part": 3,
+        "groups": 12,
+        "received": 917,
+        "accepted": 865,
+        "superseded": 52,
+        "planMatched": true
+      },
+      {
+        "w": 1440,
+        "mode": "library",
+        "part": 0,
+        "groups": 1,
+        "received": 6,
+        "accepted": 6,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 1440,
+        "mode": "alternatives",
+        "part": 0,
+        "groups": 9,
+        "received": 11,
+        "accepted": 11,
+        "superseded": 0,
+        "planMatched": true
+      },
+      {
+        "w": 1440,
+        "mode": "member",
+        "part": 0,
+        "groups": 1,
+        "received": 5,
+        "accepted": 5,
+        "superseded": 0,
+        "planMatched": true
+      }
+    ]
+  },
+  "status": [
+    {
+      "width": 390,
+      "check": 0,
+      "results": [
+        "本批已完成 · 12/12 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 941 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 390,
+      "check": 1,
+      "results": [
+        "本批已完成 · 13/13 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 851 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 390,
+      "check": 2,
+      "results": [
+        "本批已完成 · 13/13 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 966 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 390,
+      "check": 3,
+      "results": [
+        "本批已完成 · 11/12 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 865 项 · 失败 2 项 · 未通过 1 团",
+        "本批已完成 · 12/12 团通过 · 无对应项 0 团 · 已恢复 11 团 · 本次检查 52 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 390,
+      "check": "library",
+      "results": [
+        "- status: 本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 6 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 390,
+      "check": "member",
+      "results": [
+        "- status: 本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 5 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 390,
+      "check": "other",
+      "results": [
+        "- status: 本批已完成 · 9/9 团通过 · 无对应项 42 团 · 已恢复 0 团 · 本次检查 11 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 390,
+      "check": "order",
+      "results": [
+        "- status: 已完成 97 个入口，97 个通过。"
+      ]
+    },
+    {
+      "width": 320,
+      "check": 0,
+      "results": [
+        "本批已完成 · 12/12 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 941 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 320,
+      "check": 1,
+      "results": [
+        "本批已完成 · 13/13 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 851 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 320,
+      "check": 2,
+      "results": [
+        "本批已完成 · 13/13 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 966 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 320,
+      "check": 3,
+      "results": [
+        "本批已完成 · 11/12 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 865 项 · 失败 1 项 · 未通过 1 团",
+        "本批已完成 · 12/12 团通过 · 无对应项 0 团 · 已恢复 11 团 · 本次检查 52 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 320,
+      "check": "library",
+      "results": [
+        "- status: 本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 6 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 320,
+      "check": "member",
+      "results": [
+        "- status: 本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 5 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 320,
+      "check": "other",
+      "results": [
+        "- status: 本批已完成 · 9/9 团通过 · 无对应项 42 团 · 已恢复 0 团 · 本次检查 11 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 320,
+      "check": "order",
+      "results": [
+        "- status: 已完成 97 个入口，97 个通过。"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": 0,
+      "results": [
+        "本批已完成 · 12/12 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 941 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": 1,
+      "results": [
+        "本批已完成 · 13/13 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 851 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": 2,
+      "results": [
+        "本批已完成 · 13/13 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 966 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": 3,
+      "results": [
+        "本批已完成 · 11/12 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 865 项 · 失败 1 项 · 未通过 1 团",
+        "本批已完成 · 12/12 团通过 · 无对应项 0 团 · 已恢复 11 团 · 本次检查 52 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": "library",
+      "results": [
+        "- status: 本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 6 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": "member",
+      "results": [
+        "- status: 本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 5 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": "other",
+      "results": [
+        "- status: 本批已完成 · 9/9 团通过 · 无对应项 42 团 · 已恢复 0 团 · 本次检查 11 项 · 失败 0 项 · 未通过 0 团"
+      ]
+    },
+    {
+      "width": 1440,
+      "check": "order",
+      "results": [
+        "已完成 97 个入口，97 个通过。"
+      ]
+    }
+  ],
+  "independentStatus": [
+    {
+      "width": 390,
+      "result": "本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 52 项 · 失败 0 项 · 未通过 0 团"
+    },
+    {
+      "width": 320,
+      "result": "本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 52 项 · 失败 0 项 · 未通过 0 团"
+    },
+    {
+      "width": 1440,
+      "result": "本批已完成 · 1/1 团通过 · 无对应项 0 团 · 已恢复 0 团 · 本次检查 52 项 · 失败 0 项 · 未通过 0 团"
+    }
+  ]
+}

@@ -1,0 +1,4061 @@
+{
+  "date": "2026-12-14",
+  "scope": "Windows，Codex 内置浏览器，本机匿名生产构建，关闭外部媒体。按实际显示的站内发行控件点击，浏览器后退。UDTT 独立合成检查另列。 整合构建另逐入口前进至相同发行后再次后退，分开统计。",
+  "identity": "按团、宽度、来源地址和入口序号一一对照，须匹配控件名称、类型、图片、跳转地址、发行标识与是否切换文档。焦点在同一入口，页面和控件位置连续稳定，滚动值与顶边误差分别不超过 4 CSS 像素。",
+  "screens": [
+    {
+      "viewport": 320,
+      "height": 820,
+      "before": {
+        "pages": 146,
+        "pagesWithControls": 99,
+        "controls": 868,
+        "distinctReleases": 390,
+        "paths": 497,
+        "duplicateDestinations": 436,
+        "sameDocument": 514,
+        "newDocument": 354,
+        "passed": 82,
+        "focused": 82,
+        "positionRestored": 868,
+        "affectedGroups": 37,
+        "bodyPixels": {
+          "305": 868
+        },
+        "maxScrollDelta": 0,
+        "maxTopDelta": 0
+      },
+      "after": {
+        "pages": 146,
+        "pagesWithControls": 99,
+        "controls": 868,
+        "distinctReleases": 390,
+        "paths": 497,
+        "duplicateDestinations": 436,
+        "sameDocument": 514,
+        "newDocument": 354,
+        "passed": 868,
+        "focused": 868,
+        "positionRestored": 868,
+        "affectedGroups": 0,
+        "bodyPixels": {
+          "305": 868
+        },
+        "maxScrollDelta": 2,
+        "maxTopDelta": 2
+      },
+      "inputBodyChanges": 0,
+      "repeat": {
+        "sameRelease": 868,
+        "sameControl": 868,
+        "maxScrollDelta": 2,
+        "maxTopDelta": 2
+      }
+    },
+    {
+      "viewport": 390,
+      "height": 820,
+      "before": {
+        "pages": 146,
+        "pagesWithControls": 99,
+        "controls": 868,
+        "distinctReleases": 390,
+        "paths": 497,
+        "duplicateDestinations": 436,
+        "sameDocument": 514,
+        "newDocument": 354,
+        "passed": 82,
+        "focused": 82,
+        "positionRestored": 868,
+        "affectedGroups": 37,
+        "bodyPixels": {
+          "375": 868
+        },
+        "maxScrollDelta": 0,
+        "maxTopDelta": 0
+      },
+      "after": {
+        "pages": 146,
+        "pagesWithControls": 99,
+        "controls": 868,
+        "distinctReleases": 390,
+        "paths": 497,
+        "duplicateDestinations": 436,
+        "sameDocument": 514,
+        "newDocument": 354,
+        "passed": 868,
+        "focused": 868,
+        "positionRestored": 868,
+        "affectedGroups": 0,
+        "bodyPixels": {
+          "375": 868
+        },
+        "maxScrollDelta": 4,
+        "maxTopDelta": 4
+      },
+      "inputBodyChanges": 0,
+      "repeat": {
+        "sameRelease": 868,
+        "sameControl": 868,
+        "maxScrollDelta": 4,
+        "maxTopDelta": 4
+      }
+    },
+    {
+      "viewport": 1440,
+      "height": 820,
+      "before": {
+        "pages": 146,
+        "pagesWithControls": 99,
+        "controls": 868,
+        "distinctReleases": 390,
+        "paths": 497,
+        "duplicateDestinations": 436,
+        "sameDocument": 514,
+        "newDocument": 354,
+        "passed": 82,
+        "focused": 82,
+        "positionRestored": 868,
+        "affectedGroups": 37,
+        "bodyPixels": {
+          "1425": 866,
+          "1440": 2
+        },
+        "maxScrollDelta": 0,
+        "maxTopDelta": 0
+      },
+      "after": {
+        "pages": 146,
+        "pagesWithControls": 99,
+        "controls": 868,
+        "distinctReleases": 390,
+        "paths": 497,
+        "duplicateDestinations": 436,
+        "sameDocument": 514,
+        "newDocument": 354,
+        "passed": 868,
+        "focused": 868,
+        "positionRestored": 868,
+        "affectedGroups": 0,
+        "bodyPixels": {
+          "1425": 866,
+          "1440": 2
+        },
+        "maxScrollDelta": 3,
+        "maxTopDelta": 3
+      },
+      "inputBodyChanges": 0,
+      "repeat": {
+        "sameRelease": 868,
+        "sameControl": 868,
+        "maxScrollDelta": 3,
+        "maxTopDelta": 3
+      }
+    }
+  ],
+  "intermediate390": {
+    "pages": 146,
+    "pagesWithControls": 99,
+    "controls": 868,
+    "distinctReleases": 390,
+    "paths": 497,
+    "duplicateDestinations": 436,
+    "sameDocument": 514,
+    "newDocument": 354,
+    "passed": 862,
+    "focused": 862,
+    "positionRestored": 868,
+    "affectedGroups": 4,
+    "bodyPixels": {
+      "375": 868
+    },
+    "maxScrollDelta": 0,
+    "maxTopDelta": 0,
+    "missed": [
+      {
+        "page": "/artists/rocketpunch",
+        "index": 0,
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900"
+      },
+      {
+        "page": "/artists/rocketpunch",
+        "index": 2,
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4079137"
+      },
+      {
+        "page": "/artists/cherrybullet",
+        "index": 2,
+        "target": "/artists/cherrybullet?section=records&release=cherrybullet-bugs-4071789"
+      },
+      {
+        "page": "/artists/ive",
+        "index": 0,
+        "target": "/artists/ive?section=works&release=ive-release-love-dive"
+      },
+      {
+        "page": "/artists/ive",
+        "index": 1,
+        "target": "/artists/ive?section=works&release=ive-release-ive-mine"
+      },
+      {
+        "page": "/artists/everglow",
+        "index": 2,
+        "target": "/artists/everglow?section=records&release=everglow-bugs-20647448"
+      }
+    ]
+  },
+  "udtt": {
+    "type": "公开合成目录接真实原生逻辑，不取受限图片。10 张卡 × 3 个入口 × 后退和详情内返回。",
+    "before": 20,
+    "after": 60,
+    "actions": 60,
+    "scrollUnchanged": 60,
+    "y": 423
+  },
+  "groups": [
+    {
+      "group": "adya",
+      "perWidth": {
+        "pages": {
+          "/artists/adya": 5,
+          "/artists/adya?section=works": 5,
+          "/artists/adya?section=works&format=release": 5
+        },
+        "controls": 15,
+        "releases": 5,
+        "passedBefore": 0,
+        "passedAfter": 15
+      }
+    },
+    {
+      "group": "aespa",
+      "perWidth": {
+        "pages": {
+          "/artists/aespa": 0,
+          "/artists/aespa?section=works": 0,
+          "/artists/aespa?section=records": 1
+        },
+        "controls": 1,
+        "releases": 1,
+        "passedBefore": 1,
+        "passedAfter": 1
+      }
+    },
+    {
+      "group": "atheart",
+      "perWidth": {
+        "pages": {
+          "/artists/atheart": 3,
+          "/artists/atheart?section=works": 0,
+          "/artists/atheart?section=records": 9
+        },
+        "controls": 12,
+        "releases": 9,
+        "passedBefore": 0,
+        "passedAfter": 12
+      }
+    },
+    {
+      "group": "babymonster",
+      "perWidth": {
+        "pages": {
+          "/artists/babymonster": 1,
+          "/artists/babymonster?section=works": 0,
+          "/artists/babymonster?section=records": 1
+        },
+        "controls": 2,
+        "releases": 1,
+        "passedBefore": 2,
+        "passedAfter": 2
+      }
+    },
+    {
+      "group": "badvillain",
+      "perWidth": {
+        "pages": {
+          "/artists/badvillain": 4,
+          "/artists/badvillain?section=works": 10
+        },
+        "controls": 14,
+        "releases": 5,
+        "passedBefore": 0,
+        "passedAfter": 14
+      }
+    },
+    {
+      "group": "bewave",
+      "perWidth": {
+        "pages": {
+          "/artists/bewave": 4,
+          "/artists/bewave?section=works": 4,
+          "/artists/bewave?section=works&format=release": 4
+        },
+        "controls": 12,
+        "releases": 4,
+        "passedBefore": 0,
+        "passedAfter": 12
+      }
+    },
+    {
+      "group": "billlie",
+      "perWidth": {
+        "pages": {
+          "/artists/billlie": 5,
+          "/artists/billlie?section=works": 15,
+          "/artists/billlie?section=works&format=release": 15
+        },
+        "controls": 35,
+        "releases": 15,
+        "passedBefore": 0,
+        "passedAfter": 35
+      }
+    },
+    {
+      "group": "candyshop",
+      "perWidth": {
+        "pages": {
+          "/artists/candyshop": 3,
+          "/artists/candyshop?section=works": 3,
+          "/artists/candyshop?section=works&format=release": 3
+        },
+        "controls": 9,
+        "releases": 3,
+        "passedBefore": 0,
+        "passedAfter": 9
+      }
+    },
+    {
+      "group": "cherrybullet",
+      "perWidth": {
+        "pages": {
+          "/artists/cherrybullet": 4,
+          "/artists/cherrybullet?section=works": 0,
+          "/artists/cherrybullet?section=records": 9
+        },
+        "controls": 13,
+        "releases": 9,
+        "passedBefore": 0,
+        "passedAfter": 13
+      }
+    },
+    {
+      "group": "everglow",
+      "perWidth": {
+        "pages": {
+          "/artists/everglow": 5,
+          "/artists/everglow?section=works": 0,
+          "/artists/everglow?section=records": 16
+        },
+        "controls": 21,
+        "releases": 16,
+        "passedBefore": 0,
+        "passedAfter": 21
+      }
+    },
+    {
+      "group": "fromis9",
+      "perWidth": {
+        "pages": {
+          "/artists/fromis9": 4,
+          "/artists/fromis9?section=works": 0,
+          "/artists/fromis9?section=records": 27
+        },
+        "controls": 31,
+        "releases": 27,
+        "passedBefore": 0,
+        "passedAfter": 31
+      }
+    },
+    {
+      "group": "geenius",
+      "perWidth": {
+        "pages": {
+          "/artists/geenius": 4,
+          "/artists/geenius?section=works": 3,
+          "/artists/geenius?section=works&format=release": 3
+        },
+        "controls": 10,
+        "releases": 3,
+        "passedBefore": 0,
+        "passedAfter": 10
+      }
+    },
+    {
+      "group": "genblue",
+      "perWidth": {
+        "pages": {
+          "/artists/genblue": 10,
+          "/artists/genblue?section=works": 8,
+          "/artists/genblue?section=works&format=release": 8
+        },
+        "controls": 26,
+        "releases": 8,
+        "passedBefore": 26,
+        "passedAfter": 26
+      }
+    },
+    {
+      "group": "hearts2hearts",
+      "perWidth": {
+        "pages": {
+          "/artists/hearts2hearts": 4,
+          "/artists/hearts2hearts?section=works": 0,
+          "/artists/hearts2hearts?section=records": 3
+        },
+        "controls": 7,
+        "releases": 3,
+        "passedBefore": 0,
+        "passedAfter": 7
+      }
+    },
+    {
+      "group": "hitgs",
+      "perWidth": {
+        "pages": {
+          "/artists/hitgs": 3,
+          "/artists/hitgs?section=works": 0,
+          "/artists/hitgs?section=records": 7
+        },
+        "controls": 10,
+        "releases": 7,
+        "passedBefore": 0,
+        "passedAfter": 10
+      }
+    },
+    {
+      "group": "idle",
+      "perWidth": {
+        "pages": {
+          "/artists/idle": 8,
+          "/artists/idle?section=works": 82,
+          "/artists/idle?section=records": 82
+        },
+        "controls": 172,
+        "releases": 41,
+        "passedBefore": 0,
+        "passedAfter": 172
+      }
+    },
+    {
+      "group": "ifeye",
+      "perWidth": {
+        "pages": {
+          "/artists/ifeye": 5,
+          "/artists/ifeye?section=works": 0,
+          "/artists/ifeye?section=records": 3
+        },
+        "controls": 8,
+        "releases": 3,
+        "passedBefore": 6,
+        "passedAfter": 8
+      }
+    },
+    {
+      "group": "illit",
+      "perWidth": {
+        "pages": {
+          "/artists/illit": 6,
+          "/artists/illit?section=works": 22,
+          "/artists/illit?section=records": 0
+        },
+        "controls": 28,
+        "releases": 11,
+        "passedBefore": 0,
+        "passedAfter": 28
+      }
+    },
+    {
+      "group": "itzy",
+      "perWidth": {
+        "pages": {
+          "/artists/itzy": 0,
+          "/artists/itzy?section=works": 0,
+          "/artists/itzy?section=records": 1
+        },
+        "controls": 1,
+        "releases": 1,
+        "passedBefore": 1,
+        "passedAfter": 1
+      }
+    },
+    {
+      "group": "ive",
+      "perWidth": {
+        "pages": {
+          "/artists/ive": 8,
+          "/artists/ive?section=works": 42,
+          "/artists/ive?section=records": 0
+        },
+        "controls": 50,
+        "releases": 20,
+        "passedBefore": 0,
+        "passedAfter": 50
+      }
+    },
+    {
+      "group": "izna",
+      "perWidth": {
+        "pages": {
+          "/artists/izna": 10,
+          "/artists/izna?section=works": 8,
+          "/artists/izna?section=records": 8
+        },
+        "controls": 26,
+        "releases": 8,
+        "passedBefore": 24,
+        "passedAfter": 26
+      }
+    },
+    {
+      "group": "izone",
+      "perWidth": {
+        "pages": {
+          "/artists/izone": 5,
+          "/artists/izone?section=works": 0,
+          "/artists/izone?section=records": 18
+        },
+        "controls": 23,
+        "releases": 18,
+        "passedBefore": 0,
+        "passedAfter": 23
+      }
+    },
+    {
+      "group": "katseye",
+      "perWidth": {
+        "pages": {
+          "/artists/katseye": 5,
+          "/artists/katseye?section=works": 0,
+          "/artists/katseye?section=records": 10
+        },
+        "controls": 15,
+        "releases": 10,
+        "passedBefore": 0,
+        "passedAfter": 15
+      }
+    },
+    {
+      "group": "kep1er",
+      "perWidth": {
+        "pages": {
+          "/artists/kep1er": 0,
+          "/artists/kep1er?section=works": 0
+        },
+        "controls": 0,
+        "releases": 0,
+        "passedBefore": 0,
+        "passedAfter": 0
+      }
+    },
+    {
+      "group": "kiiikiii",
+      "perWidth": {
+        "pages": {
+          "/artists/kiiikiii": 3,
+          "/artists/kiiikiii?section=works": 0,
+          "/artists/kiiikiii?section=records": 6
+        },
+        "controls": 9,
+        "releases": 6,
+        "passedBefore": 0,
+        "passedAfter": 9
+      }
+    },
+    {
+      "group": "kissoflife",
+      "perWidth": {
+        "pages": {
+          "/artists/kissoflife": 0,
+          "/artists/kissoflife?section=works": 0,
+          "/artists/kissoflife?section=records": 0
+        },
+        "controls": 0,
+        "releases": 0,
+        "passedBefore": 0,
+        "passedAfter": 0
+      }
+    },
+    {
+      "group": "lesserafim",
+      "perWidth": {
+        "pages": {
+          "/artists/lesserafim": 1,
+          "/artists/lesserafim?section=works": 0,
+          "/artists/lesserafim?section=records": 1
+        },
+        "controls": 2,
+        "releases": 1,
+        "passedBefore": 2,
+        "passedAfter": 2
+      }
+    },
+    {
+      "group": "loona",
+      "perWidth": {
+        "pages": {
+          "/artists/loona": 0,
+          "/artists/loona?section=works": 0,
+          "/artists/loona?section=records": 0
+        },
+        "controls": 0,
+        "releases": 0,
+        "passedBefore": 0,
+        "passedAfter": 0
+      }
+    },
+    {
+      "group": "madein",
+      "perWidth": {
+        "pages": {
+          "/artists/madein": 6,
+          "/artists/madein?section=works": 8,
+          "/artists/madein?section=records": 0
+        },
+        "controls": 14,
+        "releases": 4,
+        "passedBefore": 0,
+        "passedAfter": 14
+      }
+    },
+    {
+      "group": "meovv",
+      "perWidth": {
+        "pages": {
+          "/artists/meovv": 0,
+          "/artists/meovv?section=works": 0,
+          "/artists/meovv?section=records": 0
+        },
+        "controls": 0,
+        "releases": 0,
+        "passedBefore": 0,
+        "passedAfter": 0
+      }
+    },
+    {
+      "group": "newjeans",
+      "perWidth": {
+        "pages": {
+          "/artists/newjeans": 1,
+          "/artists/newjeans?section=works": 14
+        },
+        "controls": 15,
+        "releases": 7,
+        "passedBefore": 0,
+        "passedAfter": 15
+      }
+    },
+    {
+      "group": "nmixx",
+      "perWidth": {
+        "pages": {
+          "/artists/nmixx": 0,
+          "/artists/nmixx?section=works": 0,
+          "/artists/nmixx?section=records": 0
+        },
+        "controls": 0,
+        "releases": 0,
+        "passedBefore": 0,
+        "passedAfter": 0
+      }
+    },
+    {
+      "group": "oddyouth",
+      "perWidth": {
+        "pages": {
+          "/artists/oddyouth": 5,
+          "/artists/oddyouth?section=works": 5,
+          "/artists/oddyouth?section=works&format=release": 5
+        },
+        "controls": 15,
+        "releases": 5,
+        "passedBefore": 0,
+        "passedAfter": 15
+      }
+    },
+    {
+      "group": "purplekiss",
+      "perWidth": {
+        "pages": {
+          "/artists/purplekiss": 6,
+          "/artists/purplekiss?section=works": 26,
+          "/artists/purplekiss?section=records": 0
+        },
+        "controls": 32,
+        "releases": 13,
+        "passedBefore": 0,
+        "passedAfter": 32
+      }
+    },
+    {
+      "group": "qwer",
+      "perWidth": {
+        "pages": {
+          "/artists/qwer": 2,
+          "/artists/qwer?section=works": 2,
+          "/artists/qwer?section=records": 0
+        },
+        "controls": 4,
+        "releases": 1,
+        "passedBefore": 0,
+        "passedAfter": 4
+      }
+    },
+    {
+      "group": "rescene",
+      "perWidth": {
+        "pages": {
+          "/artists/rescene": 6,
+          "/artists/rescene?section=works": 12,
+          "/artists/rescene?section=records": 0
+        },
+        "controls": 18,
+        "releases": 6,
+        "passedBefore": 0,
+        "passedAfter": 18
+      }
+    },
+    {
+      "group": "rocketpunch",
+      "perWidth": {
+        "pages": {
+          "/artists/rocketpunch": 4,
+          "/artists/rocketpunch?section=works": 0,
+          "/artists/rocketpunch?section=records": 15
+        },
+        "controls": 19,
+        "releases": 15,
+        "passedBefore": 0,
+        "passedAfter": 19
+      }
+    },
+    {
+      "group": "saymyname",
+      "perWidth": {
+        "pages": {
+          "/artists/saymyname": 3,
+          "/artists/saymyname?section=works": 0,
+          "/artists/saymyname?section=records": 9
+        },
+        "controls": 12,
+        "releases": 9,
+        "passedBefore": 0,
+        "passedAfter": 12
+      }
+    },
+    {
+      "group": "spia",
+      "perWidth": {
+        "pages": {
+          "/artists/spia": 3,
+          "/artists/spia?section=works": 2,
+          "/artists/spia?section=works&format=release": 2
+        },
+        "controls": 7,
+        "releases": 2,
+        "passedBefore": 0,
+        "passedAfter": 7
+      }
+    },
+    {
+      "group": "stayc",
+      "perWidth": {
+        "pages": {
+          "/artists/stayc": 0,
+          "/artists/stayc?section=works": 0,
+          "/artists/stayc?section=records": 0
+        },
+        "controls": 0,
+        "releases": 0,
+        "passedBefore": 0,
+        "passedAfter": 0
+      }
+    },
+    {
+      "group": "tracer",
+      "perWidth": {
+        "pages": {
+          "/artists/tracer": 3,
+          "/artists/tracer?section=works": 3,
+          "/artists/tracer?section=works&format=release": 3
+        },
+        "controls": 9,
+        "releases": 1,
+        "passedBefore": 0,
+        "passedAfter": 9
+      }
+    },
+    {
+      "group": "triples",
+      "perWidth": {
+        "pages": {
+          "/artists/triples": 6,
+          "/artists/triples?section=works": 44,
+          "/artists/triples?section=records": 0
+        },
+        "controls": 50,
+        "releases": 22,
+        "passedBefore": 0,
+        "passedAfter": 50
+      }
+    },
+    {
+      "group": "unis",
+      "perWidth": {
+        "pages": {
+          "/artists/unis": 5,
+          "/artists/unis?section=works": 10
+        },
+        "controls": 15,
+        "releases": 10,
+        "passedBefore": 0,
+        "passedAfter": 15
+      }
+    },
+    {
+      "group": "vcha",
+      "perWidth": {
+        "pages": {
+          "/artists/vcha": 4,
+          "/artists/vcha?section=works": 0,
+          "/artists/vcha?section=records": 4
+        },
+        "controls": 8,
+        "releases": 4,
+        "passedBefore": 0,
+        "passedAfter": 8
+      }
+    },
+    {
+      "group": "vvup",
+      "perWidth": {
+        "pages": {
+          "/artists/vvup": 3,
+          "/artists/vvup?section=works": 0,
+          "/artists/vvup?section=records": 7
+        },
+        "controls": 10,
+        "releases": 7,
+        "passedBefore": 0,
+        "passedAfter": 10
+      }
+    },
+    {
+      "group": "weeekly",
+      "perWidth": {
+        "pages": {
+          "/artists/weeekly": 4,
+          "/artists/weeekly?section=works": 0,
+          "/artists/weeekly?section=records": 22
+        },
+        "controls": 26,
+        "releases": 22,
+        "passedBefore": 0,
+        "passedAfter": 26
+      }
+    },
+    {
+      "group": "witchx",
+      "perWidth": {
+        "pages": {
+          "/artists/witchx": 3,
+          "/artists/witchx?section=works": 3,
+          "/artists/witchx?section=works&format=release": 3
+        },
+        "controls": 9,
+        "releases": 3,
+        "passedBefore": 0,
+        "passedAfter": 9
+      }
+    },
+    {
+      "group": "wooah",
+      "perWidth": {
+        "pages": {
+          "/artists/wooah": 3,
+          "/artists/wooah?section=works": 8,
+          "/artists/wooah?section=records": 8
+        },
+        "controls": 19,
+        "releases": 8,
+        "passedBefore": 19,
+        "passedAfter": 19
+      }
+    },
+    {
+      "group": "xg",
+      "perWidth": {
+        "pages": {
+          "/artists/xg": 0,
+          "/artists/xg?section=works": 0,
+          "/artists/xg?section=records": 1
+        },
+        "controls": 1,
+        "releases": 1,
+        "passedBefore": 1,
+        "passedAfter": 1
+      }
+    },
+    {
+      "group": "youngposse",
+      "perWidth": {
+        "pages": {
+          "/artists/youngposse": 3,
+          "/artists/youngposse?section=works": 15,
+          "/artists/youngposse?section=works&format=release": 15
+        },
+        "controls": 33,
+        "releases": 15,
+        "passedBefore": 0,
+        "passedAfter": 33
+      }
+    }
+  ],
+  "visibleNameVariants": [
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs",
+      "index": 0,
+      "mobile": "2026-08-27 / 3 曲 Things We Dream : Vol.3",
+      "desktop": "2026-08-27 / 3 曲 Things We Dream : Vol.3 ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs",
+      "index": 1,
+      "mobile": "2026-06-26 / 3 曲 [Things We Dream : Vol.2]",
+      "desktop": "2026-06-26 / 3 曲 [Things We Dream : Vol.2] ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs",
+      "index": 2,
+      "mobile": "2026-04-15 / 1 曲 Things We Dream: Vol.1",
+      "desktop": "2026-04-15 / 1 曲 Things We Dream: Vol.1 ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs?section=records",
+      "index": 0,
+      "mobile": "2026-08-27 / 3 曲 Things We Dream : Vol.3",
+      "desktop": "2026-08-27 / 3 曲 Things We Dream : Vol.3 ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs?section=records",
+      "index": 1,
+      "mobile": "2026-06-26 / 3 曲 [Things We Dream : Vol.2]",
+      "desktop": "2026-06-26 / 3 曲 [Things We Dream : Vol.2] ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs?section=records",
+      "index": 2,
+      "mobile": "2026-04-15 / 1 曲 Things We Dream: Vol.1",
+      "desktop": "2026-04-15 / 1 曲 Things We Dream: Vol.1 ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs?section=records",
+      "index": 3,
+      "mobile": "2025-10-06 / 5 曲 Things we love : I",
+      "desktop": "2025-10-06 / 5 曲 Things we love : I ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs?section=records",
+      "index": 4,
+      "mobile": "2025-07-07 / 1 曲 CHARIZZMA",
+      "desktop": "2025-07-07 / 1 曲 CHARIZZMA ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs?section=records",
+      "index": 5,
+      "mobile": "2025-06-02 / 1 曲 GROSS",
+      "desktop": "2025-06-02 / 1 曲 GROSS ↗"
+    },
+    {
+      "group": "hitgs",
+      "source": "/artists/hitgs?section=records",
+      "index": 6,
+      "mobile": "2025-04-28 / 2 曲 Things we love : H",
+      "desktop": "2025-04-28 / 2 曲 Things we love : H ↗"
+    },
+    {
+      "group": "izna",
+      "source": "/artists/izna",
+      "index": 1,
+      "mobile": "DUMB HOT! 数字单曲 · 日本/日语 2026.08.07 ↗",
+      "desktop": "02 DUMB HOT! 数字单曲 · 日本/日语 2026.08.07 ↗"
+    },
+    {
+      "group": "izna",
+      "source": "/artists/izna",
+      "index": 2,
+      "mobile": "SET THE TEMPO EP · 韩国 2026.06.08 ↗",
+      "desktop": "03 SET THE TEMPO EP · 韩国 2026.06.08 ↗"
+    },
+    {
+      "group": "izna",
+      "source": "/artists/izna",
+      "index": 3,
+      "mobile": "Love All 数字单曲 · 日本/日语 2026.03.16 ↗",
+      "desktop": "04 Love All 数字单曲 · 日本/日语 2026.03.16 ↗"
+    },
+    {
+      "group": "izna",
+      "source": "/artists/izna",
+      "index": 4,
+      "mobile": "Not Just Pretty EP · 韩国 2025.09.30 ↗",
+      "desktop": "05 Not Just Pretty EP · 韩国 2025.09.30 ↗"
+    },
+    {
+      "group": "izna",
+      "source": "/artists/izna",
+      "index": 5,
+      "mobile": "BEEP 单曲专辑 · 韩国/日本 2025.06.09 ↗",
+      "desktop": "06 BEEP 单曲专辑 · 韩国/日本 2025.06.09 ↗"
+    },
+    {
+      "group": "izna",
+      "source": "/artists/izna",
+      "index": 6,
+      "mobile": "SIGN 数字单曲 · 韩国 2025.03.31 ↗",
+      "desktop": "07 SIGN 数字单曲 · 韩国 2025.03.31 ↗"
+    },
+    {
+      "group": "izna",
+      "source": "/artists/izna",
+      "index": 7,
+      "mobile": "N/a EP · 韩国 2024.11.25 ↗",
+      "desktop": "08 N/a EP · 韩国 2024.11.25 ↗"
+    },
+    {
+      "group": "unis",
+      "source": "/artists/unis",
+      "index": 1,
+      "mobile": "WE UNIS 2024.03.27 ↗",
+      "desktop": "WE UNIS 2024.03.27"
+    },
+    {
+      "group": "unis",
+      "source": "/artists/unis",
+      "index": 2,
+      "mobile": "CURIOUS 2024.08.06 ↗",
+      "desktop": "CURIOUS 2024.08.06"
+    },
+    {
+      "group": "unis",
+      "source": "/artists/unis",
+      "index": 3,
+      "mobile": "Milky Way 2026.09.23 ↗",
+      "desktop": "Milky Way 2026.09.23"
+    },
+    {
+      "group": "unis",
+      "source": "/artists/unis",
+      "index": 4,
+      "mobile": "もしもし♡ 2025.09.12 ↗",
+      "desktop": "もしもし♡ 2025.09.12"
+    }
+  ],
+  "proxy": "早期匿名代理移除了 React 服务器组件的导航标记。第 91 轮起只转发预列的公开导航字段。首轮后退按相同入口和文档类型对照，连续后退只统计保留导航字段的后续实测。",
+  "intermediate": [
+    {
+      "round": 88,
+      "viewport": 320,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 867,
+      "focusOnFirstBack": 868,
+      "positionOnFirstBack": 867,
+      "repeated": 0,
+      "secondBack": 0,
+      "missesByGroup": {
+        "idle": 1
+      },
+      "misses": [
+        {
+          "slug": "idle",
+          "width": 320,
+          "url": "/artists/idle?section=works",
+          "index": 72,
+          "target": "/artists/idle?section=works&release=idle-release-cube-353",
+          "before": {
+            "scroll": 9819,
+            "top": 339,
+            "body": 305
+          },
+          "after": {
+            "scroll": 9985,
+            "top": 173,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        }
+      ]
+    },
+    {
+      "round": 88,
+      "viewport": 390,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 868,
+      "focusOnFirstBack": 868,
+      "positionOnFirstBack": 868,
+      "repeated": 0,
+      "secondBack": 0,
+      "missesByGroup": {},
+      "misses": []
+    },
+    {
+      "round": 88,
+      "viewport": 1440,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 868,
+      "focusOnFirstBack": 868,
+      "positionOnFirstBack": 868,
+      "repeated": 0,
+      "secondBack": 0,
+      "missesByGroup": {},
+      "misses": []
+    },
+    {
+      "round": 91,
+      "viewport": 390,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 868,
+      "focusOnFirstBack": 868,
+      "positionOnFirstBack": 868,
+      "repeated": 868,
+      "secondBack": 868,
+      "missesByGroup": {},
+      "misses": []
+    },
+    {
+      "round": 95,
+      "viewport": 320,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 826,
+      "focusOnFirstBack": 834,
+      "positionOnFirstBack": 862,
+      "repeated": 866,
+      "secondBack": 846,
+      "missesByGroup": {
+        "izna": 21,
+        "genblue": 18,
+        "geenius": 1,
+        "idle": 1,
+        "weeekly": 1
+      },
+      "misses": [
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna",
+          "index": 5,
+          "target": "/artists/izna?section=works&release=izna-beep",
+          "before": {
+            "scroll": 3115,
+            "top": 363,
+            "body": 305
+          },
+          "after": {
+            "scroll": 3115,
+            "top": 363,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 0,
+            "top": 3482,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna",
+          "index": 6,
+          "target": "/artists/izna?section=works&release=izna-sign",
+          "before": {
+            "scroll": 3213,
+            "top": 363,
+            "body": 305
+          },
+          "after": {
+            "scroll": 1432,
+            "top": 2144,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 1432,
+            "top": 2140,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna",
+          "index": 7,
+          "target": "/artists/izna?section=works&release=candidate-release-izna-4ee8d695e2aa51",
+          "before": {
+            "scroll": 3304,
+            "top": 363,
+            "body": 305
+          },
+          "after": {
+            "scroll": 3304,
+            "top": 363,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 3304,
+            "top": 367,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna",
+          "index": 8,
+          "target": "/artists/izna?section=works&release=candidate-release-izna-4ee8d695e2aa51",
+          "before": {
+            "scroll": 3921,
+            "top": 388,
+            "body": 305
+          },
+          "after": {
+            "scroll": 3921,
+            "top": 392,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 1735,
+            "top": 2578,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna",
+          "index": 9,
+          "error": "未聚焦原入口"
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works&format=release",
+          "index": 1,
+          "target": "/artists/genblue?section=works&format=release&release=genblue-listen-to-you",
+          "before": {
+            "scroll": 267,
+            "top": 339,
+            "body": 305
+          },
+          "after": {
+            "scroll": 267,
+            "top": 339,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 267,
+            "top": 339,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 0,
+          "target": "/artists/izna?section=works&release=candidate-release-izna-4ee8d695e2aa51",
+          "before": {
+            "scroll": 1675,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 1675,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 1675,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works&format=release",
+          "index": 2,
+          "target": "/artists/genblue?section=works&format=release&release=genblue-the-summer",
+          "before": {
+            "scroll": 407,
+            "top": 339,
+            "body": 305
+          },
+          "after": {
+            "scroll": 407,
+            "top": 339,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 407,
+            "top": 339,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 1,
+          "target": "/artists/izna?section=works&release=izna-sign",
+          "before": {
+            "scroll": 1675,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 1675,
+            "top": 315,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 1675,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works&format=release",
+          "index": 3,
+          "target": "/artists/genblue?section=works&format=release&release=genblue-night-market-queen",
+          "before": {
+            "scroll": 548,
+            "top": 339,
+            "body": 305
+          },
+          "after": {
+            "scroll": 548,
+            "top": 339,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 548,
+            "top": 339,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works&format=release",
+          "index": 4,
+          "target": "/artists/genblue?section=works&format=release&release=genblue-for-you",
+          "before": {
+            "scroll": 689,
+            "top": 339,
+            "body": 305
+          },
+          "after": {
+            "scroll": 689,
+            "top": 339,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 689,
+            "top": 339,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 2,
+          "target": "/artists/izna?section=works&release=izna-beep",
+          "before": {
+            "scroll": 1895,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 1895,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 1895,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works&format=release",
+          "index": 5,
+          "target": "/artists/genblue?section=works&format=release&release=genblue-cococo-korea",
+          "before": {
+            "scroll": 829,
+            "top": 339,
+            "body": 305
+          },
+          "after": {
+            "scroll": 829,
+            "top": 339,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 829,
+            "top": 339,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 3,
+          "target": "/artists/izna?section=works&release=izna%3Anot-just-pretty-ep",
+          "before": {
+            "scroll": 1907,
+            "top": 303,
+            "body": 305
+          },
+          "after": {
+            "scroll": 1907,
+            "top": 303,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 1907,
+            "top": 303,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works&format=release",
+          "index": 6,
+          "target": "/artists/genblue?section=works&format=release&release=genblue-act-like-that",
+          "before": {
+            "scroll": 970,
+            "top": 339,
+            "body": 305
+          },
+          "after": {
+            "scroll": 970,
+            "top": 339,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 970,
+            "top": 339,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 4,
+          "target": "/artists/izna?section=works&release=izna%3Alove-all-jp-digital",
+          "before": {
+            "scroll": 2138,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 2138,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 2138,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works&format=release",
+          "index": 7,
+          "target": "/artists/genblue?section=works&format=release&release=genblue-mirror",
+          "before": {
+            "scroll": 1062,
+            "top": 388,
+            "body": 305
+          },
+          "after": {
+            "scroll": 1062,
+            "top": 388,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 1062,
+            "top": 388,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 5,
+          "target": "/artists/izna?section=works&release=izna-set-the-tempo",
+          "before": {
+            "scroll": 2149,
+            "top": 304,
+            "body": 305
+          },
+          "after": {
+            "scroll": 2149,
+            "top": 304,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 1479,
+            "top": 974,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 6,
+          "target": "/artists/izna?section=works&release=izna%3Adumb-hot-jp-prerelease",
+          "before": {
+            "scroll": 2325,
+            "top": 371,
+            "body": 305
+          },
+          "after": {
+            "scroll": 2325,
+            "top": 371,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 2325,
+            "top": 371,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=works",
+          "index": 7,
+          "target": "/artists/izna?section=works&release=izna-handle-with-care",
+          "before": {
+            "scroll": 2325,
+            "top": 371,
+            "body": 305
+          },
+          "after": {
+            "scroll": 2325,
+            "top": 371,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 2325,
+            "top": 371,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "geenius",
+          "width": 320,
+          "url": "/artists/geenius",
+          "index": 0,
+          "target": "/artists/geenius?section=works&release=voyage",
+          "before": {
+            "scroll": 221,
+            "top": 398,
+            "body": 305
+          },
+          "after": {
+            "scroll": 221,
+            "top": 552,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 221,
+            "top": 552,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 0,
+          "target": "/artists/izna?section=works&release=candidate-release-izna-4ee8d695e2aa51",
+          "before": {
+            "scroll": 227,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 227,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 227,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 1,
+          "target": "/artists/izna?section=works&release=izna-sign",
+          "before": {
+            "scroll": 227,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 227,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 227,
+            "top": 315,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 2,
+          "target": "/artists/izna?section=works&release=izna-beep",
+          "before": {
+            "scroll": 446,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 446,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 446,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 3,
+          "target": "/artists/izna?section=works&release=izna%3Anot-just-pretty-ep",
+          "before": {
+            "scroll": 458,
+            "top": 303,
+            "body": 305
+          },
+          "after": {
+            "scroll": 458,
+            "top": 303,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 458,
+            "top": 303,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 4,
+          "target": "/artists/izna?section=works&release=izna%3Alove-all-jp-digital",
+          "before": {
+            "scroll": 689,
+            "top": 315,
+            "body": 305
+          },
+          "after": {
+            "scroll": 689,
+            "top": 315,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 689,
+            "top": 315,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 5,
+          "target": "/artists/izna?section=works&release=izna-set-the-tempo",
+          "before": {
+            "scroll": 701,
+            "top": 304,
+            "body": 305
+          },
+          "after": {
+            "scroll": 701,
+            "top": 304,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 701,
+            "top": 304,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 6,
+          "error": "未聚焦原入口"
+        },
+        {
+          "slug": "izna",
+          "width": 320,
+          "url": "/artists/izna?section=records",
+          "index": 7,
+          "target": "/artists/izna?section=works&release=izna-handle-with-care",
+          "before": {
+            "scroll": 876,
+            "top": 372,
+            "body": 305
+          },
+          "after": {
+            "scroll": 876,
+            "top": 372,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 876,
+            "top": 372,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 0,
+          "target": "/artists/genblue?section=works&release=genblue-cococo-korea",
+          "before": {
+            "scroll": 4585,
+            "top": 270,
+            "body": 305
+          },
+          "after": {
+            "scroll": 4585,
+            "top": 270,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 4585,
+            "top": 270,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 1,
+          "target": "/artists/genblue?section=works&release=genblue-cococo-korea",
+          "before": {
+            "scroll": 4871,
+            "top": 386,
+            "body": 305
+          },
+          "after": {
+            "scroll": 4871,
+            "top": 386,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 4871,
+            "top": 386,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 2,
+          "target": "/artists/genblue?section=works&release=genblue-miss-you-1000",
+          "before": {
+            "scroll": 4956,
+            "top": 380,
+            "body": 305
+          },
+          "after": {
+            "scroll": 4956,
+            "top": 380,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 4956,
+            "top": 380,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 3,
+          "target": "/artists/genblue?section=works&release=genblue-listen-to-you",
+          "before": {
+            "scroll": 5051,
+            "top": 364,
+            "body": 305
+          },
+          "after": {
+            "scroll": 5051,
+            "top": 364,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 5051,
+            "top": 364,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 4,
+          "target": "/artists/genblue?section=works&release=genblue-the-summer",
+          "before": {
+            "scroll": 5145,
+            "top": 381,
+            "body": 305
+          },
+          "after": {
+            "scroll": 5145,
+            "top": 381,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 5145,
+            "top": 381,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 5,
+          "target": "/artists/genblue?section=works&release=genblue-night-market-queen",
+          "before": {
+            "scroll": 5240,
+            "top": 365,
+            "body": 305
+          },
+          "after": {
+            "scroll": 5240,
+            "top": 365,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 5240,
+            "top": 365,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "idle",
+          "width": 320,
+          "url": "/artists/idle?section=works",
+          "index": 3,
+          "target": "/artists/idle?section=works&release=idle-release-cube-2324",
+          "before": {
+            "scroll": 3306,
+            "top": 386,
+            "body": 305
+          },
+          "after": {
+            "scroll": 3110,
+            "top": 582,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 3110,
+            "top": 582,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 6,
+          "target": "/artists/genblue?section=works&release=genblue-for-you",
+          "before": {
+            "scroll": 5335,
+            "top": 381,
+            "body": 305
+          },
+          "after": {
+            "scroll": 5335,
+            "top": 381,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 5335,
+            "top": 381,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 7,
+          "target": "/artists/genblue?section=works&release=genblue-act-like-that",
+          "before": {
+            "scroll": 5429,
+            "top": 365,
+            "body": 305
+          },
+          "after": {
+            "scroll": 5429,
+            "top": 365,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 5429,
+            "top": 365,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 8,
+          "target": "/artists/genblue?section=works&release=genblue-mirror",
+          "before": {
+            "scroll": 5525,
+            "top": 380,
+            "body": 305
+          },
+          "after": {
+            "scroll": 5525,
+            "top": 380,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 5525,
+            "top": 380,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue",
+          "index": 9,
+          "target": "/artists/genblue?section=works&release=genblue-listen-to-you",
+          "before": {
+            "scroll": 5822,
+            "top": 409,
+            "body": 305
+          },
+          "after": {
+            "scroll": 5822,
+            "top": 409,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 5822,
+            "top": 409,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "genblue",
+          "width": 320,
+          "url": "/artists/genblue?section=works",
+          "index": 0,
+          "target": "/artists/genblue?section=works&release=genblue-miss-you-1000",
+          "before": {
+            "scroll": 1531,
+            "top": 350,
+            "body": 305
+          },
+          "after": {
+            "scroll": 1531,
+            "top": 350,
+            "body": 305,
+            "focus": false,
+            "active": "MAIN"
+          },
+          "again": {
+            "scroll": 1531,
+            "top": 350,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "weeekly",
+          "width": 320,
+          "url": "/artists/weeekly?section=records",
+          "index": 8,
+          "target": "/artists/weeekly?section=records&release=weeekly-bugs-997593",
+          "before": {
+            "scroll": 927,
+            "top": 325,
+            "body": 305
+          },
+          "after": {
+            "scroll": 927,
+            "top": 325,
+            "body": 305,
+            "focus": false,
+            "active": "BODY"
+          },
+          "again": {
+            "scroll": 927,
+            "top": 325,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        }
+      ]
+    },
+    {
+      "round": 99,
+      "viewport": 320,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 865,
+      "focusOnFirstBack": 868,
+      "positionOnFirstBack": 866,
+      "repeated": 868,
+      "secondBack": 865,
+      "missesByGroup": {
+        "itzy": 1,
+        "kiiikiii": 2
+      },
+      "misses": [
+        {
+          "slug": "itzy",
+          "width": 320,
+          "url": "/artists/itzy?section=records",
+          "index": 0,
+          "target": "/artists/itzy/releases/kill-my-doubt",
+          "before": {
+            "scroll": 1287,
+            "top": 311,
+            "body": 305
+          },
+          "after": {
+            "scroll": 2371,
+            "top": -773,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 3674,
+            "top": -2652,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "kiiikiii",
+          "width": 320,
+          "url": "/artists/kiiikiii",
+          "index": 1,
+          "target": "/artists/kiiikiii?section=records&release=delulu-pack",
+          "before": {
+            "scroll": 3991,
+            "top": 256,
+            "body": 305
+          },
+          "after": {
+            "scroll": 4521,
+            "top": -273,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 5315,
+            "top": -1067,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "kiiikiii",
+          "width": 320,
+          "url": "/artists/kiiikiii",
+          "index": 2,
+          "target": "/artists/kiiikiii?section=records&release=to-me-from-me",
+          "before": {
+            "scroll": 4301,
+            "top": 255,
+            "body": 305
+          },
+          "after": {
+            "scroll": 4301,
+            "top": 255,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 5095,
+            "top": -539,
+            "body": 305,
+            "focus": true,
+            "active": "A"
+          }
+        }
+      ]
+    },
+    {
+      "round": 99,
+      "viewport": 390,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 865,
+      "focusOnFirstBack": 868,
+      "positionOnFirstBack": 865,
+      "repeated": 868,
+      "secondBack": 865,
+      "missesByGroup": {
+        "itzy": 1,
+        "kiiikiii": 2
+      },
+      "misses": [
+        {
+          "slug": "itzy",
+          "width": 390,
+          "url": "/artists/itzy?section=records",
+          "index": 0,
+          "target": "/artists/itzy/releases/kill-my-doubt",
+          "before": {
+            "scroll": 1393,
+            "top": 306,
+            "body": 375
+          },
+          "after": {
+            "scroll": 3061,
+            "top": -1362,
+            "body": 375,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 4378,
+            "top": -3238,
+            "body": 375,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "kiiikiii",
+          "width": 390,
+          "url": "/artists/kiiikiii",
+          "index": 1,
+          "target": "/artists/kiiikiii?section=records&release=delulu-pack",
+          "before": {
+            "scroll": 4233,
+            "top": 221,
+            "body": 375
+          },
+          "after": {
+            "scroll": 5237,
+            "top": -783,
+            "body": 375,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 5237,
+            "top": -783,
+            "body": 375,
+            "focus": true,
+            "active": "A"
+          }
+        },
+        {
+          "slug": "kiiikiii",
+          "width": 390,
+          "url": "/artists/kiiikiii",
+          "index": 2,
+          "target": "/artists/kiiikiii?section=records&release=to-me-from-me",
+          "before": {
+            "scroll": 4612,
+            "top": 220,
+            "body": 375
+          },
+          "after": {
+            "scroll": 5616,
+            "top": -784,
+            "body": 375,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 5616,
+            "top": -784,
+            "body": 375,
+            "focus": true,
+            "active": "A"
+          }
+        }
+      ]
+    },
+    {
+      "round": 99,
+      "viewport": 1440,
+      "pages": 146,
+      "groups": 50,
+      "activeGroups": 44,
+      "controls": 868,
+      "complete": 867,
+      "focusOnFirstBack": 868,
+      "positionOnFirstBack": 867,
+      "repeated": 868,
+      "secondBack": 867,
+      "missesByGroup": {
+        "itzy": 1
+      },
+      "misses": [
+        {
+          "slug": "itzy",
+          "width": 1440,
+          "url": "/artists/itzy?section=records",
+          "index": 0,
+          "target": "/artists/itzy/releases/kill-my-doubt",
+          "before": {
+            "scroll": 1563,
+            "top": 179,
+            "body": 1425
+          },
+          "after": {
+            "scroll": 6345,
+            "top": -4603,
+            "body": 1425,
+            "focus": true,
+            "active": "A"
+          },
+          "again": {
+            "scroll": 7182,
+            "top": -5441,
+            "body": 1425,
+            "focus": true,
+            "active": "A"
+          }
+        }
+      ]
+    }
+  ],
+  "unavailableCatalog": {
+    "mode": "强制团体资料每次返回 503，公开本地发行仍可进入时才测返回。目录内入口数不能与可读资料时混用。",
+    "earlier": [
+      {
+        "round": 93,
+        "viewport": 390,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 514,
+        "focusOnFirstBack": 517,
+        "positionOnFirstBack": 533,
+        "repeated": 0,
+        "secondBack": 0,
+        "missesByGroup": {
+          "hitgs": 10,
+          "vcha": 8,
+          "atheart": 12,
+          "idle": 2,
+          "weeekly": 1
+        },
+        "misses": [
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs",
+            "index": 0,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-dream-vol3-digital-release",
+            "before": {
+              "scroll": 2715,
+              "top": 295,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2715,
+              "top": 295,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs",
+            "index": 1,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-dream-vol2-digital-release",
+            "before": {
+              "scroll": 2715,
+              "top": 295,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2715,
+              "top": 295,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs",
+            "index": 2,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-dream-vol1-digital-release",
+            "before": {
+              "scroll": 2974,
+              "top": 295,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2974,
+              "top": 295,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs?section=records",
+            "index": 0,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-dream-vol3-digital-release",
+            "before": {
+              "scroll": 95,
+              "top": 294,
+              "body": 375
+            },
+            "after": {
+              "scroll": 96,
+              "top": 293,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs?section=records",
+            "index": 1,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-dream-vol2-digital-release",
+            "before": {
+              "scroll": 95,
+              "top": 294,
+              "body": 375
+            },
+            "after": {
+              "scroll": 95,
+              "top": 294,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs?section=records",
+            "index": 2,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-dream-vol1-digital-release",
+            "before": {
+              "scroll": 353,
+              "top": 295,
+              "body": 375
+            },
+            "after": {
+              "scroll": 160,
+              "top": 488,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs?section=records",
+            "index": 3,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-love-i",
+            "before": {
+              "scroll": 353,
+              "top": 295,
+              "body": 375
+            },
+            "after": {
+              "scroll": 160,
+              "top": 488,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha",
+            "index": 0,
+            "target": "/artists/vcha?section=works&release=apple%3A1733696760",
+            "before": {
+              "scroll": 2816,
+              "top": 291,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2816,
+              "top": 291,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs?section=records",
+            "index": 4,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Acharizzma-digital-release",
+            "before": {
+              "scroll": 601,
+              "top": 306,
+              "body": 375
+            },
+            "after": {
+              "scroll": 601,
+              "top": 306,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha",
+            "index": 1,
+            "target": "/artists/vcha?section=works&release=apple%3A1726030747",
+            "before": {
+              "scroll": 2816,
+              "top": 291,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2816,
+              "top": 291,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs?section=records",
+            "index": 5,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Agross-digital-release",
+            "before": {
+              "scroll": 601,
+              "top": 306,
+              "body": 375
+            },
+            "after": {
+              "scroll": 601,
+              "top": 306,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart",
+            "index": 0,
+            "target": "/artists/atheart?section=works&release=atheart%3Athree-four",
+            "before": {
+              "scroll": 2890,
+              "top": 301,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2890,
+              "top": 301,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha",
+            "index": 2,
+            "target": "/artists/vcha?section=works&release=apple%3A1717899490",
+            "before": {
+              "scroll": 3082,
+              "top": 291,
+              "body": 375
+            },
+            "after": {
+              "scroll": 132,
+              "top": 3241,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "hitgs",
+            "width": 390,
+            "url": "/artists/hitgs?section=records",
+            "index": 6,
+            "target": "/artists/hitgs?section=works&release=hitgs%3Athings-we-love-h",
+            "before": {
+              "scroll": 805,
+              "top": 338,
+              "body": 375
+            },
+            "after": {
+              "scroll": 160,
+              "top": 983,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart",
+            "index": 1,
+            "target": "/artists/atheart?section=works&release=atheart%3Aa-piece-of-my-heart",
+            "before": {
+              "scroll": 2890,
+              "top": 301,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2890,
+              "top": 301,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha",
+            "index": 3,
+            "target": "/artists/vcha?section=works&release=apple%3A1707071275",
+            "before": {
+              "scroll": 3082,
+              "top": 291,
+              "body": 375
+            },
+            "after": {
+              "scroll": 132,
+              "top": 3241,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart",
+            "index": 2,
+            "target": "/artists/atheart?section=works&release=atheart%3Asay-it",
+            "before": {
+              "scroll": 3128,
+              "top": 301,
+              "body": 375
+            },
+            "after": {
+              "scroll": 3128,
+              "top": 301,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha?section=records",
+            "index": 0,
+            "target": "/artists/vcha?section=works&release=apple%3A1733696760",
+            "before": {
+              "scroll": 75,
+              "top": 291,
+              "body": 375
+            },
+            "after": {
+              "scroll": 75,
+              "top": 291,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 0,
+            "target": "/artists/atheart?section=works&release=atheart%3Athree-four",
+            "before": {
+              "scroll": 32,
+              "top": 301,
+              "body": 375
+            },
+            "after": {
+              "scroll": 123,
+              "top": 210,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha?section=records",
+            "index": 1,
+            "target": "/artists/vcha?section=works&release=apple%3A1726030747",
+            "before": {
+              "scroll": 75,
+              "top": 291,
+              "body": 375
+            },
+            "after": {
+              "scroll": 132,
+              "top": 233,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 1,
+            "target": "/artists/atheart?section=works&release=atheart%3Aa-piece-of-my-heart",
+            "before": {
+              "scroll": 32,
+              "top": 301,
+              "body": 375
+            },
+            "after": {
+              "scroll": 32,
+              "top": 301,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha?section=records",
+            "index": 2,
+            "target": "/artists/vcha?section=works&release=apple%3A1717899490",
+            "before": {
+              "scroll": 261,
+              "top": 370,
+              "body": 375
+            },
+            "after": {
+              "scroll": 114,
+              "top": 518,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 2,
+            "target": "/artists/atheart?section=works&release=atheart%3Asay-it",
+            "before": {
+              "scroll": 270,
+              "top": 301,
+              "body": 375
+            },
+            "after": {
+              "scroll": 270,
+              "top": 301,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "vcha",
+            "width": 390,
+            "url": "/artists/vcha?section=records",
+            "index": 3,
+            "target": "/artists/vcha?section=works&release=apple%3A1707071275",
+            "before": {
+              "scroll": 261,
+              "top": 370,
+              "body": 375
+            },
+            "after": {
+              "scroll": 143,
+              "top": 488,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 3,
+            "target": "/artists/atheart?section=works&release=atheart%3Abutterfly-doors",
+            "before": {
+              "scroll": 270,
+              "top": 301,
+              "body": 375
+            },
+            "after": {
+              "scroll": 123,
+              "top": 448,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 4,
+            "target": "/artists/atheart?section=works&release=atheart%3Ashut-up",
+            "before": {
+              "scroll": 519,
+              "top": 290,
+              "body": 375
+            },
+            "after": {
+              "scroll": 519,
+              "top": 290,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 5,
+            "target": "/artists/atheart?section=works&release=atheart%3Aplot-twist-remixes",
+            "before": {
+              "scroll": 519,
+              "top": 290,
+              "body": 375
+            },
+            "after": {
+              "scroll": 519,
+              "top": 290,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 6,
+            "target": "/artists/atheart?section=works&release=atheart%3Aplot-twist%3Aenglish-digital",
+            "before": {
+              "scroll": 779,
+              "top": 290,
+              "body": 375
+            },
+            "after": {
+              "scroll": 779,
+              "top": 290,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 7,
+            "target": "/artists/atheart?section=works&release=atheart%3Aplot-twist",
+            "before": {
+              "scroll": 779,
+              "top": 290,
+              "body": 375
+            },
+            "after": {
+              "scroll": 779,
+              "top": 290,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "atheart",
+            "width": 390,
+            "url": "/artists/atheart?section=records",
+            "index": 8,
+            "target": "/artists/atheart?section=works&release=atheart%3Agood-girl-predebut-digital-release",
+            "before": {
+              "scroll": 1022,
+              "top": 307,
+              "body": 375
+            },
+            "after": {
+              "scroll": 943,
+              "top": 387,
+              "body": 375,
+              "focus": false,
+              "active": "BODY"
+            }
+          },
+          {
+            "slug": "idle",
+            "width": 390,
+            "url": "/artists/idle?section=works",
+            "index": 79,
+            "target": "/artists/idle?section=works&release=idle-release-cube-352",
+            "before": {
+              "scroll": 11782,
+              "top": 386,
+              "body": 375
+            },
+            "after": {
+              "scroll": 11775,
+              "top": 393,
+              "body": 375,
+              "focus": true,
+              "active": "A"
+            }
+          },
+          {
+            "slug": "weeekly",
+            "width": 390,
+            "url": "/artists/weeekly?section=records",
+            "index": 21,
+            "target": "/artists/weeekly?section=records&release=weeekly-bugs-4040151",
+            "before": {
+              "scroll": 2765,
+              "top": 309,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2747,
+              "top": 328,
+              "body": 375,
+              "focus": true,
+              "active": "A"
+            }
+          },
+          {
+            "slug": "idle",
+            "width": 390,
+            "url": "/artists/idle?section=records",
+            "index": 81,
+            "target": "/artists/idle?section=records&release=idle-release-cube-329",
+            "before": {
+              "scroll": 8005,
+              "top": 473,
+              "body": 375
+            },
+            "after": {
+              "scroll": 7981,
+              "top": 497,
+              "body": 375,
+              "focus": true,
+              "active": "A"
+            }
+          }
+        ]
+      },
+      {
+        "round": 96,
+        "viewport": 390,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 546,
+        "focusOnFirstBack": 547,
+        "positionOnFirstBack": 546,
+        "repeated": 0,
+        "secondBack": 0,
+        "missesByGroup": {
+          "everglow": 1
+        },
+        "misses": [
+          {
+            "slug": "everglow",
+            "width": 390,
+            "url": "/artists/everglow?section=records",
+            "index": 11,
+            "target": "/artists/everglow?section=records&release=everglow-bugs-20528390",
+            "before": {
+              "scroll": 2451,
+              "top": 244,
+              "body": 375
+            },
+            "after": {
+              "scroll": 2025,
+              "top": 669,
+              "body": 375,
+              "focus": true,
+              "active": "A"
+            }
+          }
+        ]
+      }
+    ],
+    "screens": [
+      {
+        "viewport": 320,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 547,
+        "focusOnFirstBack": 547,
+        "positionOnFirstBack": 547,
+        "repeated": 547,
+        "secondBack": 547,
+        "missesByGroup": {},
+        "maxRepeatScrollDelta": 0,
+        "maxRepeatTopDelta": 0,
+        "bodyPixels": {
+          "305": 547
+        },
+        "maxFirstScrollDelta": 0,
+        "maxFirstTopDelta": 0
+      },
+      {
+        "viewport": 390,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 547,
+        "focusOnFirstBack": 547,
+        "positionOnFirstBack": 547,
+        "repeated": 547,
+        "secondBack": 547,
+        "missesByGroup": {},
+        "maxRepeatScrollDelta": 0,
+        "maxRepeatTopDelta": 0,
+        "bodyPixels": {
+          "375": 547
+        },
+        "maxFirstScrollDelta": 0,
+        "maxFirstTopDelta": 0
+      },
+      {
+        "viewport": 1440,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 547,
+        "focusOnFirstBack": 547,
+        "positionOnFirstBack": 547,
+        "repeated": 547,
+        "secondBack": 547,
+        "missesByGroup": {},
+        "maxRepeatScrollDelta": 0,
+        "maxRepeatTopDelta": 0,
+        "bodyPixels": {
+          "1425": 545,
+          "1440": 2
+        },
+        "maxFirstScrollDelta": 0,
+        "maxFirstTopDelta": 0
+      }
+    ],
+    "visibleNameVariants": [
+      {
+        "group": "izna",
+        "source": "/artists/izna",
+        "index": 1,
+        "mobile": "DUMB HOT! 数字单曲 · 日本/日语 2026.08.07 ↗",
+        "desktop": "02 DUMB HOT! 数字单曲 · 日本/日语 2026.08.07 ↗"
+      },
+      {
+        "group": "izna",
+        "source": "/artists/izna",
+        "index": 2,
+        "mobile": "SET THE TEMPO EP · 韩国 2026.06.08 ↗",
+        "desktop": "03 SET THE TEMPO EP · 韩国 2026.06.08 ↗"
+      },
+      {
+        "group": "izna",
+        "source": "/artists/izna",
+        "index": 3,
+        "mobile": "Love All 数字单曲 · 日本/日语 2026.03.16 ↗",
+        "desktop": "04 Love All 数字单曲 · 日本/日语 2026.03.16 ↗"
+      },
+      {
+        "group": "izna",
+        "source": "/artists/izna",
+        "index": 4,
+        "mobile": "Not Just Pretty EP · 韩国 2025.09.30 ↗",
+        "desktop": "05 Not Just Pretty EP · 韩国 2025.09.30 ↗"
+      },
+      {
+        "group": "izna",
+        "source": "/artists/izna",
+        "index": 5,
+        "mobile": "BEEP 单曲专辑 · 韩国/日本 2025.06.09 ↗",
+        "desktop": "06 BEEP 单曲专辑 · 韩国/日本 2025.06.09 ↗"
+      },
+      {
+        "group": "izna",
+        "source": "/artists/izna",
+        "index": 6,
+        "mobile": "SIGN 数字单曲 · 韩国 2025.03.31 ↗",
+        "desktop": "07 SIGN 数字单曲 · 韩国 2025.03.31 ↗"
+      },
+      {
+        "group": "izna",
+        "source": "/artists/izna",
+        "index": 7,
+        "mobile": "N/a EP · 韩国 2024.11.25 ↗",
+        "desktop": "08 N/a EP · 韩国 2024.11.25 ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs",
+        "index": 0,
+        "mobile": "2026-08-27 / 3 曲 Things We Dream : Vol.3",
+        "desktop": "2026-08-27 / 3 曲 Things We Dream : Vol.3 ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs",
+        "index": 1,
+        "mobile": "2026-06-26 / 3 曲 [Things We Dream : Vol.2]",
+        "desktop": "2026-06-26 / 3 曲 [Things We Dream : Vol.2] ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs",
+        "index": 2,
+        "mobile": "2026-04-15 / 1 曲 Things We Dream: Vol.1",
+        "desktop": "2026-04-15 / 1 曲 Things We Dream: Vol.1 ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs?section=records",
+        "index": 0,
+        "mobile": "2026-08-27 / 3 曲 Things We Dream : Vol.3",
+        "desktop": "2026-08-27 / 3 曲 Things We Dream : Vol.3 ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs?section=records",
+        "index": 1,
+        "mobile": "2026-06-26 / 3 曲 [Things We Dream : Vol.2]",
+        "desktop": "2026-06-26 / 3 曲 [Things We Dream : Vol.2] ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs?section=records",
+        "index": 2,
+        "mobile": "2026-04-15 / 1 曲 Things We Dream: Vol.1",
+        "desktop": "2026-04-15 / 1 曲 Things We Dream: Vol.1 ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs?section=records",
+        "index": 3,
+        "mobile": "2025-10-06 / 5 曲 Things we love : I",
+        "desktop": "2025-10-06 / 5 曲 Things we love : I ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs?section=records",
+        "index": 4,
+        "mobile": "2025-07-07 / 1 曲 CHARIZZMA",
+        "desktop": "2025-07-07 / 1 曲 CHARIZZMA ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs?section=records",
+        "index": 5,
+        "mobile": "2025-06-02 / 1 曲 GROSS",
+        "desktop": "2025-06-02 / 1 曲 GROSS ↗"
+      },
+      {
+        "group": "hitgs",
+        "source": "/artists/hitgs?section=records",
+        "index": 6,
+        "mobile": "2025-04-28 / 2 曲 Things we love : H",
+        "desktop": "2025-04-28 / 2 曲 Things we love : H ↗"
+      }
+    ],
+    "comparison": "第 93 与 96 轮的 390 宽作跨宽度对照，另对照第 100 轮三宽原始名称、控件、目标和文档类型。仅按原页实际出现的编号和箭头记载差异。",
+    "perGroup": {
+      "adya": 15,
+      "aespa": 0,
+      "atheart": 12,
+      "babymonster": 0,
+      "badvillain": 14,
+      "bewave": 12,
+      "billlie": 0,
+      "candyshop": 9,
+      "cherrybullet": 13,
+      "everglow": 21,
+      "fromis9": 31,
+      "geenius": 10,
+      "genblue": 26,
+      "hearts2hearts": 0,
+      "hitgs": 10,
+      "idle": 172,
+      "ifeye": 8,
+      "illit": 0,
+      "itzy": 0,
+      "ive": 0,
+      "izna": 26,
+      "izone": 23,
+      "katseye": 0,
+      "kep1er": 0,
+      "kiiikiii": 0,
+      "kissoflife": 0,
+      "lesserafim": 0,
+      "loona": 0,
+      "madein": 0,
+      "meovv": 0,
+      "newjeans": 0,
+      "nmixx": 0,
+      "oddyouth": 15,
+      "purplekiss": 0,
+      "qwer": 0,
+      "rescene": 0,
+      "rocketpunch": 19,
+      "saymyname": 0,
+      "spia": 7,
+      "stayc": 0,
+      "tracer": 9,
+      "triples": 0,
+      "unis": 0,
+      "vcha": 8,
+      "vvup": 0,
+      "weeekly": 26,
+      "witchx": 9,
+      "wooah": 19,
+      "xg": 0,
+      "youngposse": 33
+    },
+    "comparisonBeforeFinal": [
+      {
+        "round": 100,
+        "viewport": 320,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 547,
+        "focusOnFirstBack": 547,
+        "positionOnFirstBack": 547,
+        "repeated": 547,
+        "secondBack": 547,
+        "missesByGroup": {},
+        "misses": []
+      },
+      {
+        "round": 100,
+        "viewport": 390,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 546,
+        "focusOnFirstBack": 547,
+        "positionOnFirstBack": 547,
+        "repeated": 547,
+        "secondBack": 546,
+        "missesByGroup": {
+          "cherrybullet": 1
+        },
+        "misses": [
+          {
+            "slug": "cherrybullet",
+            "width": 390,
+            "url": "/artists/cherrybullet?section=records",
+            "index": 8,
+            "target": "/artists/cherrybullet?section=records&release=cherrybullet-bugs-4078707",
+            "before": {
+              "scroll": 1594,
+              "top": 297,
+              "body": 375
+            },
+            "after": {
+              "scroll": 1594,
+              "top": 297,
+              "body": 375,
+              "focus": true,
+              "active": "A"
+            },
+            "again": {
+              "scroll": 1594,
+              "top": 297,
+              "body": 375,
+              "focus": true,
+              "active": "A"
+            }
+          }
+        ]
+      },
+      {
+        "round": 100,
+        "viewport": 1440,
+        "pages": 146,
+        "groups": 50,
+        "activeGroups": 24,
+        "controls": 547,
+        "complete": 546,
+        "focusOnFirstBack": 547,
+        "positionOnFirstBack": 547,
+        "repeated": 547,
+        "secondBack": 546,
+        "missesByGroup": {
+          "vcha": 1
+        },
+        "misses": [
+          {
+            "slug": "vcha",
+            "width": 1440,
+            "url": "/artists/vcha",
+            "index": 1,
+            "target": "/artists/vcha?section=works&release=apple%3A1726030747",
+            "before": {
+              "scroll": 2175,
+              "top": 241,
+              "body": 1425
+            },
+            "after": {
+              "scroll": 2175,
+              "top": 241,
+              "body": 1425,
+              "focus": true,
+              "active": "BUTTON"
+            },
+            "again": {
+              "scroll": 2252,
+              "top": 163,
+              "body": 1425,
+              "focus": true,
+              "active": "BUTTON"
+            }
+          }
+        ]
+      }
+    ],
+    "earlyRecheck": "第 100 轮 Cherry Bullet 的 Listen-Up EP.3 第二次后退时，最终焦点和两个位置均正确，未得到连续四次稳定读数，记为失败。随后同宽单团 13 个入口复测通过，保留两条回执。",
+    "serverLog": {
+      "attempts": 4098,
+      "status": 503,
+      "groups": 50,
+      "requestsByGroup": {
+        "adya": 9,
+        "aespa": 9,
+        "atheart": 9,
+        "babymonster": 9,
+        "badvillain": 6,
+        "bewave": 9,
+        "billlie": 9,
+        "candyshop": 9,
+        "cherrybullet": 165,
+        "everglow": 261,
+        "fromis9": 381,
+        "geenius": 9,
+        "genblue": 9,
+        "hearts2hearts": 9,
+        "hitgs": 9,
+        "idle": 2073,
+        "ifeye": 9,
+        "illit": 9,
+        "itzy": 9,
+        "ive": 9,
+        "izna": 9,
+        "izone": 285,
+        "katseye": 9,
+        "kep1er": 6,
+        "kiiikiii": 9,
+        "kissoflife": 9,
+        "lesserafim": 9,
+        "loona": 9,
+        "madein": 9,
+        "meovv": 9,
+        "newjeans": 6,
+        "nmixx": 9,
+        "oddyouth": 9,
+        "purplekiss": 9,
+        "qwer": 9,
+        "rescene": 9,
+        "rocketpunch": 237,
+        "saymyname": 9,
+        "spia": 9,
+        "stayc": 9,
+        "tracer": 9,
+        "triples": 9,
+        "unis": 6,
+        "vcha": 9,
+        "vvup": 9,
+        "weeekly": 321,
+        "witchx": 9,
+        "wooah": 9,
+        "xg": 9,
+        "youngposse": 9
+      }
+    }
+  },
+  "finalBuild": 101,
+  "journeysPerWidth": {
+    "ordinaryPages": 135,
+    "filteredPages": 11,
+    "controls": 868,
+    "backTraversals": 1736,
+    "offlineControls": 547
+  },
+  "manualKeyboard": {
+    "mode": "Codex 内置浏览器实按 Tab、Enter、后退、前进、再次后退、Tab。前三团视口高 820，UNIS 高 922。前三团决策读数在对当前焦点发 Return 之前取得，纵坐标顺序是出发、首次返回、再次返回。UNIS 按实际按钮名操作。",
+    "groups": [
+      {
+        "group": "rocketpunch",
+        "width": 1440,
+        "source": "BOOM 发行详情",
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+        "index": 0,
+        "y": [
+          346,
+          346,
+          346
+        ],
+        "top": [
+          433,
+          433,
+          433
+        ],
+        "next": "INS ↗ 29万"
+      },
+      {
+        "group": "ive",
+        "width": 320,
+        "source": "查看LUCID DREAM发行详情",
+        "target": "/artists/ive?section=works&release=ive-release-308216",
+        "index": 0,
+        "y": [
+          3247,
+          3247,
+          3247
+        ],
+        "top": [
+          346,
+          346,
+          346
+        ],
+        "next": "LUCID DREAM ↗"
+      },
+      {
+        "group": "ive",
+        "width": 320,
+        "source": "LUCID DREAM ↗",
+        "target": "/artists/ive?section=works&release=ive-release-308216",
+        "index": 0,
+        "y": [
+          3247,
+          3247,
+          3247
+        ],
+        "top": [
+          518,
+          518,
+          518
+        ],
+        "next": "查看Fashion发行详情"
+      },
+      {
+        "group": "newjeans",
+        "width": 320,
+        "source": "查看发行",
+        "target": "/artists/newjeans?section=works&release=newjeans-release-supernatural",
+        "index": 0,
+        "y": [
+          2903,
+          2903,
+          2903
+        ],
+        "top": [
+          386,
+          386,
+          386
+        ],
+        "next": "完整作品库"
+      },
+      {
+        "group": "rocketpunch",
+        "width": 320,
+        "source": "BOOM 发行详情",
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+        "index": 0,
+        "y": [
+          30,
+          30,
+          30
+        ],
+        "top": [
+          388,
+          388,
+          388
+        ],
+        "next": "INS ↗ 29万"
+      },
+      {
+        "group": "rocketpunch",
+        "width": 320,
+        "source": "03 / 单曲 / 音源 BOOM 2023.09.06 Rocket Punch 发行详情 →",
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+        "index": 1,
+        "y": [
+          3034,
+          3034,
+          3034
+        ],
+        "top": [
+          277,
+          277,
+          277
+        ],
+        "next": "06 / 单曲 / 音源 FLASH 2022.08.29 Rocket Punch 发行详情 →"
+      },
+      {
+        "group": "ive",
+        "width": 390,
+        "source": "查看LUCID DREAM发行详情",
+        "target": "/artists/ive?section=works&release=ive-release-308216",
+        "index": 0,
+        "y": [
+          3475,
+          3475,
+          3475
+        ],
+        "top": [
+          330,
+          330,
+          330
+        ],
+        "next": "LUCID DREAM ↗"
+      },
+      {
+        "group": "ive",
+        "width": 390,
+        "source": "LUCID DREAM ↗",
+        "target": "/artists/ive?section=works&release=ive-release-308216",
+        "index": 0,
+        "y": [
+          3475,
+          3475,
+          3475
+        ],
+        "top": [
+          534,
+          534,
+          534
+        ],
+        "next": "查看Fashion发行详情"
+      },
+      {
+        "group": "newjeans",
+        "width": 390,
+        "source": "查看发行",
+        "target": "/artists/newjeans?section=works&release=newjeans-release-supernatural",
+        "index": 0,
+        "y": [
+          3150,
+          3150,
+          3150
+        ],
+        "top": [
+          386,
+          386,
+          386
+        ],
+        "next": "完整作品库"
+      },
+      {
+        "group": "rocketpunch",
+        "width": 390,
+        "source": "BOOM 发行详情",
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+        "index": 0,
+        "y": [
+          81,
+          81,
+          81
+        ],
+        "top": [
+          388,
+          388,
+          388
+        ],
+        "next": "INS ↗ 29万"
+      },
+      {
+        "group": "rocketpunch",
+        "width": 390,
+        "source": "03 / 单曲 / 音源 BOOM 2023.09.06 Rocket Punch 发行详情 →",
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+        "index": 1,
+        "y": [
+          3303,
+          3303,
+          3303
+        ],
+        "top": [
+          260,
+          260,
+          260
+        ],
+        "next": "06 / 单曲 / 音源 FLASH 2022.08.29 Rocket Punch 发行详情 →"
+      },
+      {
+        "group": "ive",
+        "width": 1440,
+        "source": "查看LUCID DREAM发行详情",
+        "target": "/artists/ive?section=works&release=ive-release-308216",
+        "index": 0,
+        "y": [
+          3358,
+          3358,
+          3358
+        ],
+        "top": [
+          214,
+          214,
+          214
+        ],
+        "next": "LUCID DREAM ↗"
+      },
+      {
+        "group": "ive",
+        "width": 1440,
+        "source": "LUCID DREAM ↗",
+        "target": "/artists/ive?section=works&release=ive-release-308216",
+        "index": 0,
+        "y": [
+          3358,
+          3358,
+          3358
+        ],
+        "top": [
+          652,
+          652,
+          652
+        ],
+        "next": "查看Fashion发行详情"
+      },
+      {
+        "group": "newjeans",
+        "width": 1440,
+        "source": "查看发行",
+        "target": "/artists/newjeans?section=works&release=newjeans-release-supernatural",
+        "index": 0,
+        "y": [
+          2349,
+          2349,
+          2349
+        ],
+        "top": [
+          386,
+          386,
+          386
+        ],
+        "next": "完整作品库"
+      },
+      {
+        "group": "rocketpunch",
+        "width": 1440,
+        "source": "03 / 单曲 / 音源 BOOM 2023.09.06 Rocket Punch 发行详情 →",
+        "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+        "index": 1,
+        "y": [
+          2734,
+          2734,
+          2734
+        ],
+        "top": [
+          132,
+          132,
+          132
+        ],
+        "next": "06 / 单曲 / 音源 FLASH 2022.08.29 Rocket Punch 发行详情 →"
+      }
+    ],
+    "unis": [
+      {
+        "w": 320,
+        "before": [
+          "查看发行 ↗",
+          "BUTTON",
+          2515,
+          null
+        ],
+        "target": "/artists/unis?section=works&release=unis-swicy",
+        "first": [
+          "查看发行 ↗",
+          "BUTTON",
+          2515,
+          null
+        ],
+        "second": [
+          "查看发行 ↗",
+          "BUTTON",
+          2515,
+          null
+        ],
+        "next": [
+          "WE UNIS\n2024.03.27\n↗",
+          "BUTTON",
+          2515,
+          null
+        ]
+      },
+      {
+        "w": 390,
+        "before": [
+          "查看发行 ↗",
+          "BUTTON",
+          2621,
+          null
+        ],
+        "target": "/artists/unis?section=works&release=unis-swicy",
+        "first": [
+          "查看发行 ↗",
+          "BUTTON",
+          2621,
+          null
+        ],
+        "second": [
+          "查看发行 ↗",
+          "BUTTON",
+          2621,
+          null
+        ],
+        "next": [
+          "WE UNIS\n2024.03.27\n↗",
+          "BUTTON",
+          2621,
+          null
+        ]
+      },
+      {
+        "w": 1440,
+        "before": [
+          "查看发行 ↗",
+          "BUTTON",
+          2459,
+          null
+        ],
+        "target": "/artists/unis?section=works&release=unis-swicy",
+        "first": [
+          "查看发行 ↗",
+          "BUTTON",
+          2459,
+          null
+        ],
+        "second": [
+          "查看发行 ↗",
+          "BUTTON",
+          2459,
+          null
+        ],
+        "next": [
+          "WE UNIS\n2024.03.27",
+          "BUTTON",
+          2459,
+          null
+        ]
+      }
+    ],
+    "diagnostic": {
+      "note": "初试通过链接定位再按 Enter，15 组中 Rocket Punch 桌面首页一处位置不符。单独对它延长初次等待仍有偏差。用同一定位方式向同一控件仅发 Shift，也会在没有导航时把页面从 346 移到 391。改为只对当前焦点发 Return 后，原入口和返回位置均为 346。三个对照分别保留。最早按前一个 MV 的地址选定 Tab 起点时匹配到 3 处，未按键，随后按可见名称 BOOM 官方 MV 定位。",
+      "firstPass": 14,
+      "firstMiss": [
+        {
+          "group": "rocketpunch",
+          "w": 1440,
+          "path": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+          "same": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+          "pass": false,
+          "before": {
+            "body": 1425,
+            "id": 0,
+            "label": "BOOM 发行详情",
+            "outline": true,
+            "top": 433,
+            "type": "A",
+            "visible": true,
+            "width": 1440,
+            "y": 346
+          },
+          "one": {
+            "body": 1425,
+            "id": 0,
+            "label": "BOOM 发行详情",
+            "outline": true,
+            "top": 423,
+            "type": "A",
+            "visible": true,
+            "width": 1440,
+            "y": 356
+          },
+          "two": {
+            "body": 1425,
+            "id": 0,
+            "label": "BOOM 发行详情",
+            "outline": true,
+            "top": 423,
+            "type": "A",
+            "visible": true,
+            "width": 1440,
+            "y": 356
+          },
+          "next": {
+            "body": 1425,
+            "id": -1,
+            "label": "INS ↗ 29万",
+            "outline": true,
+            "top": 745,
+            "type": "A",
+            "visible": true,
+            "width": 1440,
+            "y": 383
+          },
+          "case": 3
+        }
+      ],
+      "byLocatorRepeated": [
+        [
+          346,
+          381,
+          381
+        ],
+        [
+          346,
+          385,
+          385
+        ],
+        [
+          346,
+          385,
+          385
+        ]
+      ],
+      "neutralKeyThenEnter": [
+        [
+          346,
+          391,
+          391,
+          391
+        ],
+        [
+          346,
+          391,
+          391,
+          391
+        ],
+        [
+          346,
+          391,
+          391,
+          391
+        ]
+      ],
+      "focusedAdditionalRuns": [
+        {
+          "group": "rocketpunch",
+          "width": 1440,
+          "source": "BOOM 发行详情",
+          "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+          "index": 0,
+          "y": [
+            346,
+            346,
+            346
+          ],
+          "top": [
+            433,
+            433,
+            433
+          ],
+          "next": "INS ↗ 29万"
+        },
+        {
+          "group": "rocketpunch",
+          "width": 1440,
+          "source": "BOOM 发行详情",
+          "target": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+          "index": 0,
+          "y": [
+            346,
+            346,
+            346
+          ],
+          "top": [
+            433,
+            433,
+            433
+          ],
+          "next": "INS ↗ 29万"
+        }
+      ]
+    }
+  },
+  "finalRounds": {
+    "application": 101,
+    "ordinary": 101,
+    "unavailable": 102,
+    "baseline": 84
+  },
+  "comparisonNote": "在同一宽度逐项核对新旧标签完整文本。另核不同宽度间 21 个含编号或箭头的显示差异，保留原文。资料不可用时的 17 处也用同宽第 100 轮实际文字比对。"
+}

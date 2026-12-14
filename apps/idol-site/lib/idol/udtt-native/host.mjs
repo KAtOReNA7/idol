@@ -26,6 +26,10 @@ const reset=`
 [data-review-root] .ud-native-records{margin:0 8% 45px;border-top:1px solid #b8c4c0;padding-top:22px;font-size:13px;line-height:1.8}
 [data-review-root] .ud-native-records button{margin:8px 12px 0 0}
 [data-review-root] .ud-native-records button:disabled{opacity:.65;cursor:not-allowed}
+[data-review-root] .ud-video-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
+[data-review-root] .ud-video-actions button{background:var(--paper);color:var(--navy);min-height:48px;padding:8px 20px;border:0;border-radius:3px;font-size:15px;font-weight:700}
+[data-review-root] .ud-video-actions button:disabled{opacity:.65;cursor:not-allowed}
+[data-review-root] .ud-video-actions .ud-watch{color:var(--sky);font-size:14px;min-height:44px}
 [data-review-root] .ud-review-exit{padding:14px 5%;font-size:12px;border-bottom:1px solid #b8c4c0;display:flex;gap:22px;flex-wrap:wrap}
 [data-review-root] .ud-review-exit a{text-decoration:underline;text-underline-offset:3px}
 [data-review-root] .ud-image-error{padding:12px;border:1px solid #9caaa4;line-height:1.5}
@@ -123,18 +127,21 @@ export function createUdttNative({host,catalog,viewer,production,canEdit=false,n
     if(win.ResizeObserver){restoreObserver=new win.ResizeObserver(()=>{if(restoring)apply();});restoreObserver.observe(root);}
     restoreTimer=lifetime.setTimeout(cancelRestore,3000);
   }
-  const nativeControls=(route)=>{
-    const reference=referenceFor(route);if(!reference)return '';
-    const entity=resolveNative(reference,catalog,production),e=helpers.escape;
-    const actions=reference.kind==='member'?[['member-records',canEdit?'编辑成员记录':'查看成员记录']]:[['play','打开播放器'],['records',canEdit?'编辑记录 · 仅本人':'查看记录']];
-    const context=reference.kind==='member'?`data-member-id="${e(reference.key)}"`:`data-work-key="${e(reference.key)}"`;
-    const binding=entity&&entity.kind!=='member'?` data-source-key="${e(entity.sourceKey)}" data-original-type="${e(entity.originalType)}" data-slot-type="${entity.slotType}" data-clip="null"`:'';
-    return `<section class="ud-native-records" ${context}><p>评分、备注与观看状态沿用原有记录。</p>${actions.map(([action,label])=>`<button type="button" data-native-action="${action}"${binding}${!entity||entity.kind==='stage'&&action==='records'&&!entity.stageScoreBindingValid?' disabled':''}>${label}</button>`).join('')}${!entity?'<p role="status">当前资料的精确身份未匹配，记录入口暂不开放。</p>':''}</section>`;
+  const nativeControls=(reference,entity)=>{
+    if(!reference)return '';
+    const e=helpers.escape;
+    if(reference.kind==='member'){
+      return `<section class="ud-native-records" data-member-id="${e(reference.key)}"><button type="button" data-native-action="member-records"${entity?'':' disabled'}>${canEdit?'编辑成员记录':'查看成员记录'}</button>${entity?'':'<p role="status">暂时无法打开成员记录，请稍后重试。</p>'}</section>`;
+    }
+    const canScore=canEdit&&(entity?.kind==='mv'||entity?.stageScoreBindingValid);
+    const binding=entity?` data-source-key="${e(entity.sourceKey)}" data-original-type="${e(entity.originalType)}" data-slot-type="${entity.slotType}" data-clip="null"`:' disabled';
+    return `<button type="button" data-native-action="play" data-work-key="${e(reference.key)}"${binding}>${!entity?'暂不可用':canScore?'站内观看与评分':'站内观看'}</button>`;
   };
   const reviewModule={...sourceModule,artist:identityArtist,render:({route,...args})=>{
-    const html=sourceModule.render({route,...args,catalog,canEdit,mvHref:key=>mvCardHref(key,mountedUrl,catalog,production),
-      resolvedNative:referenceFor(route)?resolveNative(referenceFor(route),catalog,production):null});
-    return html.replace('<!-- native-record-controls -->',nativeControls(route));
+    const reference=referenceFor(route);
+    const resolvedNative=reference?resolveNative(reference,catalog,production):null;
+    return sourceModule.render({route,...args,catalog,canEdit,mvHref:key=>mvCardHref(key,mountedUrl,catalog,production),
+      resolvedNative,nativeControls:nativeControls(reference,resolvedNative)});
   },afterRender:({root:scoped,route,scope})=>{
     images.attach(scoped);
     // UDTT member-detail only: no buttons nested inside roster links; shared installer stays work-only.

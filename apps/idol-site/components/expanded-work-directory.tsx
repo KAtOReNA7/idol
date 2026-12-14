@@ -82,7 +82,7 @@ export function ExpandedWorkDirectory({slug,name,route,initial,live,loading,erro
   const unavailable=privateQueue?!ownerWorks:!live&&!initial;
   const count=stageView?shows.length:movies.length, reset={queue:'all',format:'all',search:''};
   return <div className={'expanded-artist '+slug+'-artist nx-directory'}>
-    <header className="nx-directory-site"><a href="/" className="nx-brand">STAGE</a>
+    <header className="nx-directory-site"><a href={siteLinks[0][0]} className="nx-brand">STAGE</a>
       <nav className="nx-directory-site-wide" aria-label="网站导航">{siteLinks.map(([href,label])=><a key={href} href={href}>{label}</a>)}</nav>
       <details className="nx-directory-site-menu"><summary>网站导航</summary><nav aria-label="网站导航">{siteLinks.map(([href,label])=><a key={href} href={href}>{label}</a>)}</nav></details>
     </header>

@@ -122,7 +122,7 @@ export default function TriplesDesign({content}: {content: CandidateContent}) {
   }, [options.catalog]);
 
   const collection = useMemo(() => state.data ? artistCollection(state.data, content.groupId) : null, [state.data, content.groupId]);
-  const members = collection?.members ?? [];
+  const members = useMemo(() => collection?.members ?? [], [collection]);
   const works = collection?.works ?? [];
   // Resolve the COMPLETE roster before sorting or filtering, preserving unmatched identities.
   const roster = useMemo(() => [...triplesRoster(members)].sort((a, b) => (a.identity?.sNumber ?? Infinity) - (b.identity?.sNumber ?? Infinity)), [members]);

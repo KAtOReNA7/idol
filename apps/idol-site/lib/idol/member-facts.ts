@@ -25,7 +25,7 @@ export function validateFacts(values:unknown,raw:Record<string,unknown>,fields:F
  return next;
 }
 export async function memberFactDetail(userId:string,id:string){const c=await ownControl(userId);if(c?.mode!=='native'||!c.active_snapshot)return {ready:false};const [row,fields]=await Promise.all([nativeRow(c.active_snapshot,'members',id),nativeSchema(c.active_snapshot,'members')]);const raw=JSON.parse(row.fields_json);await assertSourceUnchanged(userId,c);return {ready:true,recordId:id,revision:row.revision,name:asText(raw[F.members.stageName])||asText(raw[F.members.name]),values:factValues(raw),options:{country:options(fields,F.members.country),role:options(fields,F.members.role),status:options(fields,F.members.status)}};}
-export async function saveMemberFacts(userId:string,input:any){
+export async function saveMemberFacts(userId:string,input:Record<string,unknown>|null){
  const {recordId,revision,operationId,values}=input??{};if(typeof recordId!=='string'||typeof revision!=='string'||typeof operationId!=='string'||!/^rec[A-Za-z0-9]+$/.test(recordId??'')||!/^[a-f0-9]{64}$/.test(revision??'')||!/^[a-f0-9-]{36}$/.test(operationId??'')||Object.keys(input??{}).some(k=>!['recordId','revision','operationId','values'].includes(k)))throw new AppError('INVALID_FACTS','保存内容无效，请重新打开成员。',400);
  const c=await ownControl(userId);
  const db=nativeDb(),requestHash=await hash({kind:'member-facts',recordId,revision,values}),prior=await db.prepare('SELECT user_id,request_hash,status,result_json FROM idol_saves WHERE id=?').bind(operationId).first<{user_id:string;request_hash:string;status:string;result_json:string}>();

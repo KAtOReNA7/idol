@@ -182,8 +182,8 @@
       "sha256": "d3aeabb883545770437dafd4c6abaade76e2321b57db3d64d2a5f3c18086ebbc"
     },
     "lib/idol/udtt-native/host.mjs": {
-      "bytes": 20933,
-      "sha256": "bcb9913b1d674a4de9e2ad0ee6c747493306b838e4070ec1179bc4962fe998a8"
+      "bytes": 21173,
+      "sha256": "2d6fff23fa6423024357b22c596289c77f14bdaf21e69c4e7817deaea529e098"
     },
     "lib/idol/udtt-native/image-recovery.mjs": {
       "bytes": 2203,
@@ -194,8 +194,8 @@
       "sha256": "5223326008db03c935baaa58ed511652e535e888ca6ae57e9608c5cc934dbba8"
     },
     "lib/idol/udtt-native/presentation.mjs": {
-      "bytes": 16685,
-      "sha256": "649ce5a6321869943e20a3c6c940213ae7f3ebea5f912fba2b6a44167b9ba732"
+      "bytes": 16581,
+      "sha256": "21ac259b3e4e9155d4d5af5a2862a5c414d414d95ae1204b72d8773de02df251"
     },
     "lib/idol/timeline/reported-records.mjs": {
       "bytes": 2732,
@@ -465,6 +465,34 @@
         "reviewed": {
           "bytes": 2203,
           "sha256": "b436bd51bc1b12349f7897f2f14ceea1654ce06b778cadd3d198e0c31112a3da"
+        }
+      }
+    ]
+  },
+  "visitorActionsReview20261214": {
+    "scope": "UDTT native pages only. One on-site video action, a separate YouTube source, visitor-facing member and cast copy, and unchanged identity and rating checks. Image requests, originals, carriers, owner access and source bindings keep their previous scope.",
+    "evidence": "docs/codex/worklogs/20261214-udtt-visitor.md",
+    "changes": [
+      {
+        "path": "lib/idol/udtt-native/host.mjs",
+        "previous": {
+          "bytes": 20933,
+          "sha256": "bcb9913b1d674a4de9e2ad0ee6c747493306b838e4070ec1179bc4962fe998a8"
+        },
+        "reviewed": {
+          "bytes": 21173,
+          "sha256": "2d6fff23fa6423024357b22c596289c77f14bdaf21e69c4e7817deaea529e098"
+        }
+      },
+      {
+        "path": "lib/idol/udtt-native/presentation.mjs",
+        "previous": {
+          "bytes": 16685,
+          "sha256": "649ce5a6321869943e20a3c6c940213ae7f3ebea5f912fba2b6a44167b9ba732"
+        },
+        "reviewed": {
+          "bytes": 16581,
+          "sha256": "21ac259b3e4e9155d4d5af5a2862a5c414d414d95ae1204b72d8773de02df251"
         }
       }
     ]

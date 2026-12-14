@@ -25,6 +25,314 @@
 .work-experience[data-work-theme] .music-sidebar nav button[aria-current=page],.work-experience[data-work-theme] .music-bottom-nav button[aria-current=page]{background:var(--rose);color:var(--work-on-accent)}
 .work-experience .music-work-title>p{color:var(--muted)}
 .work-experience .work-detail-top>div,.work-experience .cast-copy{min-width:0}
+/* Keep the approved poster fully visible. The image and the action below
+   share one native button, one tab stop and one playback session. */
+#work-video-panel .video-stage:has(> img):has(> .video-play) {
+  display:grid;
+  width:100%;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto;
+  aspect-ratio:auto;
+  &::before {
+    content:"";
+    grid-area:1 / 1 / 2 / 2;
+    width:100%;
+    aspect-ratio:16 / 9;
+  }
+  & > img {
+    grid-area:1 / 1 / 2 / 2;
+    position:absolute;
+    inset:0;
+    opacity:1;
+  }
+  & > .work-preview-label {
+    position:static;
+    width:100%;
+    padding:6px 12px;
+    background:#151619;
+    color:#fff;
+    font:400 13px/20px var(--font-body);
+    text-align:center;
+  }
+  & > .video-play {
+    position:static;
+    transform:none;
+    backdrop-filter:none;
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    padding:10px 12px;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+    flex-direction:row;
+    gap:8px;
+    opacity:1;
+    font:500 14px/22px var(--font-body);
+    cursor:pointer;
+  }
+  & > .video-play::before {
+    position:absolute;
+    grid-area:1 / 1 / 2 / 2;
+    inset:0;
+    content:"";
+  }
+  & > .video-play svg { width:18px; height:18px; flex:none; }
+  & > .video-play span { font:inherit; }
+  & > .video-play:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+}
+/* Keep the title and recovery controls legible against each real poster bed. */
+.work-experience:is([data-work-theme="saymyname"],[data-work-theme="fromis9"],[data-work-theme="weeekly"],[data-work-theme="cherrybullet"],[data-work-theme="izna"],[data-work-theme="babymonster"]) {
+  --player-ink:var(--ink);
+}
+.work-experience:is([data-work-theme="idle"],[data-work-theme="aespa"]) { --player-ink:var(--paper); }
+.work-experience[data-work-theme="xg"] { --player-ink:var(--rose); }
+.work-experience:is([data-work-theme="xg"],[data-work-theme="babymonster"],[data-work-theme="kissoflife"],[data-work-theme="nmixx"],[data-work-theme="izna"],[data-work-theme="newjeans"],[data-work-theme="adya"],[data-work-theme="witchx"]) {
+  --player-radius:0;
+}
+.work-experience:is([data-work-theme="aespa"],[data-work-theme="hearts2hearts"],[data-work-theme="candyshop"]) { --player-radius:24px; }
+.work-experience[data-work-theme="izna"] .video-stage:has(> .video-cover-fallback) { background:var(--white); }
+/* Use the available column as the 16:9 minimum. A preferred aspect ratio
+   alone can still crop wrapped text and the second row of controls. */
+#work-video-panel > div:has(> .video-stage > .video-cover-fallback),
+.alternative-viewer:has(> .video-stage > .video-cover-fallback) {
+  container-type:inline-size;
+}
+.work-experience[data-work-theme] .video-stage:has(> .video-cover-fallback) {
+  aspect-ratio:auto;
+  min-height:56.25cqi;
+  padding:16px;
+}
+.work-experience[data-work-theme] .video-stage:has(> .video-cover-fallback) > :is(.video-cover-fallback,.video-cover-retry) {
+  color:var(--player-ink,#fff);
+}
+.work-experience[data-work-theme] .alternative-viewer .video-stage { --player-ink:#fff; }
+.work-experience[data-work-theme] .video-stage > .video-cover-fallback > span {
+  display:block;
+  max-width:min(100%,640px);
+  overflow:visible;
+  font:500 18px/26px var(--font-body);
+  color:inherit;
+}
+@media(max-width:760px){
+  .work-experience[data-work-theme] .video-stage > .video-cover-fallback > span {
+    font-size:14px;
+    line-height:22px;
+  }
+}
+/* The same editor can be inside a half-width phone card, a desktop credit
+   slot or the work sidebar. Size its fields from the space in that slot. */
+.work-experience[data-work-theme] .mv-photo-score:has(.editor) {
+  container: rating-card / inline-size;
+}
+.work-experience[data-work-theme] .editor:has(.score-input) {
+  container: rating-fields / inline-size;
+  min-inline-size: 0;
+}
+.work-experience[data-work-theme] .editor.personal-score-form {
+  margin-inline: 0;
+  max-inline-size: 100%;
+}
+.work-experience[data-work-theme] .editor :is(.editor-actions button,.loona-score-clear) {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.work-experience[data-work-theme] .editor .editor-actions { flex-wrap: wrap; }
+.work-experience[data-work-theme="ifeye"] .editor .editor-actions .button.primary {
+  color: #000;
+}
+.work-experience[data-work-theme] .editor .score-input small {
+  color: var(--ink);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.work-experience[data-work-theme] .editor .score-input input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+/* The global success/warning colors assume white paper. The same editor
+   also appears on dark cards. Keep each state readable by its wording. */
+.work-experience[data-work-theme] .editor:has(.score-input) .editor-fields label > span {
+  color: var(--ink);
+  font: 500 12px/18px var(--font-body);
+}
+.work-experience[data-work-theme] .editor:has(.score-input) > :is(.unsaved,.save-message) {
+  display: block;
+  margin-top: 12px;
+  color: var(--ink);
+  font: 500 12px/20px var(--font-body);
+  overflow-wrap: anywhere;
+}
+@container rating-card (width < 224px) {
+  .work-experience[data-work-theme] .cast-section .mv-photo-score .editor {
+    padding-inline: 8px;
+  }
+}
+@container rating-fields (width < 224px) {
+  .work-experience[data-work-theme] .editor .editor-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .work-experience[data-work-theme] .editor .score-input input {
+    min-width: 0;
+    padding-inline: 7px 32px;
+    font-size: 16px;
+  }
+  .work-experience[data-work-theme] .editor .score-input small {
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    font: 400 11px/18px var(--font-number);
+  }
+  .work-experience[data-work-theme] .editor .editor-actions {
+    gap: 8px;
+    padding-inline: 0;
+  }
+  .work-experience[data-work-theme] .editor .editor-actions .button {
+    width: 100%;
+    gap: 4px;
+    padding: 8px 4px;
+    font: 500 12px/20px var(--font-body);
+    text-align: center;
+    text-decoration: none;
+  }
+}
+/* LOONA and tripleS have explicit tenth-point controls. A narrow card fits
+   the value on one line and both adjustments underneath. */
+.work-experience[data-work-theme] .editor-fields:has(.loona-score-control) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.work-experience[data-work-theme] .editor .loona-score-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.work-experience[data-work-theme] .editor .loona-score-stepper {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+}
+.work-experience[data-work-theme] .editor :is(.loona-score-stepper > button,.loona-score-clear) {
+  min-width: 0;
+  padding: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-height: 48px;
+  text-align: center;
+  text-decoration: none;
+  font: 500 20px/24px var(--font-number);
+}
+.work-experience[data-work-theme] .editor button.loona-score-clear {
+  width: min(100%, 118px);
+  min-height: 44px;
+  border-color: currentColor;
+  border-radius: 4px;
+  font: 500 13px/20px var(--font-body);
+}
+.work-experience[data-work-theme] .editor .loona-score-control > small {
+  color: var(--ink);
+  font: 400 12px/19px var(--font-body);
+  overflow-wrap: anywhere;
+}
+.work-experience[data-work-theme] .editor .loona-score-stepper input {
+  appearance: textfield;
+  min-width: 0;
+}
+.work-experience[data-work-theme] .editor .loona-score-stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+@container rating-fields (width < 244px) {
+  .work-experience[data-work-theme] .editor .loona-score-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-experience[data-work-theme] .editor .loona-score-stepper .score-input {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+.work-experience[data-work-theme] .original-mv-draft {
+  max-width: 304px;
+  margin-block: 20px;
+}
+.work-experience[data-work-theme] .original-mv-draft .editor.personal-score-form {
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.work-experience[data-work-theme] .original-mv-draft legend {
+  max-width: 100%;
+  font: 500 14px/22px var(--font-body);
+}
+.work-experience[data-work-theme] .original-mv-draft .editor p[role=status] {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font: 400 13px/21px var(--font-body);
+}
+.work-experience[data-work-theme] .original-mv-draft .editor .button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  font: 500 13px/20px var(--font-body);
+  color: var(--ink);
+  background: var(--white);
+}
+.work-experience[data-work-theme] .original-mv-draft .editor .button.primary {
+  color: var(--white);
+  background: var(--ink);
+}
+@media(max-width:760px) {
+  .work-experience[data-work-theme] .original-mv-draft { max-width: 324px; }
+}
+/* A source change only affects the corresponding unsaved score. The same
+   inline action must fit both a narrow member card and the work sidebar. */
+.editor .score-recovery {
+ margin-top:10px;
+ min-width:0;
+ overflow-wrap:anywhere;
+ color:var(--ink);
+ background:var(--white);
+}
+.work-experience[data-work-theme] .editor :is(.score-recovery p,.save-message.error[role=status]) {
+ color:var(--ink);
+ background:var(--white);
+ overflow-wrap:anywhere;
+ font:400 13px/21px var(--font-body);
+}
+.editor .score-recovery p { margin:0 }
+.work-experience[data-work-theme] .editor .score-recovery button.text-button {
+ max-width:100%;
+ min-height:44px;
+ padding:0;
+ border:0;
+ color:inherit;
+ background:none;
+ text-align:left;
+ white-space:normal;
+ font:500 13px/21px var(--font-body);
+ text-decoration:underline;
+ text-underline-offset:3px;
+}
+.editor .score-recovery button.text-button:focus-visible { outline:2px solid currentColor;outline-offset:2px }
+.work-experience[data-work-theme] .cast-copy > .cast-field-label {
+ display:block;
+ margin-top:12px;
+ color:var(--muted);
+ font:500 12px/1.5 var(--font-body);
+}
+.work-experience .cast-copy > .cast-field-label + p {
+ margin-top:2px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
 .work-experience .cast-card .photo{aspect-ratio:3/4;height:auto}
 .work-experience .cast-card .photo img{object-fit:contain}
 .work-experience .detail-return,.work-experience .stage-view>.detail-return{position:static;margin-top:24px}
@@ -89,4 +397,262 @@ body .work-experience:is([data-work-theme="itzy"],[data-work-theme="lesserafim"]
     opacity: 1;
   }
   & .mv-identity-history { font-family: var(--font-body); }
+}
+
+/* A single heading identifies the work. Each theme keeps its own type and palette. */
+.work-experience .music-work-title .group-links :is(button, span) {
+  font-size: 12px;
+  line-height: 20px;
+}
+.work-experience .work-aside > .work-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 16px 0;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.work-experience .work-aside > .work-score:first-child { margin-top: 0; }
+.work-experience .work-aside > .work-score:last-child { margin-bottom: 0; }
+.work-experience[data-work-theme] .work-aside .work-score > span {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+}
+.work-experience .work-aside .work-score > strong {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  margin: 0;
+  line-height: 1.42;
+}
+.work-experience .work-aside .work-score > small {
+  grid-column: 1;
+  font-size: 12px;
+  line-height: 18px;
+}
+.work-experience .work-aside :is(.work-viewing, .my-note) { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The empty panel is a reading surface. Only an actual player needs the
+   artist's video backdrop and aspect ratio. */
+.work-experience .work-detail-top > div:only-child { grid-column: 1 / -1; }
+.work-experience[data-work-theme] .video-stage.video-missing {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: auto;
+  min-height: 300px;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.work-experience[data-work-theme] .video-missing .stage-empty {
+  min-width: 0;
+  gap: 16px;
+  padding: 24px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.work-experience[data-work-theme] .stage-empty > h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 32px;
+  font-weight: 700;
+  color: inherit;
+}
+.work-experience[data-work-theme] .stage-empty > p {
+  margin: 0;
+  font: 400 12px/20px var(--font-body);
+  color: inherit;
+}
+.stage-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  max-width: 100%;
+}
+.work-experience[data-work-theme] .stage-empty-actions > .button {
+  margin: 0;
+  min-height: 48px;
+  width: 144px;
+  max-width: 100%;
+  padding: 10px 12px;
+  font: 500 14px/22px var(--font-body);
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+}
+.work-experience[data-work-theme] .stage-empty-actions > .button.primary {
+  background: var(--ink);
+  color: var(--white);
+}
+.work-experience[data-work-theme] .stage-empty-actions > .button:focus-visible,
+.work-experience .stage-supplements:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.work-experience .stage-supplements { scroll-margin-block-start: 24px; }
+@media (max-width: 760px) {
+  .work-experience[data-work-theme] .video-stage.video-missing { min-height: 250px; }
+  .work-experience[data-work-theme] .video-missing .stage-empty { gap: 12px; padding: 14px 16px; }
+  .work-experience[data-work-theme] .stage-empty > h2 { font-size: 18px; line-height: 26px; }
+  .work-experience .stage-empty > svg { width: 28px; height: 28px; }
+  .stage-empty-actions { flex-direction: column; }
+  .work-experience .stage-supplements { scroll-margin-block-start: 84px; }
+}
+
+/* Loading and recovery have a neutral surface independent of the artist palette. */
+.work-load-pending, .work-load-error {
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 35px min(35px, 6vw);
+  text-align: center;
+  font: 400 14px/1.5 var(--font-body);
+  border-radius: 8px;
+}
+.work-experience .work-load-pending[role="status"] {
+  color: #333338;
+  background: white;
+}
+.work-load-pending[data-style-status], .work-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.work-load-error {
+  color: #737377;
+  background: #fafafa;
+}
+.work-load-error > :is(#work-load-title, #style-load-title) { margin: 0; font: 700 22px/1.5 var(--font-body); color: #25252b; }
+.work-load-error:is([data-module-status], [data-style-status]) > p { margin: 0; font: 400 12px/1.5 var(--font-body); color: #737377; }
+.work-experience[data-work-theme] :is(.work-load-error[data-module-status], [data-style-status]) > :is(.work-load-retry, .work-load-back) {
+  min-height: 44px;
+  min-width: 104px;
+  max-width: 100%;
+  padding: 9px 15px;
+  border: 1px solid #dedee3;
+  border-radius: 6px;
+  background: white;
+  color: #333338;
+  font: 500 12px/1.5 var(--font-body);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.work-experience[data-work-theme] .work-load-error:is([data-module-status], [data-style-status]) > .work-load-retry {
+  min-width: 120px;
+  background: #db2142;
+  color: white;
+  border-color: #db2142;
+}
+.work-experience :is(.work-load-error[data-module-status], [data-style-status]) > button:focus-visible {
+  outline: 2px solid #25252b;
+  outline-offset: 4px;
+}
+/* The card keeps its artist's theme. The modal belongs to the same detail page. */
+.alternative-card .alternative-viewer {
+  box-sizing: border-box;
+  width: min(880px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--white);
+  font-family: var(--font-body);
+  text-align: left;
+}
+.alternative-viewer::backdrop { background: rgb(23 13 30 / 91%); }
+.alternative-viewer[open] { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
+.alternative-viewer .alternative-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.alternative-viewer-header button {
+  flex: none;
+  min-width: 64px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--white);
+  font: 500 14px/1.5 var(--font-body);
+  cursor: pointer;
+}
+.alternative-card .alternative-viewer h3 {
+  margin: 0;
+  font: 700 20px/1.5 var(--font-body);
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.alternative-card .alternative-viewer .video-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0;
+  background: #100d17;
+}
+.alternative-viewer .video-reload {
+  justify-self: start;
+  margin: 0;
+  color: var(--rose);
+  font-size: 14px;
+}
+.alternative-viewer button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.detail .alternative-card.track-mv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 86px;
+  margin: 0 0 22px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--white);
+}
+.track-mv > div { min-width: 0; }
+.detail .track-mv strong { display: block; font: 700 16px/24px var(--font-body); }
+.detail .track-mv > div p, .detail .track-source-label {
+  margin: 4px 0 0;
+  font: 400 13px/20px var(--font-body);
+  color: #d3cbdf;
+}
+.detail .track-source-label { margin: 0 0 10px; font-weight: 500; }
+.detail .track-mv > button.button {
+  width: auto;
+  min-height: 44px;
+  min-width: 129px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 22px;
+  color: #111;
+  background: #a58adb;
+  font: 700 14px/22px var(--font-body);
+  text-transform: none;
+}
+.detail .track-mv > button.button:hover { background: #bfa7ef; }
+.detail .track-mv > button.button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .detail .track-mv > button.button { width: 100%; }
+  .alternative-card .alternative-viewer { padding: 16px; }
+  .alternative-card .alternative-viewer h3 { font-size: 16px; }
 }

@@ -1,10 +1,23 @@
 'use client';
 
-import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
+import {useCallback, useId, useLayoutEffect, useRef, useState} from 'react';
 import type {FormEvent} from 'react';
 import type {PageSize, ResultsViewProps} from '../../lib/idol/library-browser/contract';
 import {paginate, resolveRestoreTarget} from '../../lib/idol/library-browser/paging-model';
 import './results.css';
+
+// Opening a card and restoring it must find the same control in this grid.
+function useWorkCards() {
+  const container = useRef<HTMLDivElement>(null);
+  const findCard = useCallback((id: string) =>
+    Array.from(container.current?.querySelectorAll<HTMLElement>('[data-lb-work-id]') ?? [])
+      .find(element => element.dataset.lbWorkId === id), []);
+  return {container, findCard};
+}
+
+function cardControl(card?: HTMLElement) {
+  return card?.querySelector<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]') ?? card;
+}
 
 /** Controlled, bounded rendering. History and layout stabilization belong to the host. */
 export function ResultsView({model, page, pageSize, onPageChange, renderWork, onOpenWork,
@@ -14,15 +27,18 @@ export function ResultsView({model, page, pageSize, onPageChange, renderWork, on
   const rows = model.orderedWorks.slice((paging.page - 1) * paging.pageSize, paging.page * paging.pageSize);
   const uid = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  const container = useRef<HTMLDivElement>(null);
+  const {container, findCard} = useWorkCards();
   const pendingFocus = useRef<{page: number; size: PageSize} | null>(null);
   const completedRestore = useRef<string | null>(null);
   const requestedPage = useRef<string | null>(null);
-  const [jump, setJump] = useState(String(paging.page));
-  const [jumpError, setJumpError] = useState('');
+  // Searches and history entries can replace the results without changing page 1.
+  const jumpKey = JSON.stringify([paging.page, paging.pageSize, paging.total, model.activeConditions, loading, !!error]);
+  const [draft, setDraft] = useState<{key: string; value: string; error: string} | null>(null);
+  if (draft && draft.key !== jumpKey) setDraft(null);
+  const jump = draft?.value ?? String(paging.page);
+  const jumpError = draft?.error ?? '';
   const restoreKey = restoreTarget ? JSON.stringify(restoreTarget) : null;
 
-  useEffect(() => {setJump(String(paging.page)); setJumpError('');}, [paging.page, paging.pageSize]);
   useLayoutEffect(() => {
     if (restoreKey === null) {completedRestore.current = null; requestedPage.current = null;}
     if (!restoreTarget || loading || error) return;
@@ -39,15 +55,11 @@ export function ResultsView({model, page, pageSize, onPageChange, renderWork, on
     }
     // Never restore focus/geometry while the host is waiting for images or fonts.
     if (!restoreReady) return;
-    const anchor = resolution.anchorId
-      ? Array.from(container.current?.querySelectorAll<HTMLElement>('[data-lb-work-id]') ?? [])
-        .find(element => element.dataset.lbWorkId === resolution.anchorId)
-      : undefined;
+    const anchor = resolution.anchorId ? findCard(resolution.anchorId) : undefined;
     if (resolution.focus === 'anchor' && !anchor) return;
     const requestedFocus = restoreTarget.focusId ? document.getElementById(restoreTarget.focusId) : null;
     const focus = resolution.focus === 'anchor'
-      ? (requestedFocus && anchor?.contains(requestedFocus) ? requestedFocus
-        : anchor?.querySelector<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]') ?? anchor)
+      ? (requestedFocus && anchor?.contains(requestedFocus) ? requestedFocus : cardControl(anchor))
       : ((searchId ? document.getElementById(searchId) : null) ?? heading.current);
     focus?.focus({preventScroll: true});
     completedRestore.current = completionKey;
@@ -55,7 +67,7 @@ export function ResultsView({model, page, pageSize, onPageChange, renderWork, on
     pendingFocus.current = null;
     onRestoreReady?.(resolution);
   }, [restoreKey, restoreTarget, restoreReady, model.orderedIds, paging.page, paging.pageSize,
-    loading, error, onPageChange, onRestoreReady, searchId]);
+    loading, error, onPageChange, onRestoreReady, searchId, findCard]);
 
   useLayoutEffect(() => {
     const pending = pendingFocus.current;
@@ -74,13 +86,13 @@ export function ResultsView({model, page, pageSize, onPageChange, renderWork, on
   }
   function submitJump(event: FormEvent) {
     event.preventDefault();
-    if (loading || error) return;
+    if (loading || error || !paging.total) return;
     const value = jump.trim();
     if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < 1 || Number(value) > paging.pageCount) {
-      setJumpError(`请输入 1 至 ${paging.pageCount} 的整数页码。`);
+      setDraft({key: jumpKey, value: jump, error: `请输入 1 至 ${paging.pageCount} 的整数页码。`});
       return;
     }
-    setJumpError('');
+    setDraft(null);
     changePage(Number(value));
   }
 
@@ -101,9 +113,7 @@ export function ResultsView({model, page, pageSize, onPageChange, renderWork, on
           if (loading || error) return;
           // Safari/touch and programmatic clicks do not necessarily focus buttons.
           // Capture the actual opened card before the host snapshots its history anchor.
-          const card = Array.from(container.current?.querySelectorAll<HTMLElement>('[data-lb-work-id]') ?? [])
-            .find(element => element.dataset.lbWorkId === work.id);
-          (card?.querySelector<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]') ?? card)?.focus({preventScroll:true});
+          cardControl(findCard(work.id))?.focus({preventScroll:true});
           onOpenWork(work.id, sequence);
         })}
       </div>)}
@@ -121,7 +131,7 @@ export function ResultsView({model, page, pageSize, onPageChange, renderWork, on
         <label htmlFor={`${uid}-jump`}>跳至页码</label>
         <input id={`${uid}-jump`} type="text" inputMode="numeric" value={jump} disabled={loading || !!error || !paging.total}
           aria-invalid={!!jumpError} aria-describedby={jumpError ? `${uid}-jump-error` : undefined}
-          onChange={event => {setJump(event.target.value); setJumpError('');}} />
+          onChange={event => setDraft({key: jumpKey, value: event.target.value, error: ''})} />
         <button type="submit" disabled={loading || !!error || !paging.total}>前往</button>
       </form>
     </nav>

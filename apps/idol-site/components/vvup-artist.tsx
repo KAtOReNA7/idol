@@ -1,4 +1,5 @@
 'use client';
+import {publicCustomArtistText} from '@/lib/idol/custom-artist-copy';
 import {OriginalPhotoLink} from '@/components/original-photo-link';
 import {ArtistStageDirectoryCard} from '@/components/artist-stage-directory-card';
 import {ArtistInformation} from '@/components/artist-information';
@@ -15,7 +16,10 @@ import {publicVideoPreview} from '@/lib/idol/mv-public-covers';
 import {artistCollection,artistRoute,artistRouteUrl,artistWorkRows,artistWorkUrl,artistMemberUrl,type ArtistSection} from '@/lib/idol/artist-preview';
 import {memberChineseName,memberDisplayName} from '@/lib/idol/member-display-name';
 import {memberWorks} from '@/lib/idol/member-works';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useCanEdit} from '@/components/public-access';
+import {artistCatalogHeaders,catalogReadWithDeadline,readCatalogBody} from '@/lib/idol/catalog-read-deadline';
+import {isDisplayCatalog} from '@/lib/idol/catalog-shape';
+import {routeUrl} from '@/lib/idol/journey';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
 import {videoId} from '@/lib/idol/values';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
@@ -80,9 +84,18 @@ function PublicStageCard({work,returnTo}:{work:(typeof publicStages)[number];ret
 
 export default function VvupArtist({content,initialSearch='',initialTimeline}:{content:CandidateContent;initialSearch?:string;initialTimeline?:unknown}){
  const host=useArtistTimelineHostOptions();
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
  const [attempt,setAttempt]=useState(0);
+ const local=host.catalog===undefined;
+ const canEdit=useCanEdit();
+ // Keep scroll restoration within one continuous access period. A quick
+ // owner → public → owner round trip must not revive the first result.
+ const access=useMemo(()=>({canEdit}),[canEdit]);
+ const request=useMemo(()=>({local,attempt,access}),[local,attempt,access]);
+ const [fetched,setFetched]=useState<{request:typeof request;data:CatalogView|null;error:string}|null>(null);
+ const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:{
+  data:fetched?.request.access===access?fetched.data:null,
+  error:fetched?.request===request?fetched.error:'',loading:fetched?.request!==request,
+ };
  const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>host.serverRoute??path+initialSearch);
  const route=useMemo(()=>artistRoute(url),[url]);
@@ -92,18 +105,17 @@ export default function VvupArtist({content,initialSearch='',initialTimeline}:{c
  const remember=useArtistScroll(!!state.data,url);
  const scroll=useArtistNavigationScroll(!!state.data,url);
  useEffect(()=>{
-  if(host.catalog!==undefined)return;
+  if(!request.local)return;
   const controller=new AbortController();
-  setFetched(previous=>({...previous,loading:true,error:''}));
   void catalogReadWithDeadline(async signal=>{
    const response=await fetch('/api/catalog?artist=vvup&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});
    if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('暂时没有连上资料库。');
-   const data=await response.json() as CatalogView;
-   if(!data||!['groups','members','works','ratings'].every(k=>Array.isArray(data[k as keyof CatalogView])))throw new Error('资料暂时没有加载完整。');
+   const data=await readCatalogBody(response,request.access.canEdit);
+   if(!isDisplayCatalog(data))throw new Error('资料暂时没有加载完整。');
    return data;
-  },controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});},error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'资料读取失败。',loading:false});});
+  },controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({request,data,error:''});},error=>{if(!controller.signal.aborted)setFetched({request,data:null,error:error instanceof Error?error.message:'资料读取失败。'});});
   return()=>controller.abort();
- },[host.catalog,attempt]);
+ },[request]);
  const routeHref=(next=route,history=historical)=>{
   const u=new URL(artistRouteUrl(next,path),'https://stage.invalid');
   if(history&&next.section==='members')u.searchParams.set('roster','history');
@@ -160,8 +172,9 @@ export default function VvupArtist({content,initialSearch='',initialTimeline}:{c
  }
  function releasePage(){
   const r=releases.entries.find(r=>r.id===releaseId);
+  const note=publicCustomArtistText(r?.note);
   if(releaseId&&!r)return <div className="vu-empty"><h1>未找到这项发行</h1><a href={releaseList}>返回发行目录</a></div>;
-  if(r)return <><h1 className="vu-record-title">{r.title}</h1><a className="vu-back" href={releaseList}><ArrowLeft size={16}/>返回发行目录</a><section className="vu-release-detail"><div className="vu-cover">{r.image?<button aria-label={'查看 '+r.title+' 封面'} onClick={()=>setLightbox({src:r.image,label:r.title+' · 发行封面'})}><Photo src={r.image} alt={r.title+' · 发行封面'} priority/></button>:<div className="vu-cover-missing"><strong>{r.title}</strong><span>发行封面暂缺</span></div>}</div><div><h2>{r.type}</h2><p>{r.date||'实际发行日期不详'}</p><p>{r.note}</p>{r.id==='4-life'&&<figure className="vu-period-mark"><img src="/artist/vvup/identity/official-mark.jpg" alt="VVUP 雪地字标" width={58} height={58} style={{display:'inline-block',verticalAlign:'middle',width:58,height:58}}/><figcaption><a href="https://web.archive.org/web/20241229091100/https://twitter.com/vvup_official" target="_blank" rel="noopener noreferrer">2024 年 12 月官方头像</a></figcaption></figure>}<a className="vu-outline" href={r.sourceUrl} target="_blank" rel="noopener noreferrer">发行来源 <ArrowUpRight size={16}/></a></div></section><section><Chapter title="相关影像"/><div className="vu-videos">{related(r.id).map(w=><VideoCard key={w.id} work={w} returnTo={releaseHref(r.id)}/>)}</div>{!related(r.id).length&&<p className="vu-empty">尚未收录对应影像。</p>}</section></>;
+  if(r)return <><h1 className="vu-record-title">{r.title}</h1><a className="vu-back" href={releaseList}><ArrowLeft size={16}/>返回发行目录</a><section className="vu-release-detail"><div className="vu-cover">{r.image?<button aria-label={'查看 '+r.title+' 封面'} onClick={()=>setLightbox({src:r.image,label:r.title+' · 发行封面'})}><Photo src={r.image} alt={r.title+' · 发行封面'} priority/></button>:<div className="vu-cover-missing"><strong>{r.title}</strong><span>发行封面暂缺</span></div>}</div><div><h2>{r.type}</h2><p>{r.date||'实际发行日期不详'}</p>{note&&<p>{note}</p>}{r.id==='4-life'&&<figure className="vu-period-mark"><img src="/artist/vvup/identity/official-mark.jpg" alt="VVUP 雪地字标" width={58} height={58} style={{display:'inline-block',verticalAlign:'middle',width:58,height:58}}/><figcaption><a href="https://web.archive.org/web/20241229091100/https://twitter.com/vvup_official" target="_blank" rel="noopener noreferrer">2024 年 12 月官方头像</a></figcaption></figure>}<a className="vu-outline" href={r.sourceUrl} target="_blank" rel="noopener noreferrer">发行来源 <ArrowUpRight size={16}/></a></div></section><section><Chapter title="相关影像"/><div className="vu-videos">{related(r.id).map(w=><VideoCard key={w.id} work={w} returnTo={releaseHref(r.id)}/>)}</div>{!related(r.id).length&&<p className="vu-empty">尚未收录对应影像。</p>}</section></>;
   const filtered=releases.entries.filter(r=>[r.title,r.date,r.type].some(v=>v.toLocaleLowerCase().includes(needle)));
   return <section><Chapter title="发行档案"/><SearchBox label="搜索发行" value={route.search} change={q=>navigate({search:q},true)}/><p className="vu-count" role="status">{filtered.length} 项发行</p>{releaseGrid(filtered)}{!filtered.length&&<EmptyResult clear={()=>navigate({search:''},true)}/>}</section>;
  }
@@ -184,7 +197,7 @@ export default function VvupArtist({content,initialSearch='',initialTimeline}:{c
 <section><Chapter title="发行作品" label="全部发行" onMore={()=>select('records')}/>{releaseGrid(releases.entries.slice(0,3))}</section>
 <section><Chapter title="时间轴" label="完整时间轴" onMore={()=>select('updates')}/>{timeline()}</section>
 </>}
- {route.section==='members'&&<section><Chapter title="成员档案" primary/><div className="vu-pills" aria-label="成员范围"><button aria-pressed={!historical} onClick={()=>navigate({member:null},false,false)}>官方列示成员</button><button aria-pressed={historical} onClick={()=>navigate({member:null},false,true)}>含历史成员</button></div><SearchBox label="搜索成员" value={route.search} change={q=>navigate({search:q},true)}/><p className="vu-count" role="status">{[...official,...(historical?archive:[])].filter(matchesMember).length} 份档案</p>{roster(official.filter(matchesMember))}{historical&&archive.some(matchesMember)&&<><h2 className="vu-archive-title">历史成员</h2>{roster(archive.filter(matchesMember))}</>}{![...official,...(historical?archive:[])].some(matchesMember)&&<EmptyResult clear={()=>navigate({search:''},true)}/>}<p className="vu-muted">官方资料页列示四位成员；历史档案及原有作品关系独立保留。</p></section>}
+ {route.section==='members'&&<section><Chapter title="成员档案" primary/><div className="vu-pills" aria-label="成员范围"><button aria-pressed={!historical} onClick={()=>navigate({member:null},false,false)}>官方列示成员</button><button aria-pressed={historical} onClick={()=>navigate({member:null},false,true)}>含历史成员</button></div><SearchBox label="搜索成员" value={route.search} change={q=>navigate({search:q},true)}/><p className="vu-count" role="status">{[...official,...(historical?archive:[])].filter(matchesMember).length} 份档案</p>{roster(official.filter(matchesMember))}{historical&&archive.some(matchesMember)&&<><h2 className="vu-archive-title">历史成员</h2>{roster(archive.filter(matchesMember))}</>}{![...official,...(historical?archive:[])].some(matchesMember)&&<EmptyResult clear={()=>navigate({search:''},true)}/>}<p className="vu-muted">官网列出四位成员。</p></section>}
  {route.section==='records'&&releasePage()}
  {route.section==='works'&&<section><Chapter title="作品与舞台" primary/><SearchBox label="搜索本团作品" value={route.search} change={q=>navigate({search:q},true)}/><div className="vu-pills" aria-label="播放内容">{[['all','全部影像'],['mv','MV'],['stage','可看舞台']].map(([key,label])=><button key={key} aria-pressed={route.format===key} onClick={()=>navigate({format:key})}>{label}</button>)}</div><div className="vu-pills" aria-label="观看状态">{[['all','全部记录'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']].map(([key,label])=><button key={key} aria-pressed={route.queue===key} onClick={()=>navigate({queue:key})}>{label}</button>)}</div>{publicDirectory&&!pendingStages?.length?<p className="vu-count" role="status">正在读取作品记录…</p>:<>
   <p className="vu-count" role="status">{pendingStages?.length??shownWorks.length} 支影像</p>
@@ -192,7 +205,7 @@ export default function VvupArtist({content,initialSearch='',initialTimeline}:{c
   {!publicDirectory&&!shownWorks.length&&<EmptyResult clear={()=>navigate({search:'',queue:'all',format:'all'})}/>}
  </>}</section>}
  {route.section==='updates'&&<section><Chapter title="时间轴" primary/>{timeline()}</section>}
- </>}</main><footer className="vu-footer"><a className="vu-logo" href={path}>VVUP</a><a href="/?view=groups">团体索引 <ArrowUpRight size={16}/></a><button onClick={()=>select('updates')}>时间轴 <ArrowUpRight size={16}/></button></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
+ </>}</main><footer className="vu-footer"><a className="vu-logo" href={path}>VVUP</a><a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <ArrowUpRight size={16}/></a><button onClick={()=>select('updates')}>时间轴 <ArrowUpRight size={16}/></button></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
 }
 function SearchBox({label,value,change}:{label:string;value:string;change:(v:string)=>void}){return <label className="vu-search"><Search size={18}/><input aria-label={label} placeholder={label} value={value} onChange={e=>change(e.target.value)}/></label>;}
 function EmptyResult({clear}:{clear:()=>void}){return <div className="vu-empty"><p>没有符合条件的结果。</p><button className="vu-outline" onClick={clear}>查看全部</button></div>;}

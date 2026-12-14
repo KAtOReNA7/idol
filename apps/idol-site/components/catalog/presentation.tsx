@@ -1,5 +1,5 @@
 'use client';
-import {useMemo, useState, useCallback, useRef} from 'react';
+import {useMemo, useState, useCallback, useLayoutEffect, useRef} from 'react';
 import {ChevronRight, ImageIcon} from 'lucide-react';
 import type {CatalogView as Catalog, Photo} from '@/lib/idol/types';
 import {MvPhotoReference} from '@/components/mv-photo-reference';
@@ -15,8 +15,9 @@ export function PhotoView({photo,referencePhoto,label,kind='档案资料照',cla
  kind=mvPhotoLabel(photo,kind);
  const src=photo&&live?`/api/media?table=${photo.table}&record=${photo.recordId}&index=${photo.index}`:'';
  const [imageState,setImageState]=useState<{request:object;value:ReliableImageState}|null>(null);
- const imageKey=JSON.stringify([src,label,kind]);
- const request=useMemo(()=>({}),[imageKey]),currentRequest=useRef(request);currentRequest.current=request;
+ // Keep the visible photo's notifications until its replacement has committed.
+ const request=useMemo(()=>({src,label,kind}),[src,label,kind]),currentRequest=useRef(request);
+ useLayoutEffect(()=>{currentRequest.current=request;},[request]);
  const receiveImageState=useCallback((value:ReliableImageState)=>{if(currentRequest.current===request)setImageState({request,value});},[request]);
  const currentImageState=imageState?.request===request?imageState.value:null;
  const image=<CatalogPhotoImage photo={photo} live={live} label={label+' · '+kind} priority={priority} fit={fit} retryable={retryable}

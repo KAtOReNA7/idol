@@ -19,7 +19,7 @@ function fail(code:string,message:string):never{throw new AppError(code,message,
 function operation(value:unknown):asserts value is string{if(typeof value!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value))throw new AppError('INVALID_OPERATION','请重新打开本次资料更新。',400);}
 export function careerProjection(id:string,raw:Record<string,unknown>){
  const publicFields=Object.fromEntries(PUBLIC_FIELDS.map((k:string)=>[k,asText(raw[publicIds[k]])]));
- const url=raw[F.members.officialUrl];if(url&&typeof url==='object'&&!Array.isArray(url))publicFields.officialUrl=String((url as any).link??(url as any).url??'');
+ const url=raw[F.members.officialUrl];if(url&&typeof url==='object'&&!Array.isArray(url))publicFields.officialUrl=String((url as Record<string,unknown>).link??(url as Record<string,unknown>).url??'');
  const currentGroupIds=asIds(raw[F.members.groups]),formerGroupIds=asIds(raw[F.members.formerGroups]);
  return {memberId:id,publicFields,currentGroupIds,formerGroupIds,groupIds:[...currentGroupIds,...formerGroupIds],roleLabels:raw[F.members.role]};
 }
@@ -54,15 +54,17 @@ export async function careerStatus(userId:string,operationId:string){
  await assertSourceUnchanged(userId,control);return {operationId,rows,complete:rows.every(r=>r.state==='verified'),applied:rows.filter(r=>r.state==='verified').length,recorded:rows.filter(r=>r.state!=='pending').length,total:memberIds.length};
 }
 
+type CareerUpdate={memberId:string;field:string;value:string|string[]};
+type CareerChange={field:string;before:string;after:CareerUpdate['value']};
 type Expectation={snapshot:string;epoch:number;schemaHash:string;batchHash:string};
 function expectation(p:Awaited<ReturnType<typeof context>>):Expectation{return {snapshot:p.control.active_snapshot!,epoch:p.control.epoch,schemaHash:researchHash(p.schemaJSON),batchHash};}
 async function prepare(userId:string,operationId:string,revisions?:Record<string,string>,expected?:Expectation){
- const c=await context(userId);if(revisions&&(!expected||!equal(expected,expectation(c))))fail('PREVIEW_CHANGED','预览之后资料存储或格式有变化，请重新预览。');const observedAtMs=Date.now(),read=await readBatch(userId,operationId,c.control.active_snapshot!),rows=new Map<string,NativeRow>(),current:Record<string,any>={},pendingClaims=[],completed=[];
+ const c=await context(userId);if(revisions&&(!expected||!equal(expected,expectation(c))))fail('PREVIEW_CHANGED','预览之后资料存储或格式有变化，请重新预览。');const observedAtMs=Date.now(),read=await readBatch(userId,operationId,c.control.active_snapshot!),rows=new Map<string,NativeRow>(),current:Record<string,ReturnType<typeof careerProjection>>={},pendingClaims=[],completed=[];
  for(const id of memberIds){const row=read.rows.get(id);if(!row)fail('RECORD_NOT_FOUND','成员资料不存在，请重新核对。');const raw=JSON.parse(row.fields_json),j=read.journals.get(rowId(operationId,id));rows.set(id,row);if(j){const {before,expected}=checkedJournal(j,operationId,id);if(before.nativeStorage.snapshot!==c.control.active_snapshot||!equal(raw,expected)||read.journals.has(rowId(operationId,id,true)))fail('READBACK_CONFLICT','已更新的成员后来发生变化，请先核对本次状态。');completed.push(id);continue;}if(revisions&&revisions[id]!==row.revision)fail('PREVIEW_CHANGED','预览之后资料有变化，请重新预览。');current[id]=careerProjection(id,raw);pendingClaims.push(...claims.filter(claim=>claim.memberId===id));}
  const plan=planBatch(pendingClaims,current,{adoptedClaimHashes:trustedHashes,availableSourceIds:sourceIds,roleOptions:c.fields.find(f=>f.field_id===F.members.role)?.property?.options?.map(o=>o.name)??[],observedAtMs,nowMs:Date.now()});
  await assertSourceUnchanged(userId,c.control);if(!plan.ok)fail('CAREER_GUARD_REJECTED','当前公开资料与审核基线不同，本批未继续写入。');
- const groups=new Map<string,{row:NativeRow;fields:Record<string,unknown>;changes:any[]}>();
- for(const p of plan.plans as any[]){let entry=groups.get(p.memberId);if(!entry){entry={row:rows.get(p.memberId)!,fields:{},changes:[]};groups.set(p.memberId,entry);}entry.fields[publicIds[p.field]]=p.field==='officialUrl'?{link:p.value,text:p.value,type:'url'}:p.value;entry.changes.push({field:p.field,before:current[p.memberId].publicFields[p.field],after:p.value});}
+ const groups=new Map<string,{row:NativeRow;fields:Record<string,unknown>;changes:CareerChange[]}>();
+ for(const p of plan.plans as CareerUpdate[]){let entry=groups.get(p.memberId);if(!entry){entry={row:rows.get(p.memberId)!,fields:{},changes:[]};groups.set(p.memberId,entry);}entry.fields[publicIds[p.field]]=p.field==='officialUrl'?{link:p.value,text:p.value,type:'url'}:p.value;entry.changes.push({field:p.field,before:current[p.memberId].publicFields[p.field],after:p.value});}
  return {...c,rows,groups,completed};
 }
 export async function careerPreview(userId:string,operationId:string){operation(operationId);const p=await prepare(userId,operationId);return {operationId,expected:expectation(p),batchHash,claimCount:claims.length,memberCount:memberIds.length,revisions:Object.fromEntries([...p.rows].map(([id,row])=>[id,row.revision])),rows:[...p.groups].map(([id,g])=>({memberId:id,name:asText(JSON.parse(g.row.fields_json)[F.members.stageName]),changes:g.changes})),applied:p.completed.length};}

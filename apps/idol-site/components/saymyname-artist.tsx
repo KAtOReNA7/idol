@@ -11,10 +11,10 @@ import {MemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
 import {memberChineseName,memberDisplayName} from '@/lib/idol/member-display-name';
-import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps} from 'react';
-import {readArtistCatalog} from '@/lib/idol/catalog-read-deadline';
+import {useMemo,useState,useSyncExternalStore,type ComponentProps} from 'react';
+import {useArtistCollectionCatalog} from '@/components/use-artist-page-catalog';
 import {ArrowLeft,ArrowUpRight,ImageIcon,Play,Search} from 'lucide-react';
-import type {CatalogView as Catalog,Member,Photo,Work} from '@/lib/idol/types';
+import type {Member,Work} from '@/lib/idol/types';
 import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkRows,artistWorkUrl,artistWorkScoreLabel,artistSalesTotals,type ArtistSection} from '@/lib/idol/artist-preview';
 import {memberWorks,memberWorkSummary} from '@/lib/idol/member-works';
 import {safeGroupLink} from '@/lib/idol/group-detail';
@@ -31,7 +31,6 @@ const path='/artists/saymyname';
 const sections:[ArtistSection,string][]=[['overview','概览'],['works','作品与舞台'],['members','成员'],['updates','大事时间轴'],['records','发行与成绩']];
 const queues=[['all','全部作品'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']];
 const number=(v:number|null)=>v===null?'待评':v.toFixed(1);
-const media=(p:Photo)=>`/api/media?table=${p.table}&record=${p.recordId}&index=${p.index}`;
 const external=(url:string)=>safeGroupLink(url)??undefined;
 function subscribe(fn:()=>void){window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};}
 function A({href,children,...props}:ComponentProps<'a'>){return href?<a href={href} {...props}>{children}</a>:<span>{children}</span>;}
@@ -41,26 +40,12 @@ function WorkCard({work,returnTo}:{work:Work;returnTo:string}){
  const poster=approvedVideoPoster(work.id,videoId(work.url),'mv');
  return <article className="smn-work"><A className={'smn-work-thumb'+(poster?' smn-work-thumb--verified':'')} href={artistWorkUrl(work,false,returnTo)} aria-label={'观看 '+(work.song||work.name)}>{poster?<Picture src={poster.src} alt={(work.song||work.name)+' · '+poster.label}/>:<Play size={24} aria-hidden="true"/>}</A><div className="smn-work-copy"><A href={artistWorkUrl(work,false,returnTo)}><h3>{work.song||work.name}</h3></A><p>{[work.releaseDate,work.version||work.videoType].filter(Boolean).join(' · ')}</p><span className="smn-score">我的{work.videoType==='官方MV'?' MV':'作品'}分 <b>{artistWorkScoreLabel(work.score)}{work.score===null?'':' / 10'}</b></span><div className="smn-work-actions"><A className="smn-button" href={artistWorkUrl(work,false,returnTo)}><Play size={13}/>观看与评分</A>{!!(work.stage||work.stageSupplement?.alternatives.length)&&<A className="smn-button secondary" href={artistWorkUrl(work,true,returnTo)}>{work.stage?'看舞台':'其他现场'}<ArrowUpRight size={12}/></A>}</div></div></article>;
 }
-export default function SaymynameArtist({content}:{content:SaymynameContent}){
+export default function SaymynameArtist({initialSearch='',content}:{initialSearch?:string;content:SaymynameContent}){
  const timelineHostOptions=useArtistTimelineHostOptions();
- const [fetchedData,setData]=useState<Catalog|null>(null),[fetchedError,setError]=useState(''),[fetchedLoading,setLoading]=useState(true),[year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=timelineHostOptions.catalog!==undefined?timelineHostOptions.catalog:fetchedData,loading=timelineHostOptions.loading??(timelineHostOptions.catalog!==undefined?false:fetchedLoading),error=timelineHostOptions.error??fetchedError;
- const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??path),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
+ const {data,loading,error,retry}=useArtistCollectionCatalog('saymyname',timelineHostOptions);
+ const [year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
+ const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??(path+initialSearch)),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
  const queueNavigationScroll=useArtistNavigationScroll(!!data,url);
- const loadSequence=useRef(0),loadAbort=useRef<AbortController|null>(null);
- const load=useCallback(async()=>{
-  if(timelineHostOptions.catalog!==undefined)return;
-  const sequence=++loadSequence.current;
-  loadAbort.current?.abort();
-  const controller=new AbortController();loadAbort.current=controller;
-  setLoading(true);setError('');
-  try{const d=await readArtistCatalog('saymyname', controller.signal);if(sequence===loadSequence.current)setData(d);}
-  catch(e){if(sequence===loadSequence.current&&!controller.signal.aborted)setError((e as Error).message);}
-  finally{if(sequence===loadSequence.current){setLoading(false);loadAbort.current=null;}}
- },[timelineHostOptions.catalog]);
- const cancelLoad=useCallback(()=>{loadSequence.current++;loadAbort.current?.abort();loadAbort.current=null;},[]);
- useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(active)void load();});return()=>{active=false;cancelLoad();};},[load,cancelLoad]);
- function retry(){if(timelineHostOptions.onRetry){timelineHostOptions.onRetry();return;}void load();}
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){rememberScroll();const next=artistRouteUrl({...route,...patch},path);window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',next);queueNavigationScroll(replace?null:new URL(next,window.location.href).href);window.dispatchEvent(new Event('artist-location-change'));}
  const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]);
  const members=collection?[...collection.members].sort((a,b)=>content.profile.members.indexOf(a.stageName)-content.profile.members.indexOf(b.stageName)):[];
@@ -88,7 +73,7 @@ export default function SaymynameArtist({content}:{content:SaymynameContent}){
  function collectionFeature(){return <div className="smn-release-feature">{featured.map(r=><article key={r.id}>{releaseWorks(r.id).map(w=><div className="smn-release-song" key={w.id}><strong>{w.videoType||'作品'} · {w.song||w.name}</strong><span className="smn-score">我的{w.videoType==='官方MV'?' MV':'作品'}分 <b>{artistWorkScoreLabel(w.score)}{w.score===null?'':' / 10'}</b></span><A className="smn-button" href={artistWorkUrl(w,false,returnTo)}>观看与评分<ArrowUpRight size={13}/></A></div>)}<A href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="smn-album-cover">{r.image?<Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/>:<strong>{r.title}</strong>}</div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>{!releaseWorks(r.id).length&&<A className="smn-button" href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer">发行介绍<ArrowUpRight size={13}/></A>}</article>)}</div>;}
  function releasePage(){
   if(releaseId&&!selectedRelease)return <div className="smn-empty"><h1>未找到这张发行</h1><A className="smn-button" href={releaseListUrl}>查看全部发行</A></div>;
-  if(selectedRelease){const videos=releaseWorks(selectedRelease.id),image=releaseImage(selectedRelease);return <><A className="smn-back" href={releaseListUrl}><ArrowLeft size={15}/>发行目录</A><section className="smn-release-detail"><div className="smn-release-art">{image?<button className="smn-cover-zoom" aria-label={'查看 '+selectedRelease.title+' 发行封面'} aria-haspopup="dialog" onClick={()=>setLightbox({src:image,label:selectedRelease.title+' · 发行封面'})}><Picture src={image} alt={selectedRelease.title+' 发行封面'} priority/></button>:<div className="smn-album-cover smn-album-cover--type"><strong>{selectedRelease.title}</strong><small>发行封面暂缺</small></div>}</div><div><small className="smn-eyebrow">SAY MY NAME / RELEASE</small><h1>{selectedRelease.title}</h1><p>{selectedRelease.date} · {selectedRelease.type}</p><A className="smn-button" href={external(selectedRelease.sourceUrl)} target="_blank" rel="noopener noreferrer">官方发行页<ArrowUpRight size={14}/></A></div></section><section><Heading label="MUSIC & VIDEO" title="这张发行的相关影像"/><p className="smn-scope">发行日与视频公开日分别展示。</p><div className="smn-work-grid">{videos.map(w=><WorkCard key={w.id} work={w} returnTo={releaseUrl(selectedRelease.id)}/>)}</div>{!videos.length&&<p className="smn-empty">尚未收录这张发行的相关影像。可前往官方发行页了解作品。</p>}</section></>;}
+  if(selectedRelease){const videos=releaseWorks(selectedRelease.id),image=releaseImage(selectedRelease);return <><A className="smn-back" href={releaseListUrl}><ArrowLeft size={15}/>发行目录</A><section className="smn-release-detail"><div className="smn-release-art">{image?<button className="smn-cover-zoom" aria-label={'查看 '+selectedRelease.title+' 发行封面'} aria-haspopup="dialog" onClick={()=>setLightbox({src:image,label:selectedRelease.title+' · 发行封面'})}><Picture src={image} alt={selectedRelease.title+' 发行封面'} priority/></button>:<div className="smn-album-cover smn-album-cover--type"><strong>{selectedRelease.title}</strong><small>发行封面暂缺</small></div>}</div><div><small className="smn-eyebrow">SAY MY NAME / RELEASE</small><h1>{selectedRelease.title}</h1><p>{selectedRelease.date} · {selectedRelease.type}</p><A className="smn-button" href={external(selectedRelease.sourceUrl)} target="_blank" rel="noopener noreferrer">官方发行页<ArrowUpRight size={14}/></A></div></section><section><Heading label="MUSIC & VIDEO" title="这张发行的相关影像"/><div className="smn-work-grid">{videos.map(w=><WorkCard key={w.id} work={w} returnTo={releaseUrl(selectedRelease.id)}/>)}</div>{!videos.length&&<p className="smn-empty">尚未收录这张发行的相关影像。可前往官方发行页了解作品。</p>}</section></>;}
   return <><section><Heading label="DISCOGRAPHY" title="唱片目录"/><p className="smn-scope">{publicCustomArtistText(content.releaseCoverage.scope)}</p><div className="smn-work-tools"><label><Search size={17}/><input aria-label="搜索发行" placeholder="发行名、类型或年份" value={route.search} onChange={e=>navigate({search:e.target.value},true)}/></label></div><p className="smn-result-count" role="status">{shownReleases.length} 张发行</p><div className="smn-discography">{shownReleases.map(r=><A data-artist-release-trigger={r.id} key={r.id} href={releaseUrl(r.id)}><div className="smn-album-cover">{releaseImage(r)?<Picture src={releaseImage(r)} alt={r.title+' 发行封面'}/>:<strong>{r.title}</strong>}</div><time>{r.date}</time><h3>{r.title}</h3><p>{r.type}</p><span>发行详情 ↗</span></A>)}</div>{!shownReleases.length&&<div className="smn-empty"><p>没有符合条件的发行。</p><button className="smn-button" onClick={()=>navigate({search:''},true)}>查看全部发行</button></div>}</section><section><Heading label="RECORDS" title="发行与成绩"/>{records()}</section></>;
  }
  function records(compact=false){

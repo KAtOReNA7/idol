@@ -1,5 +1,8 @@
 import HitgsArtist from '@/components/hitgs-artist';
+import {artistRequestSearch} from '@/lib/idol/artist-request-search';
+import type {ArtistPageSearchParams} from '@/lib/idol/home-image-preload';
 
-export default function Page() {
- return <HitgsArtist/>;
+export default async function Page({searchParams}: {searchParams: Promise<ArtistPageSearchParams>}) {
+  const initialSearch = artistRequestSearch(await searchParams ?? {});
+  return <HitgsArtist initialSearch={initialSearch}/>;
 }

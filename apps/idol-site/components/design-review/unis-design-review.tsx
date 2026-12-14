@@ -3,7 +3,7 @@ import {OriginalPhotoLink} from '@/components/original-photo-link';
 import {MemberPublicCredits} from '@/components/public-work-credits';
 import {ArtistInformation} from '@/components/artist-information';
 
-import {useEffect, useMemo, useState, useSyncExternalStore, type ReactNode} from 'react';
+import {useMemo, useState, useSyncExternalStore, type ReactNode} from 'react';
 import {UnisNativeText, UnisNativeColourDots, UnisNativeSurface, UnisNativeScreenContext, UnisNativeTimelineAxis, type UnisNativeScreen} from './unis-native-artwork';
 import {ArtistTimelineHost, useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
 import {MemberCareerFacts} from '@/components/member-career-facts';
@@ -14,13 +14,14 @@ import {useArtistScroll} from '@/components/use-artist-scroll';
 import {artistCollection, artistMemberUrl, artistWorkRows, artistWorkScoreLabel, artistWorkUrl} from '@/lib/idol/artist-preview';
 import {candidatePortrait} from '@/lib/idol/candidate/portrait';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useCandidateCatalog} from '@/components/use-artist-page-catalog';
+import {routeUrl} from '@/lib/idol/journey';
 import {safeGroupLink} from '@/lib/idol/group-detail';
 import {publicVideoPreview} from '@/lib/idol/mv-public-covers';
 import {memberChineseName, memberDisplayName} from '@/lib/idol/member-display-name';
 import {memberWorks} from '@/lib/idol/member-works';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import type {CatalogView, Member, Work} from '@/lib/idol/types';
+import type {Member, Work} from '@/lib/idol/types';
 import {getUNISEditorialRelease, type UNISEditorialRelease} from '@/lib/idol/unis-editorial';
 import {orderUNISMembers, UNIS_FEATURED_RELEASE, UNIS_FEATURED_WORK, UNIS_PATH, unisDisplayReleases, unisHasStage, unisReleaseDate, unisReleaseFromUrl, unisReleaseWorks, unisRouteUrl, unisWorkRelease, unisReleaseCover, unisReleaseCoverDetails} from '@/lib/idol/design-review/unis-presentation';
 
@@ -86,43 +87,16 @@ function WorkRow({work, returnTo, format = 'all', index = 0}: {work: Work; retur
 }
 
 /** UNIS-only view. All mutable records and playback/editing stay in the existing app. */
-export default function UnisDesignReview({content, basePath = UNIS_PATH}: {content: CandidateContent; basePath?: '/artists/unis' | typeof UNIS_PATH}) {
+export default function UnisDesignReview({initialSearch='',content, basePath = UNIS_PATH}: {initialSearch?:string;content: CandidateContent; basePath?: '/artists/unis' | typeof UNIS_PATH}) {
   const options = useArtistTimelineHostOptions();
-  const [fetched, setFetched] = useState<{data: CatalogView | null; error: string; loading: boolean}>({data: null, error: '', loading: true});
-  const [attempt, setAttempt] = useState(0);
-  const state = options.catalog !== undefined ? {data: options.catalog, error: options.error ?? '', loading: options.loading ?? false} : fetched;
-  const url = useSyncExternalStore(subscribe, () => window.location.href, () => options.serverRoute ?? basePath);
+  const state = useCandidateCatalog('unis', options.catalog === undefined ? {} : options);
+  const retry = state.onRetry;
+  const url = useSyncExternalStore(subscribe, () => window.location.href, () => options.serverRoute??(basePath+initialSearch));
   const route = useMemo(() => artistRoute(url), [url]);
   const releaseRoute = useMemo(() => unisReleaseFromUrl(url), [url]);
   const returnTo = productionReturn(unisRouteUrl(route, releaseRoute.release?.releaseKey, basePath));
   const rememberScroll = useArtistScroll(!!state.data, url);
   const [lightbox, setLightbox] = useState<{src: string; label: string} | null>(null);
-
-  useEffect(() => {
-    if (options.catalog !== undefined) return;
-    const controller = new AbortController();
-    void (async () => {
-      try {
-        const data = await catalogReadWithDeadline(async signal => {
-          const response = await fetch('/api/catalog?artist=unis&shape=display-v1', {headers:artistCatalogHeaders,cache: 'no-store', signal});
-          if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('暂时没有连上你的资料库。');
-          const result = await response.json() as CatalogView;
-          if (!result || !Array.isArray(result.groups) || !Array.isArray(result.members) || !Array.isArray(result.works) || !Array.isArray(result.ratings)) throw new Error('资料暂时没有加载完整。');
-          return result;
-        }, controller.signal);
-        if (!controller.signal.aborted) setFetched({data, error: '', loading: false});
-      } catch (error) {
-        if (!controller.signal.aborted) setFetched({data: null, error: error instanceof Error ? error.message : '资料暂时无法读取。', loading: false});
-      }
-    })();
-    return () => controller.abort();
-  }, [options.catalog, attempt]);
-
-  function retry() {
-    if (options.catalog !== undefined) { options.onRetry?.(); return; }
-    setFetched({data: null, error: '', loading: true});
-    setAttempt(value => value + 1);
-  }
 
   function navigate(patch: Partial<ReturnType<typeof artistRoute>>, releaseKey: string | null = null, replace = false) {
     rememberScroll();
@@ -203,7 +177,7 @@ export default function UnisDesignReview({content, basePath = UNIS_PATH}: {conte
     <main id="artist-content" className="uf-main" tabIndex={-1}>
       {state.loading ? <section className="uf-state" role="status"><h1>UNIS</h1><p>正在打开档案…</p></section>
         : state.error ? <section className="uf-state" role="alert"><h1>UNIS</h1><p>{state.error}</p><button type="button" className="uf-button uf-primary" onClick={retry}>重新加载</button></section>
-        : !collection ? <section className="uf-state"><h1>UNIS</h1><p>暂未找到团体资料。</p><a className="uf-button uf-primary" href="/?view=groups">返回团体索引</a></section>
+        : !collection ? <section className="uf-state"><h1>UNIS</h1><p>暂未找到团体资料。</p><a className="uf-button uf-primary" href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>返回团体索引</a></section>
         : route.member ? member ? personPage(member) : <section className="uf-state"><p>这个成员不在本团档案中。</p><button type="button" className="uf-button uf-primary" onClick={goMembers}>查看成员</button></section>
         : releaseRoute.requested ? release ? releasePage(release) : <section className="uf-state"><p>未找到这张发行。</p><button type="button" className="uf-button uf-primary" onClick={goLibrary}>返回发行与影像</button></section>
         : <>
@@ -252,7 +226,7 @@ export default function UnisDesignReview({content, basePath = UNIS_PATH}: {conte
         </>}
       <ImageRecoveryControls/>
     </main>
-    <footer className="uf-footer"><UnisNativeSurface slot="footer-rule" className="uf-native-rule uf-rule-top"/><button type="button" className="uf-logo" onClick={goHome}><UnisNativeText role="footer" label="UNIS"/></button><div><a href="/?view=groups">团体索引</a><button type="button" className="uf-native-host uf-footer-return" onClick={goHome}><UnisNativeSurface slot="footer-home"/>返回首页</button></div></footer>
+    <footer className="uf-footer"><UnisNativeSurface slot="footer-rule" className="uf-native-rule uf-rule-top"/><button type="button" className="uf-logo" onClick={goHome}><UnisNativeText role="footer" label="UNIS"/></button><div><a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引</a><button type="button" className="uf-native-host uf-footer-return" onClick={goHome}><UnisNativeSurface slot="footer-home"/>返回首页</button></div></footer>
     {lightbox && <PhotoLightbox {...lightbox} onClose={() => setLightbox(null)}/>}
   </div></UnisNativeScreenContext.Provider></ImageRecoveryProvider>;
 }

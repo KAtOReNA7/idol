@@ -97,6 +97,10 @@ export function publicPosition(data,value,url){
   let focus=null;const f=value.focus;
   if(f&&typeof f==='object'&&typeof f.value==='string'&&f.value.length<=4096){
     if(f.kind==='href'&&readReviewUrl(data,f.value)||f.kind==='input'&&['q','type'].includes(f.value)||f.kind==='event'&&data.events.some(e=>(e.id||e.candidateKey)===f.value)||f.kind==='native'&&['open-member','open-work','open-rating'].includes(f.value))focus={kind:f.kind,value:f.value};
+    if(focus?.kind==='href'&&f.occurrence!==undefined){
+      if(Number.isSafeInteger(f.occurrence)&&f.occurrence>=0&&new URL(f.value,'https://review.invalid').searchParams.has('media'))focus.occurrence=f.occurrence;
+      else focus=null;
+    }
   }
   return {url:canonical,route:value.route,y:value.y,focus};
 }

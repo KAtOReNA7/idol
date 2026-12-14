@@ -1,5 +1,5 @@
 import {AppError,type TableKey} from './feishu';
-import {searchEquivalent,searchCellEquivalent,searchArchiveCellEquivalent} from './search-equivalence';
+import {searchCellEquivalent,searchArchiveCellEquivalent} from './search-equivalence';
 import {stable} from './hash';
 import type {ArchiveData} from './native-format';
 import type {SourcePart} from './cutover-pages';

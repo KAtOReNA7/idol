@@ -75,6 +75,7 @@ for (const input of Object.keys(result.metafile.inputs)) {
 }
 const recordStyle={source:'app/hearts2hearts-experience.css'};
 const recordStyleBytes=read(recordStyle.source);
+fs.writeFileSync(path.join(out,'review-hearts2hearts/hearts2hearts-experience.css'),recordStyleBytes);
 // Copy only the native Hearts2Hearts artwork, original portraits and fonts.
 const native = JSON.parse(read('data/hearts2hearts-artist.json'));
 const visual = JSON.parse(read('data/runtime/hearts2hearts-figma-assets.json'));

@@ -1,4 +1,5 @@
 'use client';
+import {editorialFilm} from './editorial-film';
 import {ArtistRosterMemberLink,returnToArtistRoster} from './artist-roster-link';
 import {OriginalPhotoLink} from './original-photo-link';
 import {artistMvHref, artistStageHref, reviewedEditorialWorkId} from '@/lib/idol/artist-mv-link';
@@ -9,24 +10,24 @@ import {MemberPublicCredits} from '@/components/public-work-credits';
 import {publicVideoCover} from '@/lib/idol/mv-public-media';
 import {ArtistInformation,ArtistHomeTimeline} from '@/components/artist-information';
 import {Home,Users,Disc3,Play,CalendarDays} from 'lucide-react';
-import {useEffect,useRef,useState,useSyncExternalStore,type MouseEvent} from 'react';
+import {useRef,useState,useSyncExternalStore,type MouseEvent} from 'react';
 import editorial from '../data/atheart-review-editorial.json';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
 import {PhotoSourceDisclosure} from './photo-source-disclosure';
 import {PhotoLightbox} from './photo-lightbox';
 import {ReliableImage,ImageRecoveryProvider,ImageRecoveryControls} from './reliable-image';
 import {useArtistScroll} from './use-artist-scroll';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '../lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {artistMemberUrl,artistWorkUrl} from '../lib/idol/artist-preview';
 import {safeArtistReturn} from '../lib/idol/artist-navigation';
 import {newArtistHistoryState} from '../lib/idol/timeline/history-state';
-import type {CatalogView} from '../lib/idol/types';
 import './atheart-artist.css';
 const path='/artists/atheart',groupId=editorial.group.id;
 const sections=[{key:'overview',label:'首页',Icon:Home},{key:'members',label:'成员',Icon:Users},{key:'works',label:'影像',Icon:Play},{key:'records',label:'音乐',Icon:Disc3},{key:'updates',label:'时间轴',Icon:CalendarDays}];
 const subscribe=(fn:()=>void)=>{window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};};
 type Video=typeof editorial.videos[number];
-function Picture({src,label,priority=false}:{src:string;label:string;priority?:boolean}){return <ReliableImage src={src} alt={label} identityKey={src} priority={priority} referrerPolicy="no-referrer" missing={<span className="ah-empty-image">图片尚未收录</span>} errorFallback={<span className="ah-empty-image">图片暂时无法加载</span>}/>;}
+function Picture({src,label,priority=false,fullPreview=false}:{src:string;label:string;priority?:boolean;fullPreview?:boolean}){return <ReliableImage src={src} style={fullPreview?{aspectRatio:'16/9',objectFit:'contain'}:undefined} alt={label} identityKey={src} priority={priority} referrerPolicy="no-referrer" missing={<span className="ah-empty-image">图片尚未收录</span>} errorFallback={<span className="ah-empty-image">图片暂时无法加载</span>}/>;}
 function Sources({urls}:{urls:(string|{url:string;label?:string})[]}){
  if(!urls.length)return null;
  return <details className="ah-source"><summary>资料与图片来源</summary>{urls.map((source,i)=>{
@@ -35,15 +36,14 @@ function Sources({urls}:{urls:(string|{url:string;label?:string})[]}){
   return <a key={url} href={url} target="_blank" rel="noopener noreferrer">{label??('来源 '+(i+1))} ↗</a>;
  })}</details>;
 }
-export default function AtheartArtist(){
+export default function AtheartArtist({initialSearch=''}:{initialSearch?:string}={}){
  const injected=useArtistTimelineHostOptions();
- const [fetched,setFetched]=useState<CatalogView|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=injected.catalog!==undefined?injected.catalog:fetched;
- const href=useSyncExternalStore(subscribe,()=>window.location.href,()=>injected.serverRoute??path);
+ const {data,loading:wait,error:failure,retry:retryCatalog}=useArtistRecords('atheart',injected,groupId);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
+ const href=useSyncExternalStore(subscribe,()=>window.location.href,()=>injected.serverRoute??(path+initialSearch));
  const params=new URL(href,'https://review.invalid').searchParams,section=params.get('section')??'overview',memberId=params.get('member'),releaseKey=params.get('release'),mediaKey=params.get('media'),format=params.get('format'),query=params.get('q')??'';
  const returnTo=safeArtistReturn(path+(params.size?'?'+params:''))??path;
  const remember=useArtistScroll(!!data||section==='members',href),searchRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{if(injected.catalog!==undefined)return;const abort=new AbortController();setLoading(true);setError('');void catalogReadWithDeadline(async signal=>{const r=await fetch('/api/catalog?artist=atheart&shape=display-v1',{headers:artistCatalogHeaders,signal,cache:'no-store'});if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('资料库暂时无法读取。');const c=await r.json() as CatalogView;if(c.scope?.type!=='artist'||c.scope.groupId!==groupId||!Array.isArray(c.members)||!Array.isArray(c.works)||!Array.isArray(c.ratings)||c.groups.filter(g=>g.id===groupId).length!==1)throw Error('暂时无法读取本团记录。');return c;},abort.signal).then(c=>{if(!abort.signal.aborted)setFetched(c);}).catch(e=>{if(!abort.signal.aborted)setError(e.message);}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});return()=>abort.abort();},[attempt,injected.catalog]);
  function sectionUrl(patch:Record<string,string|null>){
   const next=new URLSearchParams(params);
   for(const [key,value] of Object.entries(patch)){if(value)next.set(key,value);else next.delete(key);}
@@ -79,11 +79,9 @@ export default function AtheartArtist(){
  })}</div>;
  const linkedMemberWorks=member&&data?data.works.filter(w=>data.ratings.some(r=>r.memberIds.length===1&&r.memberIds[0]===member.id&&r.workIds.length===1&&r.workIds[0]===w.id)):[];
  const releaseVideos=release?editorial.videos.filter(v=>v.releaseKey===release.key):[];
- const wait=injected.loading??(injected.catalog!==undefined?false:loading),failure=injected.error??error;
- const retryCatalog=()=>injected.onRetry?injected.onRetry():setAttempt(value=>value+1);
  function videoDetail(video:Video){
   const source='https://www.youtube.com/watch?v='+video.videoId;
-  if (data && video.type === 'mv' && reviewedEditorialWorkId(groupId, video.videoId)) {
+  if (video.type === 'mv' && reviewedEditorialWorkId(groupId, video.videoId)) {
     const target = artistMvHref(data, groupId, source, sectionUrl({media:null}), video.workId);
     if (target) return <EditorialWorkHandoff href={target} title={video.title}/>;
   }
@@ -92,12 +90,12 @@ export default function AtheartArtist(){
    <div className="ah-video-title"><span>{video.chapter.toUpperCase()} / {video.type==='mv'?'音乐影像':'表演 / 现场'}</span><h1>{video.title}</h1></div>
    <div className="ah-video-detail">
     <div><OriginalPhotoLink className="ah-video-original" href={video.image} onOpen={src=>showImage(src,video.title+' · 发布者预览图')} aria-label={'查看'+video.title+'的预览原图'}>
-     <Picture src={publicVideoCover(video.videoId)?.src??video.image} label={video.title+' · '+video.chapter} priority/>
+     <Picture src={publicVideoCover(video.videoId)?.src??video.image} label={video.title+' · '+video.chapter} fullPreview={!!publicVideoCover(video.videoId)?.sourceCrop} priority/>
      <p className="ah-caption">发布者预览图 · 查看原图 ↗</p>
     </OriginalPhotoLink></div>
     <div>
      <p>{video.date?<time dateTime={video.date}>公开日期 {video.date}</time>:'公开日期未收录'}</p>
-     <EditorialVideoActions href={video.type==='mv'&&!data?null:watchHref(video)} source={source}
+     <EditorialVideoActions viewing={editorialFilm('atheart',video.key,source)} href={video.type==='mv'&&!data?null:watchHref(video)} source={source}
       sources={video.sources.map(url=>({url,label:url.startsWith('https://atheart.jp/')?'AtHeart 日本官网':'影像资料'}))}
       stage={video.type==='stage'} waiting={!data&&!!video.workId&&wait} failed={!data&&!!video.workId&&!!failure}
       retry={retryCatalog} remember={remember} buttonClass="ah-button" sourcesClass="ah-source"/>
@@ -105,7 +103,7 @@ export default function AtheartArtist(){
    </div>
   </section>;
  }
- return <ImageRecoveryProvider><div className="atheart-artist"><a className="ah-skip" href="#ah-content">跳到内容</a><header className="ah-header"><div className="ah-brandbar"><button className="ah-brand" onClick={()=>select('overview')} aria-label="AtHeart 首页"><img src={editorial.logo} alt="AtHeart"/></button><a className="ah-home-link" href="/?view=groups">团体索引 ↗</a></div><nav aria-label="AtHeart 导航">{sections.map(({key,label,Icon})=><button key={key} aria-current={section===key?'page':undefined} onClick={()=>select(key)}><Icon size={20} strokeWidth={1.7}/><span>{label}</span></button>)}</nav></header>
+ return <ImageRecoveryProvider><div className="atheart-artist"><a className="ah-skip" href="#ah-content">跳到内容</a><header className="ah-header"><div className="ah-brandbar"><button className="ah-brand" onClick={()=>select('overview')} aria-label="AtHeart 首页"><img src={editorial.logo} width={1000} height={248} alt="AtHeart"/></button><a className="ah-home-link" href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 ↗</a></div><nav aria-label="AtHeart 导航">{sections.map(({key,label,Icon})=><button key={key} aria-current={section===key?'page':undefined} onClick={()=>select(key)}><Icon size={20} strokeWidth={1.7}/><span>{label}</span></button>)}</nav></header>
  <main id="ah-content" tabIndex={-1}>
  {section==='overview'&&!memberId&&!releaseKey&&!mediaKey&&<>
 <section className="ah-hero"><h1 className="ah-sr-only">AtHeart · 成员、音乐与手帐</h1><figure><OriginalPhotoLink className="ah-hero-art" href={editorial.hero} onOpen={src=>showImage(src,'AtHeart · 日本官网团体主图')} aria-label="查看 AtHeart 团照原图"><Picture src={editorial.hero} label="AtHeart · 日本官网团体主图" priority/></OriginalPhotoLink><figcaption><span>AtHeart（앳하트） · TITAN CONTENT</span><OriginalPhotoLink className="ah-hero-original" href={editorial.hero} onOpen={src=>showImage(src,'AtHeart · 官网团体主图')}>查看原图 ↗</OriginalPhotoLink></figcaption></figure><div className="ah-intro"><p data-home-introduction="atheart"><span className="group-intro-label">团体介绍</span>AtHeart 是 TITAN CONTENT 推出的女团，<br/>于 2025 年 8 月 13 日以首张 EP《Plot Twist》出道。</p><button className="ah-button" onClick={()=>select('records')}>探索音乐 ↗</button></div></section>
@@ -124,7 +122,7 @@ export default function AtheartArtist(){
         <p>AtHeart 日本官网成员资料中的 {member.stageName} 肖像。拍摄日期未注明。</p>
         <a href={member.portraitSourceUrl} target="_blank" rel="noopener noreferrer">AtHeart 日本官网 ↗</a>
       </PhotoSourceDisclosure>
-    </div></div><div className="ah-heading"><h2>IN THE FRAME<span>已有作品关联</span></h2></div>{linkedMemberWorks.length?<div className="ah-linked" data-member-module="works">{linkedMemberWorks.map(w=><a key={w.id} href={artistWorkUrl(w,false,returnTo)}><strong>{w.song||w.name}</strong><span>打开已有作品记录 ↗</span></a>)}</div>:<p>尚无可显示的已有作品关联。</p>}
+    </div></div><div className="ah-heading"><h2>IN THE FRAME<span>已有作品关联</span></h2></div>{linkedMemberWorks.length?<div className="ah-linked" data-member-module="works">{linkedMemberWorks.map(w=><a key={w.id} href={artistWorkUrl(w,false,returnTo)}><strong>{w.song||w.name}</strong><span>打开已有作品记录 ↗</span></a>)}</div>:data&&!wait&&!failure&&<p>暂未收录关联作品。</p>}
 
 {data&&<MemberPublicCredits memberId={member.id} data={data} renderLink={(work,label)=><a href={artistWorkUrl(work,false,returnTo)}>{label}</a>}/>}
 <ScopedMemberCareerFacts data={data} memberId={member.id} groupId="rec28ldfRTiEaV" part="history"/>
@@ -141,5 +139,5 @@ export default function AtheartArtist(){
  {section==='updates'&&<><div className="ah-page-title"><h1>TIMELINE</h1></div><ArtistTimelineHost groupId={groupId} catalog={data}/></>}
  </section>}
  {!mediaKey&&wait&&<p className="ah-data-status" role="status">正在读取已有手帐关联…</p>}{!mediaKey&&failure&&<div className="ah-data-status" role="alert">{failure} <button onClick={retryCatalog}>重新读取</button></div>}
- </main><footer className="ah-footer"><button className="ah-brand" onClick={()=>select('overview')}><img src={editorial.logo} alt="AtHeart"/></button><p>STAGE · 私人观看与评分手帐</p><button onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>回到页首 ↑</button></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
+ </main><footer className="ah-footer"><button className="ah-brand" onClick={()=>select('overview')}><img src={editorial.logo} width={1000} height={248} alt="AtHeart"/></button><p>STAGE · 私人观看与评分手帐</p><button onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>回到页首 ↑</button></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
 }

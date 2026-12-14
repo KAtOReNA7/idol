@@ -5,6 +5,7 @@ import {hash} from './hash';
 import {nativeDb,ownControl,nativeRow,nativeSchema,assertSourceUnchanged} from './native-storage';
 import {nativeRevision} from './native-save';
 import {nativeKey} from './native-format';
+import {checkPersonalRelationScores} from './relation-personal-scores';
 const batch='reviewed-five-relations-20261018';
 export const relationPairs=Object.freeze([
  {memberId:'recvxAPQCFxj17',workId:'recvxIZdeZTQpQ',videoId:'l9CZykYZkOQ',memberName:'Manon',song:'Touch'},
@@ -26,19 +27,20 @@ async function inspect(userId:string){
  const matches=ratings.filter(r=>{const raw=JSON.parse(r.fields_json);return asIds(raw[F.ratings.members]).includes(p.memberId)&&asIds(raw[F.ratings.works]).includes(p.workId);});
  if(matches.length>1||matches.some(r=>{const raw=JSON.parse(r.fields_json);return asIds(raw[F.ratings.members]).length!==1||asIds(raw[F.ratings.works]).length!==1;}))fail('RELATION_AMBIGUOUS','已有重复或多成员关联，未新增。');
  pairs.push({...p,recordId:matches[0]?.record_id??null,revision:matches[0]?.revision??null});}
+ const personalGuard=await checkPersonalRelationScores(userId,snapshot,pairs);
  await assertSourceUnchanged(userId,c);
  const token=await hash({batch,snapshot,epoch:c.epoch,generation:generation.generation,schemas,guards:guards.map(r=>[r.key,r.revision,r.fields_json]),ratings});
- return {c,snapshot,generation:generation.generation,schemas,guards,ratings,pairs,token};
+ return {c,snapshot,generation:generation.generation,schemas,guards,ratings,pairs,token,personalGuard};
 }
 export async function relationPreview(userId:string){const s=await inspect(userId);return {batch,token:s.token,pairs:s.pairs,missing:s.pairs.filter(p=>!p.recordId).length};}
 async function settled(userId:string,operationId:string,requestHash:string){
- const db=nativeDb(),j=await db.prepare('SELECT user_id,request_hash,status,result_json FROM idol_saves WHERE id=?').bind(operationId).first<any>();if(!j)return null;
+ const db=nativeDb(),j=await db.prepare('SELECT user_id,request_hash,status,result_json FROM idol_saves WHERE id=?').bind(operationId).first<{user_id:string;request_hash:string;status:string;result_json:string|null}>();if(!j)return null;
  if(j.user_id!==userId||j.request_hash!==requestHash)fail('IDEMPOTENCY_CONFLICT','同一次操作内容不同，未重复处理。');if(j.status!=='done'||!j.result_json)fail('SAVE_UNRESOLVED','上次操作尚未确认。');
  const r=JSON.parse(j.result_json),c=await ownControl(userId);if(c?.active_snapshot!==r.snapshot)fail('STORAGE_CHANGING','资料来源已变化，请重新核对。');
  for(const p of r.pairs){const row=await nativeRow(r.snapshot,'ratings',p.recordId),raw=JSON.parse(row.fields_json);if(JSON.stringify(asIds(raw[F.ratings.members]))!==JSON.stringify([p.memberId])||JSON.stringify(asIds(raw[F.ratings.works]))!==JSON.stringify([p.workId]))fail('RELATION_TARGET_CHANGED','已创建关联发生变化，未重新创建。');}
  return r;
 }
-export async function applyRelations(userId:string,input:any){
+export async function applyRelations(userId:string,input:Record<string,unknown>|null){
  if(!input||Object.keys(input).sort().join(',')!=='operationId,token'||typeof input.operationId!=='string'||!/^[a-f0-9-]{36}$/.test(input.operationId)||typeof input.token!=='string'||!/^[a-f0-9]{64}$/.test(input.token))throw new AppError('INVALID_RELATION_OPERATION','关联操作无效。',400);
  await ownControl(userId);const {operationId,token}=input,requestHash=await hash({batch,token});const prior=await settled(userId,operationId,requestHash);if(prior)return prior;
  const s=await inspect(userId);if(token!==s.token)fail('EDIT_CONFLICT','资料刚刚更新，请重新预览。');if(s.pairs.some(p=>p.recordId))fail('RELATION_ALREADY_PRESENT','已有部分或全部关联，请核对当前结果，未新增。');
@@ -55,7 +57,8 @@ export async function applyRelations(userId:string,input:any){
  AND (SELECT count(*) FROM idol_native_records WHERE snapshot_id=? AND table_key='ratings')=?
  AND NOT EXISTS(SELECT 1 FROM json_each(?) g LEFT JOIN idol_native_records r ON r.key=json_extract(g.value,'$.key') WHERE r.revision IS NOT json_extract(g.value,'$.revision'))
  AND NOT EXISTS(SELECT 1 FROM idol_native_records WHERE record_id IN (SELECT value FROM json_each(?)))
- AND NOT EXISTS(SELECT 1 FROM idol_saves WHERE user_id=? AND json_extract(patch_json,'$.relationBatch')=?)`).bind(operationId,userId,rows[0].recordId,requestHash,JSON.stringify({absent:true,snapshot:s.snapshot,epoch:s.c.epoch,pairs:s.pairs}),JSON.stringify({relationBatch:batch,origin:'native',action:'create-empty-relations',pairs:rows.map(p=>({recordId:p.recordId,fields:p.raw,videoId:p.videoId})),reviewedEvidenceSha256:'591e14ff5a2fa21de0f47e201885021802b0a65c2fb2c949f5df60db6e98753b',approvalMessageId:'Sentinel_5424410f55d48191a46860c0d0d8ef14'}),JSON.stringify(result),now,now,userId,s.snapshot,s.c.epoch,userId,s.generation,JSON.stringify(guards),JSON.stringify(s.schemas),s.snapshot,s.ratings.length,JSON.stringify(ratingGuards),JSON.stringify(rows.map(p=>p.recordId)),userId,batch)];
+ AND ${s.personalGuard.condition}
+ AND NOT EXISTS(SELECT 1 FROM idol_saves WHERE user_id=? AND json_extract(patch_json,'$.relationBatch')=?)`).bind(operationId,userId,rows[0].recordId,requestHash,JSON.stringify({absent:true,snapshot:s.snapshot,epoch:s.c.epoch,pairs:s.pairs}),JSON.stringify({relationBatch:batch,origin:'native',action:'create-empty-relations',pairs:rows.map(p=>({recordId:p.recordId,fields:p.raw,videoId:p.videoId})),reviewedEvidenceSha256:'591e14ff5a2fa21de0f47e201885021802b0a65c2fb2c949f5df60db6e98753b',approvalMessageId:'Sentinel_5424410f55d48191a46860c0d0d8ef14'}),JSON.stringify(result),now,now,userId,s.snapshot,s.c.epoch,userId,s.generation,JSON.stringify(guards),JSON.stringify(s.schemas),s.snapshot,s.ratings.length,JSON.stringify(ratingGuards),JSON.stringify(rows.map(p=>p.recordId)),...s.personalGuard.args,userId,batch)];
  for(const r of rows)statements.push(db.prepare(`INSERT INTO idol_native_records (key,snapshot_id,table_key,record_id,fields_json,revision,version,updated_at,source_order) SELECT ?,?,'ratings',?,?,?,1,?,(SELECT coalesce(max(source_order),-1)+1 FROM idol_native_records WHERE snapshot_id=? AND table_key='ratings') WHERE ${gate}`).bind(nativeKey(s.snapshot,'ratings',r.recordId),s.snapshot,r.recordId,JSON.stringify(r.raw),r.revision,now,s.snapshot,...gateArgs));
  statements.push(db.prepare(`UPDATE idol_catalog_state SET generation=generation+1,snapshot_id=NULL,checksum=NULL,part_count=NULL,captured_at=NULL WHERE user_id=? AND ${gate}`).bind(userId,...gateArgs));
  try{await db.batch(statements);}catch(e){const done=await settled(userId,operationId,requestHash);if(done)return done;throw e;}

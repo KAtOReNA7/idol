@@ -11,10 +11,10 @@ import {MemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
 import {memberChineseName,memberDisplayName} from '@/lib/idol/member-display-name';
-import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps} from 'react';
-import {readArtistCatalog} from '@/lib/idol/catalog-read-deadline';
+import {useMemo,useState,useSyncExternalStore,type ComponentProps} from 'react';
+import {useArtistCollectionCatalog} from '@/components/use-artist-page-catalog';
 import {ArrowLeft,ArrowUpRight,ImageIcon,Play,Search} from 'lucide-react';
-import type {CatalogView as Catalog,Member,Photo,Work} from '@/lib/idol/types';
+import type {Member,Work} from '@/lib/idol/types';
 import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkRows,artistWorkUrl,artistWorkScoreLabel,artistSalesTotals,type ArtistSection} from '@/lib/idol/artist-preview';
 import {MvPhotoReference} from '@/components/mv-photo-reference';
 import {MvIdentityPhoto} from '@/components/mv-identity-photo';
@@ -44,7 +44,6 @@ const path='/artists/kiiikiii';
 const sections:[ArtistSection,string][]=[['overview','概览'],['works','作品与舞台'],['members','成员'],['updates','大事时间轴'],['records','发行与成绩']];
 const queues=[['all','全部作品'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']];
 const number=(v:number|null)=>v===null?'待评':v.toFixed(1);
-const media=(p:Photo)=>`/api/media?table=${p.table}&record=${p.recordId}&index=${p.index}`;
 const external=(url:string)=>safeGroupLink(url)??undefined;
 function subscribe(fn:()=>void){window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};}
 function A({href,children,...props}:ComponentProps<'a'>){return href?<a href={href} {...props}>{children}</a>:<span>{children}</span>;}
@@ -89,26 +88,12 @@ function WorkCard({work,returnTo}:{work:Work;returnTo:string}){
  const id=videoId(work.url),poster=approvedVideoPoster(work.id,id,'mv');
  return <article className="kk-work"><A href={artistWorkUrl(work,false,returnTo)}><div className="kk-work-thumb">{<ReliableImage src={poster?.src??(id?(publicVideoCover(id)?.src??`https://i.ytimg.com/vi/${id}/hqdefault.jpg`):null)} identityKey={'work:'+work.id} alt={`${work.song||work.name} · ${poster?.label??'视频封面'}`} referrerPolicy="no-referrer" fallback={<div className="kk-text-cover"><strong>{work.song||work.name}</strong><Play size={24}/></div>}/>}</div>{poster&&<small className="kk-poster-caption">{poster.label}</small>}<h3>{work.song||work.name}</h3><p>{[work.releaseDate,work.version||work.videoType].filter(Boolean).join(' · ')}</p><span className="kk-score">我的{work.videoType==='官方MV'?' MV':'作品'}分 <b>{artistWorkScoreLabel(work.score)}{work.score===null?'':' / 10'}</b></span></A><div className="kk-work-actions"><A className="kk-button" href={artistWorkUrl(work,false,returnTo)}><Play size={13}/>观看与评分</A>{!!(work.stage||work.stageSupplement?.alternatives.length)&&<A className="kk-button" href={artistWorkUrl(work,true,returnTo)}>{work.stage?'看舞台':'其他现场'}<ArrowUpRight size={12}/></A>}</div></article>;
 }
-export default function KiiikiiiArtist({content,debutEdition}:{content:KiiikiiiContent;debutEdition?:RecognitionEdition}){
+export default function KiiikiiiArtist({initialSearch='',content,debutEdition}:{initialSearch?:string;content:KiiikiiiContent;debutEdition?:RecognitionEdition}){
  const selectDebutPortrait=useMemo(()=>createRecognitionSelector(debutEdition?[debutEdition]:[]),[debutEdition]);
  const timelineHostOptions=useArtistTimelineHostOptions();
- const [fetchedData,setData]=useState<Catalog|null>(null),[fetchedError,setError]=useState(''),[fetchedLoading,setLoading]=useState(true),[year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=timelineHostOptions.catalog!==undefined?timelineHostOptions.catalog:fetchedData,loading=timelineHostOptions.loading??(timelineHostOptions.catalog!==undefined?false:fetchedLoading),error=timelineHostOptions.error??fetchedError;
- const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??path),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
- const loadSequence=useRef(0),loadAbort=useRef<AbortController|null>(null);
- const load=useCallback(async()=>{
-  if(timelineHostOptions.catalog!==undefined)return;
-  const sequence=++loadSequence.current;
-  loadAbort.current?.abort();
-  const controller=new AbortController();loadAbort.current=controller;
-  setLoading(true);setError('');
-  try{const d=await readArtistCatalog('kiiikiii', controller.signal);if(sequence===loadSequence.current)setData(d);}
-  catch(e){if(sequence===loadSequence.current&&!controller.signal.aborted)setError((e as Error).message);}
-  finally{if(sequence===loadSequence.current){setLoading(false);loadAbort.current=null;}}
- },[timelineHostOptions.catalog]);
- const cancelLoad=useCallback(()=>{loadSequence.current++;loadAbort.current?.abort();loadAbort.current=null;},[]);
- useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(active)void load();});return()=>{active=false;cancelLoad();};},[load,cancelLoad]);
- function retry(){if(timelineHostOptions.onRetry){timelineHostOptions.onRetry();return;}void load();}
+ const {data,loading,error,retry}=useArtistCollectionCatalog('kiiikiii',timelineHostOptions);
+ const [year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
+ const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??(path+initialSearch)),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
  // Align after the new section renders, so the previous layout cannot retain the scroll position.
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){rememberScroll();window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',artistRouteUrl({...route,...patch},path));window.dispatchEvent(new Event('artist-location-change'));if(!replace)window.requestAnimationFrame(()=>document.getElementById('artist-content')?.scrollIntoView({block:'start'}));}
  const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]);
@@ -129,14 +114,13 @@ export default function KiiikiiiArtist({content,debutEdition}:{content:KiiikiiiC
  const releaseWorks=(releaseId:string)=>collection?.works.filter(w=>(content.releaseVideoIds[releaseId]??[]).includes(videoId(w.url)??''))??[];
  const visual=(m:Member)=>content.memberVisuals[m.stageName];
  function roster(){return <><div className="kk-roster">{shownMembers.map(m=><button key={m.id} data-artist-member-trigger={m.id} onClick={()=>navigate({section:'members',member:m.id})}>{route.section==='members'&&<span className="kk-member-number">MEMBER {String(members.indexOf(m)+1).padStart(2,'0')}</span>}<span className="kk-portrait-frame"><Picture identityKey={'member:'+m.id} src={visual(m)?.image} alt={m.stageName+' · '+content.portraitSet.label} missingLabel="成员照暂缺"/></span><strong><span className="member-display-name">{memberDisplayName(m).replace(' · ',' / ')}</span></strong>{route.section==='members'&&m.status&&<small>{m.status}</small>}</button>)}</div><p className="kk-credit">{publicCustomArtistCaption(content.portraitSet.label,content.portraitSet.date)}</p></>;}
- function social(){return <section className="kk-social" aria-label="官方账号与粉丝数">{content.social.map(s=><A href={external(s.url)} key={s.platform} target="_blank" rel="noopener noreferrer"><small>{s.platform}<ArrowUpRight size={14}/></small><strong>{s.display?.replace(/\s*(?:粉丝|订阅|followers?|subscribers?)\s*$/i,'').trim()||'暂无公开数字'}</strong><span>{s.metric} · {s.handle} · {s.observedAt.slice(0,10)}</span></A>)}</section>;}
  function news(){return <div className="kk-news">{content.updates.map(u=><A key={u.id} href={external(u.url)} target="_blank" rel="noopener noreferrer"><div className="kk-news-image">{u.image?<Picture identityKey={'news:'+u.id} src={u.image} alt={u.title}/>:<strong>{u.title}</strong>}</div><time>{publicCustomArtistText(u.date)} · {u.publisher}</time><h3>{u.title}</h3><p>{publicCustomArtistText(u.summary)}</p><span>查看官方发行<ArrowUpRight size={13}/></span></A>)}</div>;}
  function renderTimeline(){return <ArtistTimelineHost groupId={content.groupId} catalog={data} background={<>{news()}{collectionFeature()}</>} loading={loading} error={error} onRetry={retry}/>;}
  function taste(){return collection&&<div className="kk-taste"><button onClick={()=>navigate({section:'works',queue:'tonight',member:null,search:''})}><small>接着发现</small><strong>{collection.pending.length} 支待看</strong><ArrowUpRight size={16}/></button><div><small>我的作品均分</small><strong>{number(collection.mv.mean)}</strong><span>{collection.mv.count} 支已评</span></div><div><small>我的舞台均分</small><strong>{number(collection.stage.mean)}</strong><span>{collection.stage.count} 支已评</span></div></div>;}
  function collectionFeature(){return <div className="kk-release-feature">{featured.map(r=><article key={r.id}>{releaseWorks(r.id).map(w=><div className="kk-release-song" key={w.id}><strong>{w.videoType||'作品'} · {w.song||w.name}</strong><span className="kk-score">我的{w.videoType==='官方MV'?' MV':'作品'}分 <b>{artistWorkScoreLabel(w.score)}{w.score===null?'':' / 10'}</b></span><A className="kk-button" href={artistWorkUrl(w,false,returnTo)}>观看与评分<ArrowUpRight size={13}/></A></div>)}<A href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="kk-album-cover">{r.image?<Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/>:<strong>{r.title}</strong>}</div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>{!releaseWorks(r.id).length&&<A className="kk-button" href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer">发行介绍<ArrowUpRight size={13}/></A>}</article>)}</div>;}
  function releasePage(){
   if(releaseId&&!selectedRelease)return <div className="kk-empty"><h1>未找到这张发行</h1><A className="kk-button" href={releaseListUrl}>查看全部发行</A></div>;
-  if(selectedRelease){const videos=releaseWorks(selectedRelease.id);return <><A className="kk-back" href={releaseListUrl}><ArrowLeft size={15}/>发行目录</A><section className="kk-release-detail"><button className="kk-cover-zoom" aria-label={'查看 '+selectedRelease.title+' 发行封面'} aria-haspopup="dialog" onClick={()=>selectedRelease.image&&setLightbox({src:selectedRelease.image,label:selectedRelease.title+' · 发行封面'})}><Picture src={selectedRelease.image} alt={selectedRelease.title+' 发行封面'} priority/></button><div><small className="kk-eyebrow">KiiiKiii / RELEASE</small><h1>{selectedRelease.title}</h1><p>{selectedRelease.date} · {selectedRelease.type}</p><A className="kk-button" href={external(selectedRelease.sourceUrl)} target="_blank" rel="noopener noreferrer">官方发行页<ArrowUpRight size={14}/></A></div></section><section><Heading label="WATCH / 相关影像" title="PLAY THIS RELEASE"/><p className="kk-scope">发行日与视频公开日分别展示。</p><div className="kk-work-grid">{videos.map(w=><WorkCard key={w.id} work={w} returnTo={releaseUrl(selectedRelease.id)}/>)}</div>{!videos.length&&<p className="kk-empty">尚未收录这张发行的相关影像。可前往官方发行页了解作品。</p>}</section></>;}
+  if(selectedRelease){const videos=releaseWorks(selectedRelease.id);return <><A className="kk-back" href={releaseListUrl}><ArrowLeft size={15}/>发行目录</A><section className="kk-release-detail"><button className="kk-cover-zoom" aria-label={'查看 '+selectedRelease.title+' 发行封面'} aria-haspopup="dialog" onClick={()=>selectedRelease.image&&setLightbox({src:selectedRelease.image,label:selectedRelease.title+' · 发行封面'})}><Picture src={selectedRelease.image} alt={selectedRelease.title+' 发行封面'} priority/></button><div><small className="kk-eyebrow">KiiiKiii / RELEASE</small><h1>{selectedRelease.title}</h1><p>{selectedRelease.date} · {selectedRelease.type}</p><A className="kk-button" href={external(selectedRelease.sourceUrl)} target="_blank" rel="noopener noreferrer">官方发行页<ArrowUpRight size={14}/></A></div></section><section><Heading label="WATCH / 相关影像" title="PLAY THIS RELEASE"/><div className="kk-work-grid">{videos.map(w=><WorkCard key={w.id} work={w} returnTo={releaseUrl(selectedRelease.id)}/>)}</div>{!videos.length&&<p className="kk-empty">尚未收录这张发行的相关影像。可前往官方发行页了解作品。</p>}</section></>;}
   return <><section><Heading label="DISCOGRAPHY / 官方发行目录" title="THE RELEASE SELECT"/><p className="kk-scope">{publicCustomArtistText(content.releaseCoverage.scope)}</p><div className="kk-work-tools"><label><Search size={17}/><input aria-label="搜索发行" placeholder="发行名、类型或年份" value={route.search} onChange={e=>navigate({search:e.target.value},true)}/></label></div><p className="kk-result-count" role="status">{shownReleases.length} 张发行</p><div className="kk-discography">{shownReleases.map(r=><A data-artist-release-trigger={r.id} key={r.id} href={releaseUrl(r.id)}><div className="kk-album-cover"><Picture src={r.image} alt={r.title+' 发行封面'}/></div><time>{r.date}</time><h3>{r.title}</h3><p>{r.type}</p><span>发行详情 ↗</span></A>)}</div>{!shownReleases.length&&<div className="kk-empty"><p>没有符合条件的发行。</p><button className="kk-button" onClick={()=>navigate({search:''},true)}>查看全部发行</button></div>}</section><section><Heading label="RECORDS / 销量与音乐节目" title="THE SCOREBOARD"/>{records()}</section></>;
  }
  function records(compact=false){

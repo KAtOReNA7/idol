@@ -48,12 +48,14 @@ async function target(c:StorageControl&{active_snapshot:string},a:Candidate,read
  if(isAppend(a))for(const table of ['ratings','works','members']){const schemaRow=await reads.schemaRow(c.active_snapshot+':'+table);if(!schemaRow)fail('SCHEMA_CHANGED','资料格式已变化，请重新核对。');schemas.push(schemaRow!);}
  return {row,work,member,raw,photos,schemas};
 }
+type PhotoReference={file_token?:unknown}|null;
+type PhotoMediaRow={snapshot_id:string;file_token:string;status:string;object_key:string;sha256:string;byte_length:number;content_type:string};
 type PreservedPhotoState={mode:'append-look-preserve-reference';photoDigest:string;photos:unknown[];objects:{key:string;fileToken:string;objectKey:string;sha256:string;byteLength:number;contentType:string}[]};
-async function preservedPhotos(snapshotId:string,photos:any[]):Promise<PreservedPhotoState>{
+async function preservedPhotos(snapshotId:string,photos:PhotoReference[]):Promise<PreservedPhotoState>{
  const objects:PreservedPhotoState['objects']=[];
  for(const photo of photos){
   if(!photo||typeof photo.file_token!=='string')fail('PHOTO_REFERENCE_UNAVAILABLE','原图标识不完整，未加入新图。');
-  const key=mediaKey(snapshotId,photo.file_token),m=await nativeDb().prepare('SELECT * FROM idol_native_media WHERE key=?').bind(key).first<any>();
+  const key=mediaKey(snapshotId,photo.file_token),m=await nativeDb().prepare('SELECT * FROM idol_native_media WHERE key=?').bind(key).first<PhotoMediaRow>();
   if(!m||m.snapshot_id!==snapshotId||m.file_token!==photo.file_token||m.status!=='complete'||!m.object_key||!/^[a-f0-9]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.byte_length))fail('PHOTO_REFERENCE_UNAVAILABLE','原图尚未完整备份，未加入新图。');
   const object=await files().get(m.object_key);if(!object)fail('PHOTO_REFERENCE_UNAVAILABLE','原图暂时无法读取，未加入新图。');
   if(object.size!==m.byte_length){await object.body.cancel();fail('PHOTO_REFERENCE_UNAVAILABLE','原图备份大小不一致，未加入新图。');}
@@ -62,7 +64,7 @@ async function preservedPhotos(snapshotId:string,photos:any[]):Promise<Preserved
  }
  return {mode:'append-look-preserve-reference',photoDigest:await hash(photos),photos,objects};
 }
-async function assertPreserved(j:Job,photos:any[]){
+async function assertPreserved(j:Job,photos:PhotoReference[]){
  let saved:PreservedPhotoState;try{saved=JSON.parse(j.before_json??'null');}catch{fail('PHOTO_REFERENCE_CHANGED','原图核验记录无效，请重新核对。');}
  if(!saved!||saved.mode!=='append-look-preserve-reference'||saved.photoDigest!==await hash(photos))fail('PHOTO_REFERENCE_CHANGED','原图列表已变化，未加入新图。');
  const current=await preservedPhotos(j.snapshot_id,photos);
@@ -75,7 +77,7 @@ export async function photoImportOptions(userId:string){const c=await control(us
  options.push({id:a.id,memberName:a.memberName,song:a.song,version:a.version,sourceUrl:a.sourcePageUrl,sourceName:'sourceName' in a && typeof a.sourceName==='string'?a.sourceName:'Vogue Singapore',kindLabel:a.kind==='mv_still'?'本 MV 截图':'MV 同造型照片',fileName:a.fileName,sha256:a.sha256,byteLength:a.byteLength,width:a.width,height:a.height,state,message,revision,operationId:job?.id??null,workUrl:'/?view=works&work='+encodeURIComponent(a.workId),...(job?.status==='done'?{downloadUrl:'/api/manage/photos?download='+encodeURIComponent(job.id)}:{})});}
  await assertSourceUnchanged(userId,c);return {ready:true,batch:approved.version,candidates:options};
 }
-export async function preparePhotoImport(userId:string,input:any){
+export async function preparePhotoImport(userId:string,input:Record<string,unknown>|null){
  if(!input||Object.keys(input).sort().join(',')!=='candidateId,operationId,revision'||typeof input.candidateId!=='string'||typeof input.revision!=='string'||!/^[a-f0-9]{64}$/.test(input.revision))fail('INVALID_PHOTO_OPERATION','图片准备内容无效。',400);
  const operationId=id(input.operationId),a=candidate(input.candidateId),c=await control(userId),db=nativeDb(),candidateDigest=await candidateHash(a),requestHash=await hash({candidateHash:candidateDigest,revision:input.revision});
  assertCandidateOwner(a,userId,c);const budget=photoRegistryBudget(candidates());
@@ -116,7 +118,7 @@ export async function uploadPhotoImport(userId:string,operationId:string,bytes:U
  // Read current values AFTER upload. Concurrent personal scores are kept, never
  // copied from the earlier prepare snapshot. The atomic CAS still rejects a
  // change between this fresh read and the commit itself.
- const t=await target(fresh,a),db=nativeDb(),existing=await db.prepare('SELECT * FROM idol_native_media WHERE key=?').bind(mediaKey(j.snapshot_id,j.file_token)).first<any>();
+ const t=await target(fresh,a),db=nativeDb(),existing=await db.prepare('SELECT * FROM idol_native_media WHERE key=?').bind(mediaKey(j.snapshot_id,j.file_token)).first<PhotoMediaRow>();
  if(isAppend(a))await assertPreserved(j,t.photos);
  if(existing&&(existing.snapshot_id!==j.snapshot_id||existing.file_token!==j.file_token||existing.status!=='complete'||existing.object_key!==j.object_key||existing.sha256!==a.sha256||existing.byte_length!==a.byteLength||existing.content_type!==a.mime))fail('PHOTO_STORED_MISMATCH','已有图片索引不一致，已停止处理。');
  const attachment={file_token:j.file_token,name:a.fileName,size:a.byteLength,type:a.mime,source_kind:a.kind,source_url:a.sourcePageUrl,source_image_url:a.sourceImageUrl,source_credit:a.sourceCredit,exact_video_id:a.videoId,member_id:a.memberId,work_id:a.workId,timestamp_seconds:a.timestampSeconds,source_checked_at:a.verifiedAt,...(isAppend(a)?{candidate_id:a.id,candidate_version:a.candidateVersion,evidence_id:a.evidenceId,width:a.width,height:a.height,...(a.identityBasis==='source_named'?{}:{identity_confirmation_message_id:a.ownerConfirmationMessageId})}:{} )};

@@ -51,7 +51,7 @@ function subscribe(listener:()=>void) {
   return ()=>{window.removeEventListener('popstate',listener);window.removeEventListener('artist-location-change',listener);};
 }
 
-export function ArtistTimelineHost({groupId,catalog,background,loading=false,error='',onRetry,styleReady=true,showTitle=false,releaseTargets,onRelease,recordHref}:{recordHref?:ArtistTimelineProps['recordHref'];releaseTargets?:ArtistTimelineProps['releaseTargets'];onRelease?:(request:{eventId:string;releaseId:string;returnTo:string},beforeLeave:()=>boolean)=>void;groupId:string;catalog:CatalogView|null;background?:ReactNode;loading?:boolean;error?:string;onRetry?:()=>void;styleReady?:boolean;showTitle?:boolean}) {
+export function ArtistTimelineHost({groupId,catalog,loading=false,error='',onRetry,styleReady=true,showTitle=false,releaseTargets,onRelease,recordHref}:{recordHref?:ArtistTimelineProps['recordHref'];releaseTargets?:ArtistTimelineProps['releaseTargets'];onRelease?:(request:{eventId:string;releaseId:string;returnTo:string},beforeLeave:()=>boolean)=>void;groupId:string;catalog:CatalogView|null;background?:ReactNode;loading?:boolean;error?:string;onRetry?:()=>void;styleReady?:boolean;showTitle?:boolean}) {
   const options=useArtistTimelineHostOptions();
   const groups=options.groups??registry51;
   const data=options.catalog!==undefined?options.catalog:catalog;
@@ -78,7 +78,7 @@ export function ArtistTimelineHost({groupId,catalog,background,loading=false,err
     const timer=setInterval(check,250);
     document.addEventListener('load',check,true);
     return()=>{clearInterval(timer);document.removeEventListener('load',check,true);};
-  },[routeKey]);
+  },[routeKey,rootRef]);
   const memberLabels=useMemo(()=>Object.fromEntries((data?.members??[]).map(member=>[member.id,memberChineseName({...member,groupIds:[...member.groupIds,...(member.formerGroupIds??[])]})||memberDisplayName(member)])),[data]);
   const workLabels=useMemo(()=>Object.fromEntries((data?.works??[]).map(work=>[work.id,work.song||work.name])),[data]);
   function navigate(kind:'member'|'work',targetId:string,eventId:string) {

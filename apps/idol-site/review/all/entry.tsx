@@ -3,6 +3,7 @@ import App from '../../app/page';
 import {PublicAccessProvider} from '../../components/public-access';
 import {ArtistTimelineHostProvider} from '../../components/artist-timeline-host';
 import {timelineRecordUrl} from '../../lib/idol/timeline/navigation';
+import {routeUrl} from '../../lib/idol/journey';
 import {createReviewFetch} from './read-only-fetch.mjs';
 // Build-only allowlisted modules; raw snapshots never enter the browser graph.
 // @ts-expect-error Supplied by the review builder.
@@ -26,6 +27,6 @@ createRoot(document.getElementById('root')!).render(<PublicAccessProvider canEdi
  <ArtistTimelineHostProvider value={{catalog,inputs:payload.timelines,loading:false,error:'',serverRoute:path,navigate:(request,beforeLeave)=>{
   const url=timelineRecordUrl(request);if(url&&request.returnTo===location.pathname+location.search&&beforeLeave())location.assign(url);
  }}}>
-  {Page?<Page/>:path==='/'?<App/>:<main><h1>未找到这个团体</h1><a href="/?view=groups">返回团体索引</a></main>}
+  {Page?<Page/>:path==='/'?<App/>:<main><h1>未找到这个团体</h1><a href={routeUrl({nav:'groups',work:null,member:null,video:'mv'})}>返回团体索引</a></main>}
  </ArtistTimelineHostProvider>
 </PublicAccessProvider>);

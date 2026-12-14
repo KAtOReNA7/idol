@@ -7,7 +7,7 @@ import {MemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {memberAffiliationLabel,supportsHistoricalRoster,historicalRosterMembers} from '@/lib/idol/member-affiliation';
 import {catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
-import {useEffect,useMemo,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
+import {useEffect,useMemo,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {ArrowLeft,ArrowUpRight,ImageIcon,Play,Search} from 'lucide-react';
 import type {CatalogView,Member,Photo,Work} from '@/lib/idol/types';
 import type {CandidateContent,CandidateComposition} from '@/lib/idol/candidate/types';

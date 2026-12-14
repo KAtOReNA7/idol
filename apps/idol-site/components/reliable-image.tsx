@@ -3,7 +3,7 @@
 import {cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ImgHTMLAttributes, type ReactElement, type ReactNode} from 'react';
 import {activateImageSession, cachedImageResult, canRetryImage, commitImageResult, createImagePresentation, deactivateImageSession, imageAttemptSource, imageInputKey, IMAGE_RETRY_COOLDOWN_MS, isImageRetryActivationKey, isImageSessionCurrent, retryImagePresentation, type ImageStatus} from '../lib/idol/image-presentation';
 import './reliable-image.css';
-import {publicCoverZoom} from '../lib/idol/mv-public-covers';
+import {publicCoverViewBox} from '../lib/idol/mv-public-covers';
 
 export interface ReliableImageState {
   status: ImageStatus;
@@ -102,35 +102,34 @@ function statusNode(node: ReactNode, status: 'missing' | 'error', alt: string, r
 
 /** Direct native img preserves host child selectors, SSR discovery and layout. */
 export function ReliableImage(props: ReliableImageProps) {
-  const {original,...imageProps}=props;
-  const zoom=original?1:publicCoverZoom(props.src);
-  if (zoom > 1) {
-    // Crop the source pixels within the image's layout box. The parent can also hold a title or controls.
-    const inset = (1 - 1 / zoom) * 50;
-    imageProps.style = {...props.style, objectViewBox: `inset(${inset}%)`, objectFit: 'cover'};
+  const {original,attemptKey,...imageProps}=props;
+  const viewBox=original?undefined:publicCoverViewBox(props.src);
+  if (viewBox) {
+    // Keep the layout box stable. A full preview may request contain.
+    imageProps.style = {...props.style, objectViewBox:viewBox, objectFit:props.style?.objectFit??'cover'};
     imageProps['data-video-cover-cropped'] = true;
   }
   const identityKey = props.identityKey ?? props.alt;
-  const inputKey = imageInputKey(props.src, identityKey, props.attemptKey);
+  const inputKey = imageInputKey(props.src, identityKey, attemptKey);
   return <ImageGeneration key={inputKey} {...imageProps} identityKey={identityKey} inputKey={inputKey}/>;
 }
 
-function ImageGeneration({src, alt, identityKey, inputKey, attemptKey: _attemptKey, priority = false, missing, fallback, errorFallback, fallbackStyle, retryMode = 'external', retryLabel = '重试图片', retryClassName, retryCooldownMs = IMAGE_RETRY_COOLDOWN_MS, onStateChange, onLoad, onError, loading, fetchPriority, decoding, ...native}: ReliableImageProps & {identityKey: string; inputKey: string}) {
+function ImageGeneration({src, alt, identityKey, inputKey, priority = false, missing, fallback, errorFallback, fallbackStyle, retryMode = 'external', retryLabel = '重试图片', retryClassName, retryCooldownMs = IMAGE_RETRY_COOLDOWN_MS, onStateChange, onLoad, onError, loading, fetchPriority, decoding, ...native}: ReliableImageProps & {identityKey: string; inputKey: string}) {
   const instance = useId();
   const registration = useContext(RecoveryRegistrationContext);
-  const initial = useRef(createImagePresentation(src, identityKey));
-  const current = useRef(initial.current);
-  const [state, setState] = useState(initial.current);
+  const [state, setState] = useState(() => createImagePresentation(src, identityKey));
+  const current = useRef(state);
   const lease = useRef({active: false, epoch: 0});
   const imageRef = useRef<HTMLImageElement | null>(null);
-  const callbacks = useRef({onStateChange, onLoad, onError});
-  callbacks.current = {onStateChange, onLoad, onError};
   const [nested, setNested] = useState(false);
   const [ratio, setRatio] = useState<number | null>(null);
-  const [, tick] = useState(0);
+  const [retryCheckedAt, setRetryCheckedAt] = useState(0);
   const cooldown = Number.isFinite(retryCooldownMs) && retryCooldownMs >= 0 ? retryCooldownMs : IMAGE_RETRY_COOLDOWN_MS;
-  const retryPolicy = useRef({retryMode, cooldown});
-  retryPolicy.current = {retryMode, cooldown};
+  const committed = useRef({onStateChange, onLoad, onError, retryMode, cooldown});
+  // A suspended render must not replace the visible image's callbacks or retry policy.
+  useLayoutEffect(() => {
+    committed.current = {onStateChange, onLoad, onError, retryMode, cooldown};
+  }, [onStateChange, onLoad, onError, retryMode, cooldown]);
   const source = imageAttemptSource(state.source, state.attempt);
 
   const measure = useCallback((image: HTMLImageElement) => {
@@ -143,39 +142,48 @@ function ImageGeneration({src, alt, identityKey, inputKey, attemptKey: _attemptK
     if (next === current.current) return false;
     // Only failure replaces the native image with a sized placeholder. Successful
     // loads keep their DOM box and do not need a forced layout read.
-    if (result === 'error') measure(image);
-    if (result === 'error') setNested(Boolean(image.closest(interactiveAncestor)));
+    if (result === 'error') {
+      measure(image);
+      setNested(Boolean(image.closest(interactiveAncestor)));
+      if (next.lastRetryAt !== null) setRetryCheckedAt(Date.now());
+    }
     current.current = next; setState(next); return true;
   }, [measure]);
   const retry = useCallback(() => {
-    if (!lease.current.active || retryPolicy.current.retryMode === 'none') return false;
-    const next = retryImagePresentation(current.current, state.generation, Date.now(), retryPolicy.current.cooldown);
+    if (!lease.current.active || committed.current.retryMode === 'none') return false;
+    const next = retryImagePresentation(current.current, state.generation, Date.now(), committed.current.cooldown);
     if (next === current.current) return false;
     current.current = next; setState(next); return true;
   }, [state.generation]);
-  const retryable = retryMode !== 'none' && canRetryImage(state, Date.now(), cooldown);
+  const retryable = retryMode !== 'none' && canRetryImage(state, retryCheckedAt, cooldown);
   const snapshot = useMemo<ReliableImageState>(() => ({status: state.status, attempt: state.attempt, generation: `${instance}:${inputKey}:${state.generation}`, src: source, canRetry: retryable, retry}), [state.status, state.attempt, state.generation, instance, inputKey, source, retryable, retry]);
 
   useLayoutEffect(() => {
-    const epoch = activateImageSession(lease.current);
+    const session = lease.current;
+    const epoch = activateImageSession(session);
     const image = imageRef.current;
-    // Inline retry is opt-in and still never inserts a nested interactive control.
-    if (image) setNested(Boolean(image.closest(interactiveAncestor)));
     queueMicrotask(() => {
-      if (!image || !isImageSessionCurrent(lease.current, epoch) || image !== imageRef.current) return;
+      if (!image || !isImageSessionCurrent(session, epoch) || image !== imageRef.current) return;
       const result = cachedImageResult(image);
       if (result) commit(state.generation, result, image);
     });
-    return () => deactivateImageSession(lease.current);
+    return () => deactivateImageSession(session);
   }, [commit, state.generation]);
 
   useEffect(() => {
     if (retryMode === 'none' || state.status !== 'error' || state.lastRetryAt === null || retryable) return;
-    const timer = setTimeout(() => { if (lease.current.active) tick(value => value + 1); }, Math.max(0, cooldown - (Date.now() - state.lastRetryAt)) + 1);
+    const due = state.lastRetryAt + cooldown;
+    const check = () => {
+      if (!lease.current.active) return;
+      const now = Date.now();
+      if (now < due) timer = setTimeout(check, Math.ceil(due - now));
+      else setRetryCheckedAt(now);
+    };
+    let timer = setTimeout(check, Math.max(0, Math.ceil(due - Date.now())));
     return () => clearTimeout(timer);
   }, [retryMode, state.status, state.lastRetryAt, cooldown, retryable]);
   useEffect(() => {
-    if (lease.current.active && current.current.generation === state.generation && current.current.status === state.status) callbacks.current.onStateChange?.(snapshot);
+    if (lease.current.active && current.current.generation === state.generation && current.current.status === state.status) committed.current.onStateChange?.(snapshot);
   }, [snapshot, state.generation, state.status]);
   useEffect(() => {
     if (!registration || retryMode !== 'external') return;
@@ -188,6 +196,6 @@ function ImageGeneration({src, alt, identityKey, inputKey, attemptKey: _attemptK
   if (state.status === 'error') return <>{statusNode(errorFallback ?? fallback ?? '图片暂时无法加载', 'error', alt, ratio, fallbackStyle)}{retryMode === 'inline' && !nested && <ImageRetryControl state={snapshot} label={retryLabel} className={retryClassName}/>}</>;
   return <img {...native} key={state.generation} ref={imageRef} src={source!} alt={alt}
     loading={priority ? 'eager' : loading ?? 'lazy'} fetchPriority={priority ? 'high' : fetchPriority ?? 'auto'} decoding={decoding ?? 'async'}
-    onLoad={event => { if (commit(state.generation, 'loaded', event.currentTarget)) callbacks.current.onLoad?.(event); }}
-    onError={event => { if (commit(state.generation, 'error', event.currentTarget)) callbacks.current.onError?.(event); }}/>;
+    onLoad={event => { if (commit(state.generation, 'loaded', event.currentTarget)) committed.current.onLoad?.(event); }}
+    onError={event => { if (commit(state.generation, 'error', event.currentTarget)) committed.current.onError?.(event); }}/>;
 }

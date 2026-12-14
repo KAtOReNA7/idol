@@ -11,10 +11,10 @@ import {MemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
 import {memberChineseName,memberDisplayName} from '@/lib/idol/member-display-name';
-import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps} from 'react';
-import {readArtistCatalog} from '@/lib/idol/catalog-read-deadline';
+import {useMemo,useState,useSyncExternalStore,type ComponentProps} from 'react';
+import {useArtistCollectionCatalog} from '@/components/use-artist-page-catalog';
 import {ArrowLeft,ArrowUpRight,ImageIcon,Search} from 'lucide-react';
-import type {CatalogView as Catalog,Member,Photo,Work} from '@/lib/idol/types';
+import type {Member,Work} from '@/lib/idol/types';
 import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkRows,artistWorkUrl,artistWorkScoreLabel,type ArtistSection} from '@/lib/idol/artist-preview';
 import {memberWorks,memberWorkSummary} from '@/lib/idol/member-works';
 import {safeGroupLink} from '@/lib/idol/group-detail';
@@ -29,7 +29,6 @@ const path='/artists/hearts2hearts';
 const sections:[ArtistSection,string][]=[['overview','首页'],['members','成员'],['works','影像'],['records','作品'],['updates','历程']];
 const queues=[['all','全部作品'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']];
 const number=(v:number|null)=>v===null?'待评':v.toFixed(1);
-const media=(p:Photo)=>`/api/media?table=${p.table}&record=${p.recordId}&index=${p.index}`;
 const external=(url:string)=>safeGroupLink(url)??undefined;
 function subscribe(fn:()=>void){window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};}
 function A({href,children,...props}:ComponentProps<'a'>){return href?<a href={href} {...props}>{children}</a>:<span>{children}</span>;}
@@ -46,26 +45,12 @@ function WorkCard({work,returnTo,index,stage=false}:{work:Work;returnTo:string;i
   <div className="h2h-work-actions"><A className="h2h-button secondary" href={artistWorkUrl(work,false,returnTo)}>视频与评分<ArrowUpRight size={14}/></A>{!!(work.stage||work.stageSupplement?.alternatives.length)&&<A className="h2h-button" href={artistWorkUrl(work,true,returnTo)}>{work.stage?'舞台':'其他现场'}<ArrowUpRight size={14}/></A>}</div>
  </article>;
 }
-export default function Hearts2HeartsArtist({content}:{content:Hearts2HeartsContent}){
+export default function Hearts2HeartsArtist({initialSearch='',content}:{initialSearch?:string;content:Hearts2HeartsContent}){
  const timelineHostOptions=useArtistTimelineHostOptions();
- const [fetchedData,setData]=useState<Catalog|null>(null),[fetchedError,setError]=useState(''),[fetchedLoading,setLoading]=useState(true),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
+ const {data,loading,error,retry}=useArtistCollectionCatalog('hearts2hearts',timelineHostOptions);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const [menuOpen,setMenuOpen]=useState(false);
- const data=timelineHostOptions.catalog!==undefined?timelineHostOptions.catalog:fetchedData,loading=timelineHostOptions.loading??(timelineHostOptions.catalog!==undefined?false:fetchedLoading),error=timelineHostOptions.error??fetchedError;
- const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??path),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
- const loadSequence=useRef(0),loadAbort=useRef<AbortController|null>(null);
- const load=useCallback(async()=>{
-  if(timelineHostOptions.catalog!==undefined)return;
-  const sequence=++loadSequence.current;
-  loadAbort.current?.abort();
-  const controller=new AbortController();loadAbort.current=controller;
-  setLoading(true);setError('');
-  try{const d=await readArtistCatalog('hearts2hearts', controller.signal);if(sequence===loadSequence.current)setData(d);}
-  catch(e){if(sequence===loadSequence.current&&!controller.signal.aborted)setError((e as Error).message);}
-  finally{if(sequence===loadSequence.current){setLoading(false);loadAbort.current=null;}}
- },[timelineHostOptions.catalog]);
- const cancelLoad=useCallback(()=>{loadSequence.current++;loadAbort.current?.abort();loadAbort.current=null;},[]);
- useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(active)void load();});return()=>{active=false;cancelLoad();};},[load,cancelLoad]);
- function retry(){if(timelineHostOptions.onRetry){timelineHostOptions.onRetry();return;}void load();}
+ const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??(path+initialSearch)),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){rememberScroll();window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',artistRouteUrl({...route,...patch},path));window.dispatchEvent(new Event('artist-location-change'));if(!replace)document.getElementById('artist-content')?.scrollIntoView({block:'start'});}
  const releaseId=new URL(url,'https://stage.invalid').searchParams.get('release');
  const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]);
@@ -109,8 +94,8 @@ export default function Hearts2HeartsArtist({content}:{content:Hearts2HeartsCont
 <MemberCareerFacts member={m} part="sources"/>
 
 </>;}
- return <ImageRecoveryProvider><div className="hearts2hearts-artist"><header className="h2h-header"><A className="h2h-brand" href={path}><img src="/artist/hearts2hearts/logo.svg" alt="Hearts2Hearts"/></A><button className="h2h-menu-toggle" aria-expanded={menuOpen} aria-controls="h2h-navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'关闭':'菜单'}</button><nav id="h2h-navigation" className={menuOpen?'is-open':''} aria-label="Hearts2Hearts 导航">{sections.map(([k,label])=><button key={k} aria-current={route.section===k?'page':undefined} onClick={()=>select(k)}>{label}</button>)}<A className="h2h-global-link" href="/?view=groups">团体索引<ArrowUpRight size={13}/></A></nav></header>
- <main id="artist-content">{route.section==='overview'&&!route.member&&<section className="h2h-hero"><div className="h2h-masthead"><img src="/artist/hearts2hearts/logo.svg" alt=""/><h1>Hearts2Hearts</h1><span className="h2h-heart" aria-hidden="true">♥</span><small>8 MEMBERS · SM ENTERTAINMENT</small><p>8 位成员 · 从 The Chase 开始</p></div><figure><Picture identityKey={'hero:'+content.groupId} src={figmaAssets.heroImage} alt="Hearts2Hearts 八位成员官方团体照" priority/></figure><div className="h2h-hero-caption"><small>{content.profile.debutDate} 出道</small><button className="h2h-button" onClick={()=>document.getElementById('h2h-members')?.scrollIntoView({behavior:'smooth'})}>认识八位成员 ↓</button></div></section>}
+ return <ImageRecoveryProvider><div className="hearts2hearts-artist"><header className="h2h-header"><A className="h2h-brand" href={path}><img src="/artist/hearts2hearts/logo.svg" width={602} height={70} alt="Hearts2Hearts"/></A><button className="h2h-menu-toggle" aria-expanded={menuOpen} aria-controls="h2h-navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'关闭':'菜单'}</button><nav id="h2h-navigation" className={menuOpen?'is-open':''} aria-label="Hearts2Hearts 导航">{sections.map(([k,label])=><button key={k} aria-current={route.section===k?'page':undefined} onClick={()=>select(k)}>{label}</button>)}<A className="h2h-global-link" href="/?view=groups">团体索引<ArrowUpRight size={13}/></A></nav></header>
+ <main id="artist-content">{route.section==='overview'&&!route.member&&<section className="h2h-hero"><div className="h2h-masthead"><h1><img src="/artist/hearts2hearts/logo.svg" width={602} height={70} alt="Hearts2Hearts"/><span>Hearts2Hearts</span></h1><span className="h2h-heart" aria-hidden="true">♥</span><small>8 MEMBERS · SM ENTERTAINMENT</small><p>8 位成员 · 从 The Chase 开始</p></div><figure><Picture identityKey={'hero:'+content.groupId} src={figmaAssets.heroImage} alt="Hearts2Hearts 八位成员官方团体照" priority/></figure><div className="h2h-hero-caption"><small>{content.profile.debutDate} 出道</small><button className="h2h-button" onClick={()=>document.getElementById('h2h-members')?.scrollIntoView({behavior:'smooth'})}>认识八位成员 ↓</button></div></section>}
  {loading&&!data?<div className="h2h-empty" role="status">正在打开你的 Hearts2Hearts 收藏…</div>:error?<div className="h2h-empty" role="alert"><p>{error}</p><button className="h2h-button" onClick={retry}>重新加载</button></div>:!collection?<div className="h2h-empty">暂未找到团体资料。<A href="/?view=groups">返回团体索引</A></div>:route.member?(member?memberPage(member):<div className="h2h-empty">这个成员不在 Hearts2Hearts 档案中。<button onClick={()=>navigate({member:null,section:'members'})}>查看成员</button></div>):<>
  {route.section==='overview'&&<>
 <ArtistInformation slug="hearts2hearts" catalog={data}/>

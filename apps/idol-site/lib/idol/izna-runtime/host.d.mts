@@ -7,12 +7,12 @@ export type PublicRequest=Readonly<{action:string;groupId:string;returnTo:string
 export type NativeBinding=Readonly<{kind:'member'|'video';groupId:string;evidence:string;memberId?:string;workId?:string;videoId?:string;videoType?:string|null;slotType?:'MV'|'STAGE';sourceKey?:string;parentWorkIds?:readonly string[];clip?:null;scoreBindingVerified?:boolean}>;
 export type NativeServices=Readonly<{
   bindings:readonly NativeBinding[];
-  routeUrl:(route:any)=>string;
+  routeUrl:typeof import('../journey').routeUrl;
   safeArtistReturn:(value:string)=>string|null;
   pendingMvHref?:(workId:string,videoId:string,returnTo:string)=>string|null;
   open:(request:PublicRequest,context:Readonly<{href:string;resume:()=>void}>)=>boolean;
 }>;
 export type ReviewHandle=Readonly<{ready:Promise<{status:string}>;root:HTMLElement;shadow:ShadowRoot;navigate:(hash:string)=>boolean;updateCatalog:(accounts:readonly unknown[],services:NativeServices)=>void;destroy:()=>void;inspect:()=>{activeScopes:number;scopes:unknown[]}}>;
 export function mountIznaEditorial(options:{host:HTMLElement;data:unknown;resolveAsset?:ReadonlyAssetResolver;native?:NativeServices;onStatus?:(message:string)=>void;onHomeChange?:(home:boolean)=>void}):ReviewHandle;
-export function readIznaNavigationFocus(root:HTMLElement):{kind:string;value:string}|null;
-export function restoreIznaNavigationFocus(root:HTMLElement,key:{kind:string;value:string}|null):boolean;
+export function readIznaNavigationFocus(root:HTMLElement):{kind:string;value:string;occurrence?:number}|null;
+export function restoreIznaNavigationFocus(root:HTMLElement,key:{kind:string;value:string;occurrence?:number}|null):boolean;

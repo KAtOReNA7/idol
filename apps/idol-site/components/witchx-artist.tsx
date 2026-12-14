@@ -1,4 +1,6 @@
 'use client';
+import {editorialViewing} from '@/lib/idol/editorial-viewing';
+import {EditorialViewer} from '@/components/editorial-film';
 import {PhotoSourceDisclosure} from '@/components/photo-source-disclosure';
 import {ArtistLibraryFilters} from './artist-library-filters';
 import {NativeTimelineDetailBack} from './native-timeline-detail-back';
@@ -12,14 +14,14 @@ import {MemberPublicCredits} from '@/components/public-work-credits';
 import {artistWorkUrl} from '@/lib/idol/artist-preview';
 import {publicVideoPreview} from '@/lib/idol/mv-public-media';
 import {ArtistInformation,ArtistIntroduction} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/witchx-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl} from '@/lib/idol/artist-preview';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
 import {useArtistScroll} from '@/components/use-artist-scroll';
 import {PhotoLightbox} from '@/components/photo-lightbox';
@@ -41,7 +43,7 @@ type Video=typeof design.works[number];
 const Navigation=createContext<(event:MouseEvent<HTMLAnchorElement>,target:string)=>void>(()=>{});
 function Link({to,children,className,memberId,current}:{to:string;children:ReactNode;className?:string;memberId?:string;current?:boolean}){const go=useContext(Navigation);return <a href={to} className={className} data-artist-member-trigger={memberId} aria-current={current?'page':undefined} onClick={e=>go(e,to)}>{children}</a>;}
 function Arrow({back=false}:{back?:boolean}){return <svg aria-hidden="true" viewBox="0 0 24 24" className={'wk-arrow'+(back?' is-back':'')}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;}
-function Picture({src,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean}){return <ReliableImage src={src} identityKey={src} alt={alt} className={'wk-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
+function Picture({src,alt,className='',priority=false,fullPreview=false}:{src:string;alt:string;className?:string;priority?:boolean;fullPreview?:boolean}){return <ReliableImage src={src} style={fullPreview?{objectFit:'contain'}:undefined} identityKey={src} alt={alt} className={'wk-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
 function subscribe(cb:()=>void){window.addEventListener('popstate',cb);window.addEventListener('artist-location-change',cb);return()=>{window.removeEventListener('popstate',cb);window.removeEventListener('artist-location-change',cb);};}
 
 
@@ -50,17 +52,10 @@ export default function WitchxArtist({content,initialSearch=''}:{content:Candida
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('witchx',host);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{
-  if(host.catalog!==undefined)return;
-  const controller=new AbortController();setFetched({data:null,error:'',loading:true});
-  void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=witchx&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});
-  return()=>controller.abort();
- },[host.catalog,retry]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const[k,v]of Object.entries(patch)){if(v===null)p.delete(k);else p.set(k,v);}return path+(p.size?'?'+p:'');}
  const sectionHref=(s:string)=>path+(s==='overview'?'':'?section='+s);
  const personHref=(id:string)=>href({section:'members',member:id,release:null,media:null,format:null,q:route.section==='members'?route.search||null:null});
@@ -80,7 +75,7 @@ export default function WitchxArtist({content,initialSearch=''}:{content:Candida
  function releases(rows:Release[]=design.releases){return <div className="wk-releases">{rows.map(r=><article className="wk-release" key={r.key}><Link className="wk-release-cover" to={releaseHref(r)}><Picture src={r.cover} alt={`${r.title} 正式发行封面`} className="wk-cover"/><h3>{r.title}</h3><p className="wk-meta">{r.kind} · <time dateTime={r.date}>{r.date.replaceAll('-','.')}</time></p></Link></article>)}</div>;}
  function videos(rows:Video[]){return <div className="wk-videos">{rows.map(v=><article key={v.key} className="wk-video" data-video-key={v.key}><Link className="wk-video-link" to={videoHref(v)}><span className="wk-video-image"><Picture src={publicVideoPreview(v.url,v.preview)} alt={`${v.title} · ${v.label} · 视频预览`}/></span><h3>{v.title}</h3><p>{v.label}</p></Link></article>)}</div>;}
  function timeline(){return <ol data-artist-timeline="" className="wk-timeline">{design.events.map(e=>{const r=design.releases.find(r=>r.key===e.releaseKey),v=design.works.find(v=>v.key===e.mediaKey);return <li key={e.id} id={e.id}><div className="wk-event-date"><time dateTime={e.date}>{e.date.replaceAll('-','.')}</time><span>{publicCustomArtistText(e.dateLabel)}</span></div><div className="wk-event-copy"><h3>{publicCustomArtistText(e.title)}</h3><p>{publicCustomArtistText(e.summary)}</p><div className="wk-event-links">{v&&<Link to={videoHref(v)}>查看影像 <Arrow/></Link>}{r&&<Link to={releaseHref(r)}>查看发行 <Arrow/></Link>}<a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a></div></div></li>;})}</ol>;}
- function retryRecords(){return state.error?<button className="wk-button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>:null;}
+ function retryRecords(){return state.error?<button className="wk-button" onClick={state.retry}>重试记录</button>:null;}
  function person(m:Person){const nativeMember=collection?.members.find(row=>row.id===m.id),next=design.members[(design.members.indexOf(m)+1)%design.members.length];return <><Link className="wk-back" to={href({member:null})}><Arrow back/> 返回成员</Link><section className="wk-person-detail" data-member-layout="ordered-v1" data-member-id={m.id} data-member-module="identity"><div><OriginalPhotoLink className="wk-photo-button" aria-label={`放大${m.cnName}资料照`} href={originalPhoto(content.portraits[m.id].image)} onOpen={src=>setLightbox({src,label:m.cnName+' · 官网资料照'})}><Picture src={`/artist/witchx/portraits/${m.stageName.toLowerCase()}.webp`} alt={`${m.cnName} ${m.stageName} · 官网具名档案卡人像`} className="wk-portrait" priority/></OriginalPhotoLink><OriginalPhotoLink className="wk-text-link" href={originalPhoto(content.portraits[m.id].image)} aria-label={'查看'+m.cnName+'原图'} onOpen={src=>setLightbox({src,label:m.cnName+' · 原图'})}>查看原图 <Arrow/></OriginalPhotoLink>
   <PhotoSourceDisclosure className="wk-photo-credit">
     <p>IN MEDIA A&amp;D 官网具名档案卡。卡内身高为官网档案标称值，测量时期未注明。</p>
@@ -96,15 +91,18 @@ export default function WitchxArtist({content,initialSearch=''}:{content:Candida
  function releaseDetail(r:Release){return <>{detailBack('返回发行目录')}<section className="wk-release-detail"><div><button className="wk-photo-button" aria-label={`放大${r.title}发行封面`} onClick={()=>showPhoto(r.cover,r.title+' · 正式封面')}><Picture src={r.cover} alt={`${r.title} 正式发行封面`} className="wk-cover" priority/></button><button className="wk-text-link" onClick={()=>showPhoto(r.cover,r.title+' · 正式封面')}>查看封面原图 <Arrow/></button></div><div className="wk-release-copy"><p className="wk-meta">{r.kind} · <time dateTime={r.date}>{r.date}</time></p><h1>{r.title}</h1><p>{r.description}</p><h2>曲目</h2><ol className="wk-tracks">{r.tracks.map(t=><li key={t}>{t}</li>)}</ol><a className="wk-source" href={r.sourceUrl} target="_blank" rel="noopener noreferrer">发行来源 ↗</a><div className="wk-name-links">{r.memberIds.map(id=>{const m=design.members.find(m=>m.id===id)!;return <Link key={id} to={personHref(id)}>{m.cnName} / {m.stageName}</Link>;})}</div></div></section><section className="wk-section">{heading('影像与舞台','WATCH')}{videos(design.works.filter(v=>v.releaseKey===r.key))}</section></>;}
  function videoDetail(v:Video){
   const r=design.releases.find(release=>release.key===v.releaseKey);
-  if (state.data && v.type === 'MV' && reviewedEditorialWorkId(content.groupId, v.videoId)) {
+  if (v.type === 'MV' && reviewedEditorialWorkId(content.groupId, v.videoId)) {
     const target = artistMvHref(state.data, content.groupId, v.url, backToLibrary, v.id);
     if (target) return <EditorialWorkHandoff href={target} title={v.title}/>;
   }
+  const viewing=editorialViewing('witchx',v.key,v.url);
+  const poster=<Picture fullPreview src={publicVideoPreview(v.url,v.preview)} alt={v.title+' · '+v.label+' · 视频预览'} priority/>;
   return <>{detailBack('返回影像目录')}
    <section className="wk-film">
-    <div className="wk-film-heading"><div><p className="wk-meta">{v.label}</p><h1>{v.title}</h1>{v.dateLabel&&<p className="wk-note">{v.dateLabel}</p>}</div><p className="wk-record-handoff wk-note">此版本暂无站内播放或评分。</p></div>
-    <a className="wk-film-screen" href={v.url} target="_blank" rel="noopener noreferrer"><Picture src={publicVideoPreview(v.url,v.preview)} alt={`${v.title} · ${v.label} · 视频预览`} priority/><span>在 YouTube 观看原片 <Arrow/></span></a>
-    <div className="wk-film-links"><span>视频发布者 · {v.channel}</span>{r&&<Link to={releaseHref(r)}>所属发行：{r.title} <Arrow/></Link>}</div>
+    <div className="wk-film-heading"><div><p className="wk-meta">{v.label}</p><h1>{v.title}</h1>{v.dateLabel&&<p className="wk-note">{v.dateLabel}</p>}</div><p className="wk-record-handoff wk-note">{viewing?'仅供观看，不计入评分。':'此版本暂无站内播放或评分。'}</p></div>
+    {viewing?<EditorialViewer film={viewing} className="wk-film-screen">{poster}<span>在本站观看</span></EditorialViewer>
+     :<a className="wk-film-screen" href={v.url} target="_blank" rel="noopener noreferrer">{poster}<span>在 YouTube 观看原片 <Arrow/></span></a>}
+    <div className="wk-film-links">{viewing?<a href={v.url} target="_blank" rel="noopener noreferrer">{v.channel} · YouTube 原片出处 ↗</a>:<span>视频发布者 · {v.channel}</span>}{r&&<Link to={releaseHref(r)}>所属发行：{r.title} <Arrow/></Link>}</div>
     <p className="wk-note">{v.description}</p>
     {v.memberIds.length>0&&<section className="wk-section">{heading('该作品参与成员','MEMBERS')}<div className="wk-name-links">{v.memberIds.map(id=>{const m=design.members.find(m=>m.id===id)!;return <Link key={id} to={personHref(id)}>{m.cnName} / {m.stageName} <Arrow/></Link>;})}</div></section>}
    </section></>;
@@ -178,7 +176,7 @@ export default function WitchxArtist({content,initialSearch=''}:{content:Candida
   <main id="artist-content" tabIndex={-1}>{body}</main>
   <footer className="wk-footer"><Link className="wk-wordmark" to={path}>{logo}</Link><div>
    <a href="https://kpopmedia.co.kr/#artists" target="_blank" rel="noopener noreferrer">IN MEDIA A&D · 官网 ↗</a>
-   <a href="/?view=groups">团体索引 <Arrow/></a>
+   <a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <Arrow/></a>
   </div></footer>
   {lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/>
  </div></ImageRecoveryProvider></Navigation.Provider>;

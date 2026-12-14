@@ -10,8 +10,8 @@ const occasions=new Set(['music_program','practice_room','studio_live','produced
 const excludedOccasions=new Set(['showcase','concert','festival','fan_event','other_event']);
 const rejectedVideoIds=new Set(['l9GLV8Kd-MU','saY9KS7mKvI','BnmwjH-suLg']);
 const practiceTitle=/\bpractice\b|练习室/i;
-// Links only: never proxy arbitrary URLs, load external HTML, embed an unvetted player,
-// or turn a supplement ID into a score-bearing video binding.
+// Only verified YouTube alternatives can use the site's read-only player.
+// Program leads remain links. Supplement IDs never become score bindings.
 function evidence(v:StageEvidence|undefined){return !!v&&typeof v.note==='string'&&!!v.note.trim()&&Array.isArray(v.urls)&&v.urls.length>0&&v.urls.every(safePublicStageUrl);}
 function date(v:unknown){return typeof v==='string'&&/(?:Z|\+00:00)$/.test(v)&&Number.isFinite(Date.parse(v))&&Date.parse(v)<=Date.now()+60000;}
 function validSelection(v:StageSelection|undefined){return v===undefined||!!v&&typeof v==='object'&&!Array.isArray(v)&&occasions.has(v.occasion)&&evidence(v.evidence)&&(v.camera===undefined||!!v.camera&&['fixed','moving','mixed'].includes(v.camera.mode)&&evidence(v.camera.evidence));}

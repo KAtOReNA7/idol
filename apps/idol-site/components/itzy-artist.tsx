@@ -13,10 +13,10 @@ import {MemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
 import {memberDisplayName} from '@/lib/idol/member-display-name';
-import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps} from 'react';
-import {readArtistCatalog} from '@/lib/idol/catalog-read-deadline';
+import {useMemo,useState,useSyncExternalStore,type ComponentProps} from 'react';
+import {useArtistCollectionCatalog} from '@/components/use-artist-page-catalog';
 import {ArrowLeft,ArrowUpRight,ImageIcon,Play,Search} from 'lucide-react';
-import type {CatalogView as Catalog,Member,Photo,Work} from '@/lib/idol/types';
+import type {CatalogView as Catalog,Member,Work} from '@/lib/idol/types';
 import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkRows,artistWorkUrl,artistWorkScoreLabel,artistSalesTotals,type ArtistSection} from '@/lib/idol/artist-preview';
 import {memberWorks,memberWorkSummary} from '@/lib/idol/member-works';
 import {safeGroupLink} from '@/lib/idol/group-detail';
@@ -41,7 +41,6 @@ const path='/artists/itzy';
 const sections:[ArtistSection,string][]=[['overview','概览'],['works','作品与舞台'],['members','成员'],['updates','大事时间轴'],['records','发行与成绩']];
 const queues=[['all','全部作品'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']];
 const number=(v:number|null)=>v===null?'待评':v.toFixed(1);
-const media=(p:Photo)=>`/api/media?table=${p.table}&record=${p.recordId}&index=${p.index}`;
 const external=(url:string)=>safeGroupLink(url)??undefined;
 function subscribe(fn:()=>void){window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};}
 function A({href,children,...props}:ComponentProps<'a'>){return href?<a href={href} {...props}>{children}</a>:<span>{children}</span>;}
@@ -89,23 +88,9 @@ export default function ItzyArtist({content,initialSearch='',initialMember=null}
 }){
  const timelineHostOptions=useArtistTimelineHostOptions();
  const canEdit=useCanEdit();
- const [fetchedData,setData]=useState<Catalog|null>(null),[fetchedError,setError]=useState(''),[fetchedLoading,setLoading]=useState(true),[year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=timelineHostOptions.catalog!==undefined?timelineHostOptions.catalog:fetchedData,loading=timelineHostOptions.loading??(timelineHostOptions.catalog!==undefined?false:fetchedLoading),error=timelineHostOptions.error??fetchedError;
+ const {data,loading,error,retry}=useArtistCollectionCatalog('itzy',timelineHostOptions);
+ const [year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??path+initialSearch),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
- const loadSequence=useRef(0),loadAbort=useRef<AbortController|null>(null);
- const load=useCallback(async()=>{
-  if(timelineHostOptions.catalog!==undefined)return;
-  const sequence=++loadSequence.current;
-  loadAbort.current?.abort();
-  const controller=new AbortController();loadAbort.current=controller;
-  setLoading(true);setError('');
-  try{const d=await readArtistCatalog('itzy', controller.signal);if(sequence===loadSequence.current)setData(d);}
-  catch(e){if(sequence===loadSequence.current&&!controller.signal.aborted)setError((e as Error).message);}
-  finally{if(sequence===loadSequence.current){setLoading(false);loadAbort.current=null;}}
- },[timelineHostOptions.catalog]);
- const cancelLoad=useCallback(()=>{loadSequence.current++;loadAbort.current?.abort();loadAbort.current=null;},[]);
- useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(active)void load();});return()=>{active=false;cancelLoad();};},[load,cancelLoad]);
- function retry(){if(timelineHostOptions.onRetry){timelineHostOptions.onRetry();return;}void load();}
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){rememberScroll();window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',artistRouteUrl({...route,...patch},path));window.dispatchEvent(new Event('artist-location-change'));if(!replace)document.getElementById('artist-content')?.scrollIntoView({block:'start'});}
  const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]);
  const members=collection?[...collection.members].sort((a,b)=>content.profile.members.indexOf(a.stageName)-content.profile.members.indexOf(b.stageName)):[];

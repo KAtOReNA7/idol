@@ -2,6 +2,7 @@ import design from '../../data/wooah-editorial.json';
 import navigation from '../../data/wooah-native-navigation.json';
 import {safeArtistReturn} from './artist-navigation';
 import {artistWorkUrl,artistMemberUrl} from './artist-preview';
+import {artistMvWorkId} from './artist-mv-link';
 import {stageHasValidBinding,stageSourceKey} from './stage-source';
 import type {CatalogView,Member,Work} from './types';
 export {design};
@@ -66,6 +67,39 @@ export function boundWooahWork(data:CatalogView|null,video:EditorialVideo):Work|
 }
 export function wooahVideoScore(data:CatalogView|null,video:EditorialVideo){const w=boundWooahWork(data,video);if(!w)return null;if(video.kind==='stage'&&!stageHasValidBinding(w.stage))return null;const n=video.kind==='stage'?w.stageScore:w.score;return typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=10?n:null;}
 export function wooahRecordHref(data:CatalogView|null,video:EditorialVideo,returnTo:string){const w=boundWooahWork(data,video);const safe=safeArtistReturn(returnTo);return w&&readWooahRoute(returnTo)&&safe?artistWorkUrl(w,video.kind==='stage',safe):null;}
+
+/** For the selected detail while its catalog request is pending only.
+ * This public destination provides no record, score or permission to edit. */
+export function wooahPendingRecordHref(video:EditorialVideo,returnTo:string):string|null{
+ if(!object(video)||'clip' in video||'bilibili' in video||'xMedia' in video||
+    'scoreBinding' in video||'scorePolicy' in video||typeof returnTo!=='string'||returnTo.includes('#')||
+    design.groupId!==navigation.groupId||design.path!==WOOAH_PATH||navigation.path!==WOOAH_PATH)return null;
+ const route=readWooahRoute(returnTo);
+ if(!route?.media||route.media!==video.key||route.format!==video.kind||
+    navigation.media.filter(v=>v.key===video.key).length!==1)return null;
+ const matches=design.videos.filter(v=>v.key===video.key||v.videoId===video.videoId||v.url===video.url||
+   (v.kind===video.kind&&v.workId===video.workId));
+ if(matches.length!==1)return null;
+ const [card]=matches;
+ // All published card fields are scalar. Reject additions such as clip bounds or a score binding.
+ if(Reflect.ownKeys(video).length!==Object.keys(card).length||
+    Object.entries(card).some(([key,value])=>Object.getOwnPropertyDescriptor(video,key)?.value!==value))return null;
+ const stage=card.kind==='stage';
+ // The independently published stage key includes both IDs. Its source link
+ // selects a language for the same full upload, never a time range or part.
+ const expectedKey=stage?'wooah:stage:'+card.workId+':'+card.videoId:card.workId;
+ if(card.key!==expectedKey||card.url!=='https://www.youtube.com/watch?v='+card.videoId||
+    youtubeIdentity(card.url)!==card.videoId||card.source!==card.url+(stage?'&hl=en':''))return null;
+ const originals=design.videos.filter(v=>v.kind==='mv'&&v.workId===card.workId);
+ if(originals.length!==1)return null;
+ const [original]=originals;
+ if(original.key!==original.workId||original.url!=='https://www.youtube.com/watch?v='+original.videoId||
+    original.source!==original.url||original.title!==card.title||original.version!==card.version||
+    artistMvWorkId(null,design.groupId,original.url,card.workId)!==card.workId)return null;
+ const safe=safeArtistReturn(returnTo);
+ return safe?artistWorkUrl({id:card.workId},stage,safe):null;
+}
+
 export function boundWooahMember(data:CatalogView|null,memberId:string):Member|null{
  if(!data||!validWooahCatalog(data)||!design.members.some(m=>m.id===memberId))return null;
  const rows=data.members.filter(m=>m.id===memberId),member=rows.length===1?rows[0]:null;

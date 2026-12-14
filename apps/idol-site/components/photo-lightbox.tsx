@@ -1,5 +1,5 @@
 'use client';
-import {useCallback,useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ComponentProps} from 'react';
+import {useCallback,useLayoutEffect,useId,useMemo,useRef,useState,type ComponentProps} from 'react';
 import {createPortal} from 'react-dom';
 import {X} from 'lucide-react';
 import {ReliableImage} from './reliable-image';
@@ -29,12 +29,13 @@ export function PhotoLightbox({src,label,onClose}:{src:string;label:string;onClo
  const closeLatest=useRef(onClose);
  useLayoutEffect(()=>{closeLatest.current=onClose;},[onClose]);
  // A→B→A receives distinct notification ownership even if src and label repeat.
- const request=useMemo(()=>({}),[src,label]),currentRequest=useRef(request);
+ const request=useMemo(()=>({src,label}),[src,label]),currentRequest=useRef(request);
  useLayoutEffect(()=>{currentRequest.current=request;},[request]);
  const [imageState,setImageState]=useState<{request:object;state:LightboxImageState}|null>(null);
  const reportState=useCallback((state:LightboxImageState)=>{if(currentRequest.current===request)setImageState({request,state});},[request]);
  const state=imageState?.request===request?imageState.state:null;
- useEffect(()=>{
+ // Apply and release the lock in the same paint as the portal's scrollbar gutter.
+ useLayoutEffect(()=>{
   const modal=dialog.current;if(!modal)return;
   const doc=modal.ownerDocument,body=doc.body,previous=doc.activeElement as HTMLElement|null;
   const previousMain=previous?.closest<HTMLElement>('main,[role="main"]')??null;

@@ -1,3 +1,4 @@
+import detailCovers from '../../data/mv-detail-covers.json';
 import crushPosters from '../../data/stage-crush-poster-20261121.json';
 import qwerPosters from '../../data/stage-qwer-poster-20261121.json';
 import broadcastPosters from '../../data/stage-broadcast-posters-20261121.json';
@@ -20,7 +21,7 @@ import biliPosters from '../../data/stage-bilibili-posters-20261029.json';
 import gnarlyPosters from '../../data/stage-gnarly-poster-20261101.json';
 import type {StageVideo,Work} from './types';
 import {stageSourceKey,stageSourceMatchesUrl} from './stage-source';
-import {cachedVideoPreview,publicMvCover,publicCoverZoom,wholePreviewVideoId} from './mv-public-covers';
+import {cachedVideoPreview,publicMvCover,publicCoverViewBox,wholePreviewVideoId} from './mv-public-covers';
 import {videoId} from './values';
 import importedWorks from '../../data/reviewed-editorial-work-imports.json';
 
@@ -29,7 +30,7 @@ export type VideoPoster = {
  label:string;
  intrinsicSize?:{width:number;height:number};
  fit?:'cover'|'contain';
- zoom?:number;
+ viewBox?:string;
  workReference?:boolean;
 };
 
@@ -48,14 +49,21 @@ const retainedVideoPosters=[
 ] as const;
 // Display-only: exact persistent work + active video + view must all agree.
 // Stage support is bounded to explicitly reviewed tuples; the caller also rejects clips.
-export function approvedVideoPoster(workId:string,videoId:string|null,view:'mv'|'stage'):VideoPoster|null{
+export function approvedVideoPoster(workId:string,videoId:string|null,view:'mv'|'stage',target:'player'|'card'='player'):VideoPoster|null{
  if(!videoId)return null;
  const imported=view==='mv'&&importedWorks.find(row=>row.workId===workId&&row.videoId===videoId);
  if(imported)return {src:imported.poster,label:imported.version==='Official Lyric Video'?'官方歌词影像封面':'官方 MV 视频封面',fit:'contain'};
  const stageSelection=view==='stage'?[...stageSelectionPosters.entries,...gnarlyPosters.entries].find(item=>item.workId===workId&&item.videoId===videoId&&item.view===view):null;
  if(stageSelection)return {src:stageSelection.src,label:stageSelection.label,intrinsicSize:stageSelection.intrinsicSize,fit:'contain'};
  const refreshed=view==='mv'?publicMvCover(workId,videoId):null;
- if(refreshed)return {src:refreshed.src,label:refreshed.label,fit:'cover',zoom:publicCoverZoom(refreshed.src)};
+ if(refreshed){
+  // Keep list downloads small. A replacement is bound to both IDs and
+  // already excludes the black bars of the older 640 × 480 thumbnail.
+  const hd=target==='player'&&detailCovers.find(r=>r.workId===workId&&r.videoId===videoId);
+  if(hd)return {src:hd.src,label:refreshed.label,fit:'contain'};
+  const viewBox=publicCoverViewBox(refreshed.src);
+  return {src:refreshed.src,label:refreshed.label,fit:viewBox&&target==='player'?'contain':'cover',viewBox};
+ }
  const vvup=vvupPosters.entries.find(item=>item.workId===workId&&item.videoId===videoId&&item.view===view);
  if(vvup)return vvup;
  const newjeans=newjeansPosters.entries.find(item=>item.workId===workId&&item.videoId===videoId&&item.view===view);
@@ -92,7 +100,7 @@ export function approvedStagePoster(workId:string,stage:StageVideo):VideoPoster|
 
 export function workReferencePoster(work:Pick<Work,'id'|'url'>):VideoPoster|null{
  const mv=publicMvCover(work.id,videoId(work.url));
- return mv?{src:mv.src,label:'关联作品 MV 封面',fit:'contain',workReference:true}:null;
+ return mv?{src:mv.src,label:'关联作品 MV 封面',fit:'contain',viewBox:publicCoverViewBox(mv.src),workReference:true}:null;
 }
 
 /** After exact editorial art, an uncut upload can use its own publisher thumbnail.
@@ -101,7 +109,7 @@ export function stagePreviewFallback(work:Pick<Work,'id'|'url'>,stage:StageVideo
  if(!stageSourceKey(stage)||!stageSourceMatchesUrl(stage))return null;
  if(!stage.clip&&(stage.platform??'youtube')==='youtube'&&wholePreviewVideoId(stage.url)===stage.videoId){
   const src=cachedVideoPreview(stage.videoId)??(allowRemote?`https://i.ytimg.com/vi/${stage.videoId}/hqdefault.jpg`:null);
-  return src?{src,label:'对应舞台视频封面',fit:'contain'}:null;
+  return src?{src,label:'对应舞台视频封面',fit:'contain',viewBox:publicCoverViewBox(src)}:null;
  }
  return workReferencePoster(work);
 }

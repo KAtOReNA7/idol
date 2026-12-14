@@ -43,13 +43,9 @@ function meanOrder(a: number | null, b: number | null): number {
   return b - a;
 }
 
-function usePage<T>(items: readonly T[], pageSize: number, requestedPage: number, setRequestedPage: (page: number) => void) {
+function pageSlice<T>(items: readonly T[], pageSize: number, requestedPage: number, setRequestedPage: (page: number) => void) {
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
   const page = Math.min(Math.max(1, requestedPage), pageCount);
-  // Refreshes can mutate Catalog in place. Clamp the rendered slice immediately.
-  useEffect(() => {
-    if (requestedPage !== page) setRequestedPage(page);
-  }, [requestedPage, page]);
   return {
     page, pageCount, total: items.length,
     rows: items.slice((page - 1) * pageSize, page * pageSize),
@@ -207,14 +203,31 @@ export function PersonalInsights({
   const traceWorks = selectedMember
     ? selectedMember.workIds.map(workId => ({workId, work: worksById.get(workId)}))
     : [];
-  const groupsPage = usePage<GroupRow>(groupRows, pageSize, state.groupsPage, page => setField('groupsPage', page));
-  const membersPage = usePage<MemberRow>(memberRows, pageSize, state.membersPage, page => setField('membersPage', page));
-  const revisitPage = usePage<RevisitRow>(revisitRows, pageSize, state.revisitPage, page => setField('revisitPage', page));
-  const tracePage = usePage(traceWorks, 20, state.tracePage, page => setField('tracePage', page));
+  const groupsPage = pageSlice<GroupRow>(groupRows, pageSize, state.groupsPage, page => setField('groupsPage', page));
+  const membersPage = pageSlice<MemberRow>(memberRows, pageSize, state.membersPage, page => setField('membersPage', page));
+  const revisitPage = pageSlice<RevisitRow>(revisitRows, pageSize, state.revisitPage, page => setField('revisitPage', page));
+  const tracePage = pageSlice(traceWorks, 20, state.tracePage, page => setField('tracePage', page));
 
+  // A single catalog refresh can invalidate multiple pages and the open member.
+  // Render bounded slices immediately, then correct the saved navigation in one write.
+  const groupIndex = groupsPage.page;
+  const memberIndex = membersPage.page;
+  const revisitIndex = revisitPage.page;
+  const traceIndex = tracePage.page;
+  const validSelection = selectedMember ? selectedMemberId : null;
+  const needsCorrection = state.groupsPage !== groupIndex || state.membersPage !== memberIndex
+    || state.revisitPage !== revisitIndex || state.tracePage !== traceIndex || selectedMemberId !== validSelection;
   useEffect(() => {
-    if (selectedMemberId !== null && !selectedMember) setSelectedMemberId(null);
-  }, [selectedMemberId, selectedMember]);
+    if (!needsCorrection) return;
+    setState(previous => {
+      if (previous.groupsPage !== state.groupsPage || previous.membersPage !== state.membersPage
+        || previous.revisitPage !== state.revisitPage || previous.tracePage !== state.tracePage
+        || previous.selectedMemberId !== selectedMemberId) return previous;
+      return {...previous, groupsPage: groupIndex, membersPage: memberIndex,
+        revisitPage: revisitIndex, tracePage: traceIndex, selectedMemberId: validSelection};
+    });
+  }, [needsCorrection, setState, groupIndex, memberIndex, revisitIndex, traceIndex, validSelection,
+    state.groupsPage, state.membersPage, state.revisitPage, state.tracePage, selectedMemberId]);
 
   // Focus changes only follow explicit paging/disclosure actions, never refresh.
   useEffect(() => {

@@ -39,7 +39,7 @@ function storeTransfer(value: DocumentTransfer | null) {
 }
 
 /** Pass only the navigation identity to a shared work page loaded as a new document. */
-export function openTimelineWorkDocument(link: NativeTimelineLinkFocus) {
+export function openTimelineWorkDocument(link: Pick<NativeTimelineLinkFocus,'entry'|'href'>) {
   if (link.href.startsWith('/?')) storeTransfer({phase:'opening', entry:link.entry, href:link.href});
 }
 
@@ -69,7 +69,7 @@ export function recordLeavingTimelineDetail() {
   return () => removeEventListener('pagehide', leaving);
 }
 
-export function returnedFromTimelineWorkDocument(link: NativeTimelineLinkFocus) {
+export function returnedFromTimelineWorkDocument(link: Pick<NativeTimelineLinkFocus,'entry'>) {
   const leaving = readTransfer();
   if (leaving?.phase !== 'leaving') return false;
   storeTransfer(null);

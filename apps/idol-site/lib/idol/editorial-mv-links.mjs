@@ -41,16 +41,28 @@ export function bindEditorialLinks({root, data, origin, artistUrl, nativeRequest
   }
 }
 
-/** Old stage bookmarks use the same verified player as the stage directory. */
-export function presentEditorialStageAction(root, button, sourceUrl) {
+// The cover's attribution and the release may share the video URL. Only
+// retire the exact outbound watch action inside this action row.
+function presentEditorialAction(root, button, sourceUrl, label) {
   const actions = root.querySelector('.detail-actions');
   const external = Array.from(actions?.querySelectorAll('a[target="_blank"]') ?? [])
     .find(link => link.getAttribute('href') === sourceUrl);
   external?.remove();
-  button.textContent = '站内观看舞台';
+  button.textContent = label;
   button.classList.remove('button-outline');
   button.classList.add('primary');
+  return actions;
+}
+
+export function presentEditorialStageAction(root, button, sourceUrl) {
+  presentEditorialAction(root, button, sourceUrl, '站内观看舞台');
   button.dataset.editorialStageOpen = 'true';
+}
+
+export function presentEditorialMvAction(root, button, sourceUrl, ratingAllowed) {
+  const actions = presentEditorialAction(root, button, sourceUrl, ratingAllowed?'站内观看与评分':'站内观看');
+  if (actions && button.parentElement === actions && actions.firstElementChild !== button) actions.prepend(button);
+  button.dataset.editorialMvOpen = 'true';
 }
 
 export function updateEditorialAccounts(root,data,accounts) {
@@ -74,9 +86,35 @@ export function updateEditorialAccounts(root,data,accounts) {
   }
 }
 
+// The public media route stays the same while the host verifies the player.
+function editorialMediaRoute(link) {
+  if(link.dataset?.editorialFocusHref)return link.dataset.editorialFocusHref;
+  if(!link.dataset?.ifeyeRoute&&!link.dataset?.iznaRoute)return null;
+  const local=link.getAttribute('href');
+  return local?.includes('&media=')?local:null;
+}
+
+// A homepage film and a timeline entry can point to the same exact video.
+// Count only usable links in the owned root, including offscreen entries.
+function editorialLinks(root,value) {
+  return [...root.querySelectorAll('[data-editorial-focus-href],a[data-ifeye-route],a[data-izna-route]')].filter(link=>
+    editorialMediaRoute(link)===value &&
+    !link.closest('[hidden],[inert],[aria-hidden="true"]') &&
+    link.checkVisibility?.({visibilityProperty:true})!==false);
+}
+
+export function editorialMvFocus(root,link) {
+  const value=editorialMediaRoute(link);
+  if(!value)return null;
+  const occurrence=editorialLinks(root,value).indexOf(link);
+  return occurrence>0?{kind:'href',value,occurrence}:{kind:'href',value};
+}
+
 export function restoreEditorialMvFocus(root,key) {
-  if(key?.kind!=='href')return false;
-  const link=[...root.querySelectorAll('[data-editorial-focus-href]')].find(node=>node.dataset?.editorialFocusHref===key.value);
-  if(!link||link.closest('[hidden],[inert],[aria-hidden="true"]'))return false;
+  if(key?.kind!=='href'||typeof key.value!=='string')return false;
+  const occurrence=key.occurrence??0;
+  if(!Number.isSafeInteger(occurrence)||occurrence<0)return false;
+  const link=editorialLinks(root,key.value)[occurrence];
+  if(!link)return false;
   link.focus({preventScroll:true});return true;
 }

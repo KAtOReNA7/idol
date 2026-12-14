@@ -1,4 +1,5 @@
 'use client';
+import {editorialFilm} from './editorial-film';
 import {artistFilmAction,ArtistFilmPrimary,ArtistFilmSource} from './artist-film-action';
 import {ArtistLibraryFilters} from './artist-library-filters';
 import {libraryResultLabel} from '@/lib/idol/artist-library-format';
@@ -9,15 +10,15 @@ import {ScopedMemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPublicCredits} from '@/components/public-work-credits';
 import {publicVideoPreview} from '@/lib/idol/mv-public-media';
 import {ArtistInformation,ArtistIntroduction} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/spia-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl,artistWorkUrl} from '@/lib/idol/artist-preview';
 import {spiaNativeBinding} from '@/lib/idol/candidate/spia-native';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
 import {useArtistScroll} from '@/components/use-artist-scroll';
 import {PhotoLightbox} from '@/components/photo-lightbox';
@@ -44,17 +45,10 @@ export default function SpiaArtist({content,initialSearch=''}:{content:Candidate
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('spia',host);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{
-  if(host.catalog!==undefined)return;
-  const controller=new AbortController();setFetched({data:null,error:'',loading:true});
-  void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=spia&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});
-  return()=>controller.abort();
- },[host.catalog,retry]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const[k,v]of Object.entries(patch)){if(v===null)p.delete(k);else p.set(k,v);}return path+(p.size?'?'+p:'');}
  const sectionHref=(s:string)=>path+(s==='overview'?'':'?section='+s);
  const personHref=(id:string)=>href({section:'members',member:id,release:null,media:null,format:null,q:route.section==='members'?route.search||null:null});
@@ -90,13 +84,13 @@ export default function SpiaArtist({content,initialSearch=''}:{content:Candidate
    )}</div>;
  }
  function timeline(){return <ol data-artist-timeline="" className="sp-timeline">{design.events.map(e=>{const r=design.releases.find(r=>r.key===e.releaseKey),v=design.works.find(v=>v.key===e.mediaKey);return <li key={e.id} id={e.id}><div className="sp-event-date"><time dateTime={e.date}>{e.date.replaceAll('-','.')}</time><span>{e.dateLabel}</span></div><div className="sp-event-copy"><h3>{e.title}</h3><p>{publicCustomArtistText(e.summary)}</p><div className="sp-event-links">{v&&<Link to={videoHref(v)}>查看影像 <Arrow/></Link>}{r&&<Link to={releaseHref(r)}>查看发行 <Arrow/></Link>}<a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a></div></div></li>;})}</ol>;}
- function retryRecords(){return state.error?<button className="sp-button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>:null;}
+ function retryRecords(){return state.error?<button className="sp-button" onClick={state.retry}>重试记录</button>:null;}
  function filmAction(v:Video){
   const binding=spiaNativeBinding(v,collection?.works??[]);
-  return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state);
+  return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state,editorialFilm('spia',v.key,v.url));
  }
  function recordStatus(action:ReturnType<typeof filmAction>){
-  return <div className="sp-record-handoff"><p className="sp-note">{action.status}</p>{retryRecords()}</div>;
+  return <div className="sp-record-handoff"><p className="sp-note">{action.status}</p>{!action.viewing&&retryRecords()}</div>;
  }
  function person(m:Person){const nativeMember=collection?.members.find(row=>row.id===m.id),next=design.members[(design.members.indexOf(m)+1)%design.members.length];return <><Link className="sp-back" to={href({member:null})}><Arrow back/> 返回成员</Link><section className="sp-person-detail" data-member-layout="ordered-v1" data-member-id={m.id} data-member-module="identity"><div><OriginalPhotoLink className="sp-photo-button" aria-label={`放大${m.cnName}资料照`} href={originalPhoto(content.portraits[m.id].image)} onOpen={src=>setLightbox({src,label:m.cnName+' · Deeeep 时期资料照'})}><Picture src={m.portraitPreview} alt={`${m.cnName} ${m.stageName} · Deeeep 时期具名转载照片`} className="sp-portrait" priority/></OriginalPhotoLink><OriginalPhotoLink className="sp-text-link" href={originalPhoto(content.portraits[m.id].image)} aria-label={'查看'+m.cnName+'原图'} onOpen={src=>setLightbox({src,label:m.cnName+' · 原图'})}>查看原图 <Arrow/></OriginalPhotoLink></div><div className="sp-person-copy" data-member-module="basic"><p className="sp-stage-name">{m.stageName.toUpperCase()}</p><h1>{m.cnName}</h1><dl className="sp-person-facts"><div><dt>档案姓名</dt><dd>{m.nativeName}</dd></div><div><dt>档案范围</dt><dd>2024 年出道阵容</dd></div></dl><div className="sp-actions">{nativeMember&&<a className="sp-button" href={artistMemberUrl(m.id,safeArtistReturn(url)??path)} onClick={()=>remember()}>个人档案与记录 <Arrow/></a>}{!nativeMember&&<span className="sp-note">{state.loading?'正在读取个人档案…':'个人档案暂时无法读取。'}{retryRecords()}</span>}</div><p className="sp-note">《Deeeep》时期 · Kprofiles 具名转载</p></div></section><section className="sp-section" data-member-module="public">{heading('相关公开影像','WATCH')}{videos(design.works.filter(v=>(v.memberIds as string[]).includes(m.id)))}</section>
 
@@ -182,5 +176,5 @@ export default function SpiaArtist({content,initialSearch=''}:{content:Candidate
 <section className="sp-section">{heading('专辑','DISCOGRAPHY')}{releases()}</section>
 <section className="sp-section">{heading('时间轴','TIMELINE')}{timeline()}</section>
 </>;
- return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-spia-native><a className="sp-skip" href="#artist-content">跳到正文</a><header className="sp-masthead"><div className="sp-header-inner"><Link className="sp-wordmark" to={path}><img src="/artist/spia/identity/official-mark.png" alt="" width={28} height={31} style={{display:'inline-block',verticalAlign:'middle'}}/> SPIA<small>수피아</small></Link><nav aria-label="团体内容">{nav.map(([key,label,en])=><Link key={key} to={sectionHref(key)} className={(route.section==='records'?'works':route.section)===key?'is-current':''}><span>{label}</span><small>{en}</small></Link>)}</nav></div></header><main id="artist-content" className={route.section === 'overview' ? undefined : 'sp-inner'} tabIndex={-1}>{body}</main><footer className="sp-footer"><Link className="sp-wordmark" to={path}><img src="/artist/spia/identity/official-mark.png" alt="" width={28} height={31} style={{display:'inline-block',verticalAlign:'middle'}}/> SPIA<small>수피아</small></Link><div><a href="https://www.youtube.com/@spia_official" target="_blank" rel="noopener noreferrer">SPIA · 官方频道 ↗</a><a href="/?view=groups">团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
+ return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-spia-native><a className="sp-skip" href="#artist-content">跳到正文</a><header className="sp-masthead"><div className="sp-header-inner"><Link className="sp-wordmark" to={path}><img src="/artist/spia/identity/official-mark.png" alt="" width={28} height={31} style={{display:'inline-block',verticalAlign:'middle'}}/> SPIA<small>수피아</small></Link><nav aria-label="团体内容">{nav.map(([key,label,en])=><Link key={key} to={sectionHref(key)} className={(route.section==='records'?'works':route.section)===key?'is-current':''}><span>{label}</span><small>{en}</small></Link>)}</nav></div></header><main id="artist-content" className={route.section === 'overview' ? undefined : 'sp-inner'} tabIndex={-1}>{body}</main><footer className="sp-footer"><Link className="sp-wordmark" to={path}><img src="/artist/spia/identity/official-mark.png" alt="" width={28} height={31} style={{display:'inline-block',verticalAlign:'middle'}}/> SPIA<small>수피아</small></Link><div><a href="https://www.youtube.com/@spia_official" target="_blank" rel="noopener noreferrer">SPIA · 官方频道 ↗</a><a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
 }

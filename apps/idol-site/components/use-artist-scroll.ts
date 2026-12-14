@@ -3,6 +3,7 @@ import {useCallback,useEffect,useLayoutEffect,useRef,type MouseEvent} from 'reac
 
 import {useMemberWorkFocus} from './use-member-work-focus';
 import {useArtistRosterReturn} from './use-artist-roster-return';
+import {installArtistWorkReturn} from './artist-work-return';
 import {nativeTimelineLinkFocus, openTimelineWorkDocument, recordLeavingTimelineDetail, restoreNativeTimelineLink, returnedFromTimelineWorkDocument} from './native-timeline-link-focus';
 import {tryArtistHistoryChange} from '../lib/idol/timeline/history-state';
 
@@ -11,6 +12,7 @@ const scrollWriteInterval = 500;
 
 // Same-tab navigation position only. Never persists catalog data or drafts.
 export function useArtistScroll(ready:boolean,routeKey:string){
+ useEffect(installArtistWorkReturn,[]);
  useMemberWorkFocus(ready,routeKey);
  const restoring=useRef(true);
  const previousEntry=useRef<{path:string; origin:unknown}|null>(null);

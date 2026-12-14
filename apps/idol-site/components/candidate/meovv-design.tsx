@@ -13,7 +13,8 @@ import {PhotoLightbox} from '@/components/photo-lightbox';
 import {ReliableImage,ImageRecoveryProvider,ImageRecoveryControls} from '@/components/reliable-image';
 import {useArtistScroll} from '@/components/use-artist-scroll';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useCandidateCatalog} from '@/components/use-artist-page-catalog';
+import {routeUrl} from '@/lib/idol/journey';
 import {candidatePortrait} from '@/lib/idol/candidate/portrait';
 import {meovvRosterPortrait} from '@/lib/idol/candidate/meovv-roster-portrait';
 import {memberDisplayName,memberChineseName} from '@/lib/idol/member-display-name';
@@ -23,7 +24,7 @@ import {MvPhotoReference} from '@/components/mv-photo-reference';
 import {memberWorks,memberWorkSummary} from '@/lib/idol/member-works';
 import {safeGroupLink} from '@/lib/idol/group-detail';
 import {MEOVV_HERO,MEOVV_LOGO,MEOVV_RELEASES,meovvVideoArt} from '@/lib/idol/candidate/meovv-figma-assets';
-import type {CatalogView,Member,Photo,Work} from '@/lib/idol/types';
+import type {Member,Work} from '@/lib/idol/types';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import './meovv-figma-design.css';
 
@@ -32,46 +33,24 @@ export const meovvDate=(value:string)=>/^\d{4}-\d{2}-\d{2}T/.test(value)?value.s
 const sections:[ArtistSection,string][]=[['overview','概览'],['members','成员'],['works','作品'],['records','发行'],['updates','历程']];
 const queues=[['all','全部作品'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']];
 const number=(value:number|null)=>value===null?'未评分':value.toFixed(1);
-const media=(photo:Photo)=>`/api/media?table=${photo.table}&record=${photo.recordId}&index=${photo.index}`;
 function subscribe(listener:()=>void){window.addEventListener('popstate',listener);window.addEventListener('artist-location-change',listener);return()=>{window.removeEventListener('popstate',listener);window.removeEventListener('artist-location-change',listener);};}
 function Link({href,children,className,external=false}:{href?:string|null;children:ReactNode;className?:string;external?:boolean}){const safe=external?safeGroupLink(href??undefined):href;return safe?<a href={safe} className={className} {...(external?{target:'_blank',rel:'noopener noreferrer'}:{})}>{children}</a>:<span className={className}>{children}</span>;}
 function Picture({src,alt,identityKey,priority=false,complete=false}:{src?:string|null;alt:string;identityKey:string;priority?:boolean;complete?:boolean}){return <ReliableImage src={src} identityKey={identityKey} alt={alt} priority={priority} style={complete?{objectFit:'contain'}:undefined} referrerPolicy="no-referrer" missing={<span className="mf-image-unavailable">照片暂缺</span>} errorFallback={<span className="mf-image-unavailable">图片暂时无法加载</span>}/>;}
 function Title({en,children,count}:{en?:string;children:ReactNode;count?:number}){return <div className="mf-title"><div>{en&&<small>{en}</small>}<h2>{children}</h2></div>{count!==undefined&&<small>{String(count).padStart(2,'0')}</small>}</div>;}
 function WorkEntry({work,returnTo,stage=false,featured=false}:{work:Work;returnTo:string;stage?:boolean;featured?:boolean}){const src=meovvVideoArt(work,stage),hasPreview=Boolean(src||(stage?work.stage:work.url));return <article className={`mf-work${hasPreview?'':' mf-work-text'}${featured?' mf-work-featured':''}`} data-work-id={work.id} data-video-kind={stage?'stage':'work'}>{hasPreview&&<Link className="mf-work-image" href={artistWorkUrl(work,stage,returnTo)}>{src?<Picture identityKey={`${stage?'stage':'work'}:${work.id}:${stage?work.stage?.videoId:work.url}`} src={src} alt={`${work.song||work.name}${stage?'舞台':'作品'}封面`}/>:<ArtistWorkPreview work={work} stage={stage}/>}{featured&&<span className="mf-play"><Play size={13}/>{work.song||work.name}</span>}</Link>}<h3><Link href={artistWorkUrl(work,stage,returnTo)}>{stage?work.stage?.title||work.song:work.song||work.name}</Link></h3><p>{stage?'正式舞台':work.videoType||'作品视频'}{!featured&&work.channel&&` · ${stage?work.stage?.channel||work.channel:work.channel}`}</p>{!featured&&<div className="mf-work-meta">{!stage&&work.releaseDate&&<time>{meovvDate(work.releaseDate)}</time>}<Link href={artistWorkUrl(work,stage,returnTo)}>{stage?'舞台':'作品'}评分 {artistWorkScoreLabel(stage?work.stageScore:work.score)} <ArrowUpRight size={14}/></Link></div>}</article>;}
 
-export default function MeovvDesign({content}:{content:CandidateContent}){
+export default function MeovvDesign({initialSearch='',content}:{initialSearch?:string;content:CandidateContent}){
  const [menuOpen,setMenuOpen]=useState(false);
  const menuButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(!menuOpen)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setMenuOpen(false);menuButton.current?.focus();}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[menuOpen]);
  const timelineHostOptions=useArtistTimelineHostOptions();
  const path=`/artists/${content.slug}`;
- const [fetchedState,setState]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const state=timelineHostOptions.catalog!==undefined?{data:timelineHostOptions.catalog,error:timelineHostOptions.error??'',loading:timelineHostOptions.loading??false}:fetchedState;
+ const state=useCandidateCatalog(content.slug,timelineHostOptions);
  const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??path);
+ const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineHostOptions.serverRoute??(path+initialSearch));
  const route=useMemo(()=>artistRoute(url),[url]);
  const returnTo=artistRouteUrl(route,path);
  const rememberScroll=useArtistScroll(!!state.data,url);
- useEffect(()=>{
-  if(timelineHostOptions.catalog!==undefined)return;
-  const controller=new AbortController();
-  async function load(){
-   try{
-    const data=await catalogReadWithDeadline(async signal=>{
-     const response=await fetch(`/api/catalog?artist=${encodeURIComponent(content.slug)}&shape=display-v1`,{headers:artistCatalogHeaders,cache:'no-store',signal});
-     if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('暂时没有连上你的资料库。');
-     const result=await response.json() as CatalogView;
-     if(!result||!Array.isArray(result.groups)||!Array.isArray(result.members)||!Array.isArray(result.works)||!Array.isArray(result.ratings))throw new Error('资料暂时没有加载完整。');
-     return result;
-    },controller.signal);
-    if(!controller.signal.aborted)setState({data,error:'',loading:false});
-   }catch(error){
-    if(!controller.signal.aborted)setState({data:null,error:error instanceof Error?error.message:'资料暂时无法读取。',loading:false});
-   }
-  }
-  void load();
-  return()=>controller.abort();
- },[content.slug,timelineHostOptions.catalog]);
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){setMenuOpen(false);rememberScroll();window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',artistRouteUrl({...route,...patch},path));window.dispatchEvent(new Event('artist-location-change'));if(!replace)window.requestAnimationFrame(()=>document.getElementById('artist-content')?.scrollIntoView({block:'start'}));}
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  const members=collection?.members??[];
@@ -95,11 +74,12 @@ export default function MeovvDesign({content}:{content:CandidateContent}){
 
 </section>;}
  const library=<><section className="mf-section mf-library"><Title en="WORKS">作品库</Title></section><section className="mf-section mf-library"><Title count={filteredRows.length}>作品视频</Title><div className="mf-tools"><label><Search size={17}/><input aria-label="搜索本团作品" placeholder="搜索歌曲或版本" value={route.search} onChange={event=>navigate({search:event.target.value},true)}/></label><div className="mf-filters">{queues.map(([key,label])=><button key={key} aria-pressed={key===route.queue} onClick={()=>navigate({queue:key})}>{label}</button>)}</div></div><div className="mf-filters mf-kinds">{[['all','全部'],['mv','MV'],['performance','表演'],['special','特别视频']].map(([key,label])=><button key={key} aria-pressed={key===kind} onClick={()=>setKind(key)}>{label}</button>)}</div>{route.format!=='stage'&&<div className="mf-work-grid">{filteredRows.map(work=><WorkEntry key={work.id} work={work} returnTo={returnTo}/>)}</div>}{!filteredRows.length&&<p className="mf-empty">没有符合条件的作品。</p>}</section>{releases}{route.format!=='mv'&&<section className="mf-section mf-dark mf-stage-library"><Title count={stageRows.length}>舞台</Title><div className="mf-stage-grid">{stageRows.map(work=><WorkEntry key={work.id} work={work} stage returnTo={returnTo}/>)}</div>{!stageRows.length&&<p className="mf-empty">暂无符合条件的舞台。</p>}</section>}</>;
- return <ImageRecoveryProvider><div className={`meovv-figma${route.member?' mf-profile':''}${route.section==='works'?' mf-works-page':''}`}><header className="mf-header"><button className="mf-logo" aria-label="MEOVV 首页" onClick={()=>navigate({section:'overview',member:null})}><Picture src={MEOVV_LOGO} identityKey="meovv-logo" alt="MEOVV" complete priority/></button><button className="mf-button mf-profile-return" onClick={()=>navigate({section:'members',member:null})}>返回成员库</button><button ref={menuButton} className="mf-button mf-menu-button" aria-expanded={menuOpen} aria-controls="meovv-menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'关闭':'菜单'}</button><nav id="meovv-menu" className={menuOpen?'is-open':''} aria-label="MEOVV 导航">{sections.map(([key,label])=><button key={key} aria-current={key===route.section?'page':undefined} onClick={()=>navigate({section:key,member:null,format:'all'})}>{label}</button>)}<Link className="mf-index-link" href="/?view=groups">团体索引 <ArrowUpRight size={14}/></Link></nav></header>{onHome&&<><section className="mf-hero"><Picture identityKey="meovv-industrial-city" src={MEOVV_HERO} alt="MEOVV 五人官方合照" priority/></section><div className="mf-hero-actions"><button className="mf-button" onClick={()=>navigate({section:'works',member:null})}>作品</button><button className="mf-button" onClick={()=>navigate({section:'members',member:null})}>成员</button></div></>}<main id="artist-content" className={onHome?'mf-main mf-home':'mf-main'}>{!onHome&&!route.member&&<div className="mf-page-back">{backHome}</div>}{state.loading?<div className="mf-empty" role="status">正在打开 MEOVV 档案…<a href="">重新加载当前页</a></div>:state.error?<div className="mf-empty" role="alert"><p>{state.error}</p><button className="mf-button" onClick={()=>timelineHostOptions.onRetry?timelineHostOptions.onRetry():window.location.reload()}>重新加载</button></div>:!collection?<div className="mf-empty">暂未找到团体资料。<Link href="/?view=groups">返回团体索引</Link></div>:route.member?member?memberPage(member):<div className="mf-empty">这个成员不在本团档案中。<button onClick={()=>navigate({section:'members',member:null})}>查看成员</button></div>:<>{onHome&&<>
+ const homeButton=<button className="mf-logo" aria-label="MEOVV 首页" onClick={()=>navigate({section:'overview',member:null})}><Picture src={MEOVV_LOGO} identityKey="meovv-logo" alt="MEOVV" complete priority/></button>;
+ return <ImageRecoveryProvider><div className={`meovv-figma${route.member?' mf-profile':''}${route.section==='works'?' mf-works-page':''}`}><header className="mf-header">{onHome?<h1 className="mf-home-title" aria-label="MEOVV">{homeButton}</h1>:homeButton}<button className="mf-button mf-profile-return" onClick={()=>navigate({section:'members',member:null})}>返回成员库</button><button ref={menuButton} className="mf-button mf-menu-button" aria-expanded={menuOpen} aria-controls="meovv-menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'关闭':'菜单'}</button><nav id="meovv-menu" className={menuOpen?'is-open':''} aria-label="MEOVV 导航">{sections.map(([key,label])=><button key={key} aria-current={key===route.section?'page':undefined} onClick={()=>navigate({section:key,member:null,format:'all'})}>{label}</button>)}<Link className="mf-index-link" href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <ArrowUpRight size={14}/></Link></nav></header>{onHome&&<><section className="mf-hero"><Picture identityKey="meovv-industrial-city" src={MEOVV_HERO} alt="MEOVV 五人官方合照" priority/></section><div className="mf-hero-actions"><button className="mf-button" onClick={()=>navigate({section:'works',member:null})}>作品</button><button className="mf-button" onClick={()=>navigate({section:'members',member:null})}>成员</button></div></>}<main id="artist-content" className={onHome?'mf-main mf-home':'mf-main'}>{!onHome&&!route.member&&<div className="mf-page-back">{backHome}</div>}{state.loading?<div className="mf-empty" role="status">正在打开 MEOVV 档案…<a href="">重新加载当前页</a></div>:state.error?<div className="mf-empty" role="alert"><p>{state.error}</p><button className="mf-button" onClick={()=>timelineHostOptions.onRetry?timelineHostOptions.onRetry():window.location.reload()}>重新加载</button></div>:!collection?<div className="mf-empty">暂未找到团体资料。<Link href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>返回团体索引</Link></div>:route.member?member?memberPage(member):<div className="mf-empty">这个成员不在本团档案中。<button onClick={()=>navigate({section:'members',member:null})}>查看成员</button></div>:<>{onHome&&<>
 <ArtistInformation slug="meovv" catalog={state.data}/>
 {roster}
 <section className="mf-section mf-dark mf-featured"><div className="mf-title"><h2>MV</h2><button onClick={()=>navigate({section:'works',member:null})}>全部作品</button></div><div className="mf-featured-grid">{featured.map(work=><WorkEntry key={work.id} work={work} returnTo={returnTo} featured/>)}</div>{!featured.length&&<p className="mf-empty">重点作品暂未加载，已收录作品可在作品库查看。</p>}</section>
 {releases}
 <div className="mf-dark">{timeline}</div>
-</>}{route.section==='members'&&roster}{route.section==='works'&&library}{route.section==='updates'&&timeline}{route.section==='records'&&<><section className="mf-section mf-records"><Title>发行档案</Title><div className="mf-record-list">{works.map(work=><Link key={work.id} href={artistWorkUrl(work,false,returnTo)}><time>{meovvDate(work.releaseDate)}</time><strong>{work.song||work.name}</strong><span>{work.version||work.videoType}</span><ArrowUpRight size={16}/></Link>)}</div></section>{releases}</>}</>}</main><footer className={`mf-footer${onHome||route.section==='works'?' mf-dark':''}`}><span>MEOVV</span><Link href="/?view=groups">音乐档案 · 返回团体索引 <ArrowUpRight size={14}/></Link></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
+</>}{route.section==='members'&&roster}{route.section==='works'&&library}{route.section==='updates'&&timeline}{route.section==='records'&&<><section className="mf-section mf-records"><Title>发行档案</Title><div className="mf-record-list">{works.map(work=><Link key={work.id} href={artistWorkUrl(work,false,returnTo)}><time>{meovvDate(work.releaseDate)}</time><strong>{work.song||work.name}</strong><span>{work.version||work.videoType}</span><ArrowUpRight size={16}/></Link>)}</div></section>{releases}</>}</>}</main><footer className={`mf-footer${onHome||route.section==='works'?' mf-dark':''}`}><span>MEOVV</span><Link href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>音乐档案 · 返回团体索引 <ArrowUpRight size={14}/></Link></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import {editorialFilm} from './editorial-film';
 import {PhotoSourceDisclosure} from '@/components/photo-source-disclosure';
 import {artistFilmAction,ArtistFilmPrimary,ArtistFilmSource} from './artist-film-action';
 import {ArtistLibraryFilters} from './artist-library-filters';
@@ -13,14 +14,14 @@ import {MemberPublicCredits} from '@/components/public-work-credits';
 import {MemberWorkPhotoButton} from '@/components/member-work-identity-photo';
 import {publicVideoPreview} from '@/lib/idol/mv-public-media';
 import {ArtistInformation,ArtistIntroduction} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/adya-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl,artistWorkUrl} from '@/lib/idol/artist-preview';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {adyaNativeBinding} from '@/lib/idol/candidate/adya-native';
 import {memberWorks} from '@/lib/idol/member-works';
 import {useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
@@ -57,17 +58,10 @@ export default function AdyaArtist({content,initialSearch=''}:{content:Candidate
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('adya',host);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{
-  if(host.catalog!==undefined)return;
-  const controller=new AbortController();setFetched({data:null,error:'',loading:true});
-  void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=adya&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});
-  return()=>controller.abort();
- },[host.catalog,retry]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const[k,v]of Object.entries(patch)){if(v===null)p.delete(k);else p.set(k,v);}return path+(p.size?'?'+p:'');}
  const sectionHref=(s:string)=>path+(s==='overview'?'':'?section='+s);
  const personHref=(id:string)=>href({section:'members',member:id,release:null,media:null,format:null,q:route.section==='members'?route.search||null:null});
@@ -88,7 +82,7 @@ export default function AdyaArtist({content,initialSearch=''}:{content:Candidate
  function title(cn:string,en:string){return <header className="idol-adya-title"><h1>{cn}</h1><span>/ {en}</span></header>;}
  function search(kind:'members'|'works'){return <form className="idol-adya-search" onSubmit={e=>{e.preventDefault();const q=String(new FormData(e.currentTarget).get('q')??'').trim().slice(0,200);remember();history.pushState(newArtistHistoryState(history.state),'',href({q:q||null}));window.dispatchEvent(new Event('artist-location-change'));}}><label htmlFor="idol-adya-search">搜索{kind==='members'?'成员':'作品'}</label><div><input id="idol-adya-search" key={route.search} name="q" defaultValue={route.search} maxLength={200} placeholder={kind==='members'?'中文名 / 艺名':'作品名称'}/><button type="submit">查找</button>{route.search&&<Link to={href({q:null})}>清除搜索</Link>}</div></form>;}
  function roster(people:Person[]=design.members){return <div className="idol-adya-members">{people.map(m=><article key={m.id} className="idol-adya-member"><Link to={personHref(m.id)} memberId={m.id}><Picture src={`/artist/adya/portraits/${m.stageName.toLowerCase()}.webp`} alt={`${m.cnName} ${m.stageName} 2023 年公司供图`} className="idol-adya-portrait"/><div className="idol-adya-person-label"><span className="idol-adya-number">{String(design.members.indexOf(m)+1).padStart(2,'0')}</span><h3>{m.cnName}</h3><p>{m.stageName.toUpperCase()}</p></div></Link></article>)}</div>;}
- function releases(rows:Release[]=design.releases){return <div className="idol-adya-releases">{rows.map((r,i)=><article className="idol-adya-release" key={r.key}><Link to={releaseHref(r)}><span className="idol-adya-number">{String(design.releases.indexOf(r)+1).padStart(2,'0')}</span><Picture src={r.cover} alt={`${r.title} 正式发行封面`} className="idol-adya-cover"/><div className="idol-adya-release-meta"><p>{r.kind} · <time dateTime={r.date}>{r.date.replaceAll('-','.')}</time></p><h3>{r.title}</h3><span className="idol-adya-text-link">查看发行 <Arrow/></span></div></Link></article>)}</div>;}
+ function releases(rows:Release[]=design.releases){return <div className="idol-adya-releases">{rows.map(r=><article className="idol-adya-release" key={r.key}><Link to={releaseHref(r)}><span className="idol-adya-number">{String(design.releases.indexOf(r)+1).padStart(2,'0')}</span><Picture src={r.cover} alt={`${r.title} 正式发行封面`} className="idol-adya-cover"/><div className="idol-adya-release-meta"><p>{r.kind} · <time dateTime={r.date}>{r.date.replaceAll('-','.')}</time></p><h3>{r.title}</h3><span className="idol-adya-text-link">查看发行 <Arrow/></span></div></Link></article>)}</div>;}
  function videos(rows:Video[],stageFilter=false){
   return <div className="idol-adya-videos">{rows.map(v=>{
    const sharedStage=stageFilter&&v.sharedStage===true;
@@ -101,11 +95,11 @@ export default function AdyaArtist({content,initialSearch=''}:{content:Candidate
   })}</div>;
  }
  function timeline(){return <ol data-artist-timeline="" className="idol-adya-timeline">{design.events.map(e=>{const r=design.releases.find(r=>r.key===e.releaseKey)!;return <li key={e.id} id={e.id}><div className="idol-adya-event-date"><time dateTime={e.date}>{e.date.replaceAll('-','.')}</time><span>{e.dateLabel}</span></div><Link className="idol-adya-event-cover" to={releaseHref(r)}><Picture src={r.cover} alt={`${r.title} 正式发行封面`}/></Link><div className="idol-adya-event-copy"><h3>{e.title}</h3><p>{publicCustomArtistText(e.summary)}</p><div className="idol-adya-event-links"><Link to={releaseHref(r)}>查看发行 <Arrow/></Link><a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a></div></div></li>;})}</ol>;}
- function retryRecords(){return state.error?<button className="idol-adya-button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>:null;}
+ function retryRecords(){return state.error?<button className="idol-adya-button" onClick={state.retry}>重试记录</button>:null;}
  function filmAction(v:Video){
   const back=safeArtistReturn(url);
   const binding=adyaNativeBinding(v,collection?.works??[]);
-  const action=artistFilmAction(binding,back,v.url,Boolean(v.id),state);
+  const action=artistFilmAction(binding,back,v.url,Boolean(v.id),state,editorialFilm('adya',v.key,v.url));
   if(!state.data&&back&&v.type==='STAGE'&&v.sharedStage&&videoId(v.url)===v.videoId){
    const known=artistMvWorkId(null,content.groupId,v.url,v.id);
    if(known)return {...action,href:artistWorkUrl({id:known},true,back),pending:false,label:'站内观看与评分',status:'舞台整体评分'};
@@ -113,7 +107,7 @@ export default function AdyaArtist({content,initialSearch=''}:{content:Candidate
   return action;
  }
  function recordStatus(action:ReturnType<typeof filmAction>){
-  return <div className="idol-adya-record-handoff"><p className="idol-adya-note">{action.status}</p>{retryRecords()}</div>;
+  return <div className="idol-adya-record-handoff"><p className="idol-adya-note">{action.status}</p>{!action.viewing&&retryRecords()}</div>;
  }
  function person(m:Person){const nativeMember=collection?.members.find(row=>row.id===m.id),related=state.data&&nativeMember?memberWorks(state.data,m.id):[],next=design.members[(design.members.indexOf(m)+1)%design.members.length];return <><Link className="idol-adya-back" to={href({member:null})}><Arrow back/> 返回成员</Link><section className="idol-adya-person-detail" data-member-layout="ordered-v1" data-member-id={m.id} data-member-module="identity"><div className="idol-adya-member-photo"><OriginalPhotoLink className="idol-adya-photo-button" aria-label={`放大${m.cnName}资料照`} href={originalPhoto(content.portraits[m.id].image)} onOpen={src=>setLightbox({src,label:m.cnName+' · 公司资料照'})}><Picture src={`/artist/adya/portraits/${m.stageName.toLowerCase()}.webp`} alt={`${m.cnName} ${m.stageName} 2023 年公司供图`} className="idol-adya-portrait" priority/></OriginalPhotoLink>
   <OriginalPhotoLink className="idol-adya-button idol-adya-outline" href={originalPhoto(content.portraits[m.id].image)} aria-label={'查看'+m.cnName+'原图'} onOpen={src=>setLightbox({src,label:m.cnName+' · 原图'})}>查看原图</OriginalPhotoLink>
@@ -193,5 +187,5 @@ export default function AdyaArtist({content,initialSearch=''}:{content:Candidate
 <section className="idol-adya-home-timeline">{heading('时间轴','TIMELINE')}{timeline()}</section>
 </>;
 
- return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-adya-native><a className="idol-adya-skip" href="#artist-content">跳到正文</a><header className="idol-adya-masthead"><Link className="idol-adya-wordmark" to={path}><img src="/artist/adya/portraits/official-wordmark.png" width={116} height={30} alt="ADYA"/></Link><nav aria-label="团体内容">{nav.map(([key,label],index)=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={e=>go(e,sectionHref(key))}><small>{String(index+1).padStart(2,'0')}</small>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="idol-adya-footer"><Link className="idol-adya-wordmark" to={path}><img src="/artist/adya/portraits/official-wordmark.png" width={116} height={30} alt="ADYA"/></Link><div><a href="https://www.youtube.com/@OFFICIAL_ADYA" target="_blank" rel="noopener noreferrer">官方频道 ↗</a><a href={content.hero.sourceUrl??undefined} target="_blank" rel="noopener noreferrer">团体照片来源 ↗</a><a href="/?view=groups">团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
+ return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-adya-native><a className="idol-adya-skip" href="#artist-content">跳到正文</a><header className="idol-adya-masthead"><Link className="idol-adya-wordmark" to={path}><img src="/artist/adya/portraits/official-wordmark.png" width={116} height={30} alt="ADYA"/></Link><nav aria-label="团体内容">{nav.map(([key,label],index)=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={e=>go(e,sectionHref(key))}><small>{String(index+1).padStart(2,'0')}</small>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="idol-adya-footer"><Link className="idol-adya-wordmark" to={path}><img src="/artist/adya/portraits/official-wordmark.png" width={116} height={30} alt="ADYA"/></Link><div><a href="https://www.youtube.com/@OFFICIAL_ADYA" target="_blank" rel="noopener noreferrer">官方频道 ↗</a><a href={content.hero.sourceUrl??undefined} target="_blank" rel="noopener noreferrer">团体照片来源 ↗</a><a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
 }

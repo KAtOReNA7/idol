@@ -113,3 +113,22 @@
  .rescene-plate {display:block}
  .rescene-plate nav {column-gap:14px;margin-top:4px}
 }
+
+.sr-site .sr-film-detail > .sr-film-art { margin-bottom:26px; }
+.sr-site .sr-film-notice { margin:0 0 16px; font-size:14px; line-height:1.5; }
+.sr-site .sr-film-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.sr-site .sr-film-actions .sr-cta {
+ min-height:48px; min-width:114px; padding:10px 14px;
+ box-sizing:border-box; justify-content:center; font:inherit; font-size:14px;
+ line-height:1.45; text-decoration:none; border:1px solid currentColor;
+}
+.sr-site .sr-film-actions .sr-watch {
+ min-width:136px; font-weight:600; background:var(--sr-ink); color:var(--sr-bg);
+ border-color:var(--sr-ink);
+}
+.sr-site .sr-film-actions .sr-watch:hover { text-decoration:underline; text-underline-offset:4px; }
+.sr-site .sr-film-actions .sr-cta:focus-visible { outline:2px solid var(--sr-ink); outline-offset:4px; }
+.sr-site .sr-film-source a {
+ display:inline-flex; align-items:center; min-height:44px; font-size:13px;
+ text-decoration:underline; text-underline-offset:3px;
+}

@@ -6,18 +6,18 @@ import {EditorialVideoActions} from './artist-film-action';
 import {ScopedMemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPublicCredits} from '@/components/public-work-credits';
 import {ArtistInformation,ArtistHomeTimeline} from '@/components/artist-information';
-import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {useRef,useState,useSyncExternalStore} from 'react';
 import editorial from '../data/hitgs-review-editorial.json';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
 import {PhotoSourceDisclosure} from './photo-source-disclosure';
 import {PhotoLightbox} from './photo-lightbox';
 import {ReliableImage,ImageRecoveryProvider,ImageRecoveryControls} from './reliable-image';
 import {useArtistScroll} from './use-artist-scroll';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '../lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {artistMemberUrl,artistWorkUrl} from '../lib/idol/artist-preview';
 import {safeArtistReturn} from '../lib/idol/artist-navigation';
 import {newArtistHistoryState} from '../lib/idol/timeline/history-state';
-import type {CatalogView} from '../lib/idol/types';
 import './hitgs-artist.css';
 const path='/artists/hitgs',groupId=editorial.group.id;
 const sections=[['overview','首页'],['members','成员'],['works','影像'],['records','发行'],['updates','时间轴']];
@@ -35,15 +35,14 @@ function Sources({urls, title='资料与图片来源'}:{urls:(string|{url:string
    })}
  </details>;
 }
-export default function HitgsArtist(){
+export default function HitgsArtist({initialSearch=''}:{initialSearch?:string}={}){
  const injected=useArtistTimelineHostOptions();
- const [fetched,setFetched]=useState<CatalogView|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=injected.catalog!==undefined?injected.catalog:fetched;
- const href=useSyncExternalStore(subscribe,()=>window.location.href,()=>injected.serverRoute??path);
+ const {data,loading:wait,error:failure,retry:retryCatalog}=useArtistRecords('hitgs',injected,groupId);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
+ const href=useSyncExternalStore(subscribe,()=>window.location.href,()=>injected.serverRoute??(path+initialSearch));
  const params=new URL(href,'https://review.invalid').searchParams,section=params.get('section')??'overview',memberId=params.get('member'),releaseKey=params.get('release'),mediaKey=params.get('media'),format=params.get('format'),query=params.get('q')??'';
  const returnTo=safeArtistReturn(path+(params.size?'?'+params:''))??path;
  const remember=useArtistScroll(!!data||section==='members',href),searchRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{if(injected.catalog!==undefined)return;const abort=new AbortController();setLoading(true);setError('');void catalogReadWithDeadline(async signal=>{const r=await fetch('/api/catalog?artist=hitgs&shape=display-v1',{headers:artistCatalogHeaders,signal,cache:'no-store'});if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('资料库暂时无法读取。');const c=await r.json() as CatalogView;if(c.scope?.type!=='artist'||c.scope.groupId!==groupId||!Array.isArray(c.members)||!Array.isArray(c.works)||!Array.isArray(c.ratings)||c.groups.filter(g=>g.id===groupId).length!==1)throw Error('暂时无法读取本团记录。');return c;},abort.signal).then(c=>{if(!abort.signal.aborted)setFetched(c);}).catch(e=>{if(!abort.signal.aborted)setError(e.message);}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});return()=>abort.abort();},[attempt,injected.catalog]);
  function sectionUrl(patch:Record<string,string|null>){
   const next=new URLSearchParams(params);
   for(const [key,value] of Object.entries(patch)){if(value)next.set(key,value);else next.delete(key);}
@@ -53,7 +52,6 @@ export default function HitgsArtist(){
  const select=(value:string)=>navigate({section:value==='overview'?null:value,member:null,release:null,media:null,format:null,q:null});
  const member=editorial.members.find(m=>m.id===memberId),release=editorial.releases.find(r=>r.key===releaseKey),video=editorial.videos.find(v=>v.key===mediaKey&&v.type===format);
  const memberSources = member?.sources.filter(url => url !== member.portraitSourceUrl) ?? [];
- const retryCatalog=()=>injected.onRetry?injected.onRetry():setAttempt(a=>a+1);
  const showImage=(src:string,label:string)=>setLightbox({src,label});
  const watchHref=(v:Video)=>v.type==='stage'
   ?artistStageHref(data,groupId,v.videoId,returnTo,v.workId)
@@ -73,8 +71,7 @@ export default function HitgsArtist(){
  })}</div>;
  const linkedMemberWorks=member&&data?data.works.filter(w=>data.ratings.some(r=>r.memberIds.length===1&&r.memberIds[0]===member.id&&r.workIds.length===1&&r.workIds[0]===w.id)):[];
  const releaseVideos=release?editorial.videos.filter(v=>release.trackList.includes(v.title)):[];
- const wait=injected.loading??(injected.catalog!==undefined?false:loading),failure=injected.error??error;
- return <ImageRecoveryProvider><div className="hitgs-artist"><a className="hg-skip" href="#hg-content">跳到内容</a><header className="hg-header"><button className="hg-brand" onClick={()=>select('overview')}><img src="/artist/hitgs/identity/official-mark.png" alt="HITGS" width={58} height={37} style={{display:'inline-block',verticalAlign:'middle'}}/><span>THINGS WE LOVE</span></button><nav aria-label="HITGS 导航">{sections.map(([key,label])=><button key={key} aria-current={section===key?'page':undefined} onClick={()=>select(key)}>{label}</button>)}</nav><a className="hg-home-link" href="/?view=groups">团体索引 ↗</a></header>
+ return <ImageRecoveryProvider><div className="hitgs-artist"><a className="hg-skip" href="#hg-content">跳到内容</a><header className="hg-header"><button className="hg-brand" onClick={()=>select('overview')}><img src="/artist/hitgs/identity/official-mark.png" alt="HITGS" width={58} height={37} style={{display:'inline-block',verticalAlign:'middle'}}/><span>THINGS WE LOVE</span></button><nav aria-label="HITGS 导航">{sections.map(([key,label])=><button key={key} aria-current={section===key?'page':undefined} onClick={()=>select(key)}>{label}</button>)}</nav><a className="hg-home-link" href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 ↗</a></header>
  <main id="hg-content" tabIndex={-1}>
  {section==='overview'&&!memberId&&!releaseKey&&!mediaKey&&<>
 <section className="hg-hero"><div className="hg-hero-top"><span>HIP · INNOCENT · TEENAGER<br/>GIRLS · STORY</span><h1>HITGS<span>힛지스</span></h1><button onClick={()=>select('works')} className="hg-circle">PRESS<br/>PLAY ↗</button></div><figure><OriginalPhotoLink className="hg-hero-art" href={editorial.hero} onOpen={src=>showImage(src,'HITGS · Things we love : H 官方发行专题团照')} aria-label="查看 HITGS 团照原图"><Picture src={editorial.hero} label="HITGS · Things we love : H 官方发行专题团照" priority/></OriginalPhotoLink><figcaption><span>THINGS WE LOVE : H / 2025</span><a href={editorial.heroSource} target="_blank" rel="noopener noreferrer">发行专题 ↗</a></figcaption></figure><div className="hg-hero-bottom"><p data-home-introduction="hitgs"><span className="group-intro-label">团体介绍</span>HITGS 的出道成员是 VV、SEOJIN、SEOHEE、HYERIN 和 IYOO。<br/>2025 年 4 月 28 日，五人凭首支单曲专辑《Things we love : H》的主打曲《SOURPATCH》出道。</p><button className="hg-text-link" onClick={()=>select('members')}>认识五位成员 ↗</button></div></section>
@@ -89,7 +86,7 @@ export default function HitgsArtist(){
         <p>Kprofiles 具名转载的 {member.stageName} 肖像，拍摄日期未注明。</p>
         <a href={member.portraitSourceUrl} target="_blank" rel="noopener noreferrer">Kprofiles 成员页 ↗</a>
       </PhotoSourceDisclosure>
-    </div></div><div className="hg-heading"><h2>IN THE FRAME<span>已有作品关联</span></h2></div>{linkedMemberWorks.length?<div className="hg-linked" data-member-module="works">{linkedMemberWorks.map(w=><a key={w.id} href={artistWorkUrl(w,false,returnTo)}><strong>{w.song||w.name}</strong><span>打开已有作品记录 ↗</span></a>)}</div>:<p>尚无可显示的已有作品关联。</p>}
+    </div></div><div className="hg-heading"><h2>IN THE FRAME<span>已有作品关联</span></h2></div>{linkedMemberWorks.length?<div className="hg-linked" data-member-module="works">{linkedMemberWorks.map(w=><a key={w.id} href={artistWorkUrl(w,false,returnTo)}><strong>{w.song||w.name}</strong><span>打开已有作品记录 ↗</span></a>)}</div>:data&&!wait&&!failure&&<p>暂未收录关联作品。</p>}
 
 {data&&<MemberPublicCredits memberId={member.id} data={data} renderLink={(work,label)=><a href={artistWorkUrl(work,false,returnTo)}>{label}</a>}/>}
 <ScopedMemberCareerFacts data={data} memberId={member.id} groupId="rec28ldfRTiE4q" part="history"/>

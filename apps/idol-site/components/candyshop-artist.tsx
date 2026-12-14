@@ -1,4 +1,5 @@
 'use client';
+import {editorialFilm} from './editorial-film';
 import {artistFilmAction,ArtistFilmPrimary,ArtistFilmSource} from './artist-film-action';
 import {ArtistLibraryFilters} from './artist-library-filters';
 import {libraryCounts, libraryResultLabel} from '@/lib/idol/artist-library-format';
@@ -12,14 +13,14 @@ import {supersededNativeReportIds} from '@/lib/idol/timeline/reported-records.mj
 import {MemberWorkPhotoButton} from '@/components/member-work-identity-photo';
 import {publicVideoPreview} from '@/lib/idol/mv-public-media';
 import {ArtistInformation,ArtistIntroduction} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/candyshop-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl,artistWorkUrl} from '@/lib/idol/artist-preview';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {candyshopNativeBinding} from '@/lib/idol/candidate/candyshop-native';
 import {memberWorks} from '@/lib/idol/member-works';
 import {useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
@@ -46,17 +47,10 @@ export default function CandyshopArtist({content,initialSearch=''}:{content:Cand
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('candyshop',host);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{
-  if(host.catalog!==undefined)return;
-  const controller=new AbortController();setFetched({data:null,error:'',loading:true});
-  void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=candyshop&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});
-  return()=>controller.abort();
- },[host.catalog,retry]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const[k,v]of Object.entries(patch)){if(v===null)p.delete(k);else p.set(k,v);}return path+(p.size?'?'+p:'');}
  const sectionHref=(s:string)=>path+(s==='overview'?'':'?section='+s);
  const personHref=(id:string)=>href({section:'members',member:id,release:null,media:null,format:null,q:route.section==='members'?route.search||null:null});
@@ -102,10 +96,10 @@ export default function CandyshopArtist({content,initialSearch=''}:{content:Cand
  function timeline(teaser=false){return <><ol data-artist-timeline="" className="cs-timeline">{(teaser?design.events.filter(e=>!!e.releaseKey):design.events.filter(e=>!supersededNativeReportIds('candyshop',content.groupId).includes(e.id))).map(e=><li key={e.id} id={e.id}><div className="cs-event-date"><time dateTime={e.date}>{e.date}</time><span>{publicCustomArtistText(e.dateLabel)}</span></div><div className="cs-event-copy"><h3>{e.title}</h3><p>{publicCustomArtistText(e.summary)}</p><div className="cs-event-links">{e.releaseKey&&<Link to={releaseHref(design.releases.find(r=>r.key===e.releaseKey)!)}>查看发行 <Arrow/></Link>}{e.memberIds.map(id=>{const m=design.members.find(m=>m.id===id);return m?<Link key={id} to={personHref(id)}>{m.cnName} <Arrow/></Link>:null;})}<a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a></div></div></li>)}</ol>{!teaser&&<TimelineReportedRecords slug="candyshop" groupId={content.groupId} variant="candyshop" renderMember={id=>{const m=design.members.find(m=>m.id===id);return m?<Link to={personHref(id)}>{m.cnName} <Arrow/></Link>:null;}}/>}</>;}
  function filmAction(v:Video){
   const binding=candyshopNativeBinding(v,collection?.works??[]);
-  return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state);
+  return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state,editorialFilm('candyshop',v.key,v.url));
  }
  function recordStatus(action:ReturnType<typeof filmAction>){
-  return <div className="cs-record-handoff"><p className="cs-note">{action.status}</p>{state.error&&<button className="cs-button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>}</div>;
+  return <div className="cs-record-handoff"><p className="cs-note">{action.status}</p>{!action.viewing&&state.error&&<button className="cs-button" onClick={state.retry}>重试记录</button>}</div>;
  }
  function person(m:Person){
   const nativeMember=collection?.members.find(row=>row.id===m.id);
@@ -127,7 +121,7 @@ export default function CandyshopArtist({content,initialSearch=''}:{content:Cand
       {nativeMember&&<a className="cs-source" href={artistMemberUrl(m.id,safeArtistReturn(url)??path)} onClick={()=>remember()}>个人档案与记录 <Arrow/></a>}
      </div>
     </div>
-   </div><section className="cs-related" data-member-module="works">{heading('已关联作品','WORKS')}{items.length?<div>{items.map(item=>{const video=design.works.find(v=>v.id===item.work.id&&v.type==='MV');return <article className="cs-video-row" key={item.work.id}><div>{video?<Link to={videoHref(video)}><h3>{item.work.song||item.work.name}</h3></Link>:<h3>{item.work.song||item.work.name}</h3>}<p>表现 {score(item.performance)} · 造型 {score(item.styling)}</p></div><a data-member-work-trigger={item.work.id} href={artistWorkUrl(item.work,false,safeArtistReturn(url)??path)} onClick={()=>remember()}>评分与记录 <Arrow/></a><MemberWorkPhotoButton work={item.work} memberId={m.id} label={m.cnName+' · '+item.work.song} photo={item.photo} live={state.data?.mode==='live'} className="cs-button cs-outline" onOpen={setLightbox}/></article>;})}</div>:<p className="cs-note">{state.loading?'正在读取已有关联…':state.error?'已有记录暂时无法读取。':'此成员暂未收录作品关系。'}</p>}{state.error&&<button className="cs-button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>}</section>
+   </div><section className="cs-related" data-member-module="works">{heading('已关联作品','WORKS')}{items.length?<div>{items.map(item=>{const video=design.works.find(v=>v.id===item.work.id&&v.type==='MV');return <article className="cs-video-row" key={item.work.id}><div>{video?<Link to={videoHref(video)}><h3>{item.work.song||item.work.name}</h3></Link>:<h3>{item.work.song||item.work.name}</h3>}<p>表现 {score(item.performance)} · 造型 {score(item.styling)}</p></div><a data-member-work-trigger={item.work.id} href={artistWorkUrl(item.work,false,safeArtistReturn(url)??path)} onClick={()=>remember()}>评分与记录 <Arrow/></a><MemberWorkPhotoButton work={item.work} memberId={m.id} label={m.cnName+' · '+item.work.song} photo={item.photo} live={state.data?.mode==='live'} className="cs-button cs-outline" onOpen={setLightbox}/></article>;})}</div>:<p className="cs-note">{state.loading?'正在读取已有关联…':state.error?'已有记录暂时无法读取。':'此成员暂未收录作品关系。'}</p>}{state.error&&<button className="cs-button" onClick={state.retry}>重试记录</button>}</section>
 
 {state.data&&<MemberPublicCredits memberId={m.id} data={state.data} renderLink={(work,label)=><a href={artistWorkUrl(work,false,safeArtistReturn(url)??path)}>{label}</a>}/>}
 <ScopedMemberCareerFacts data={state.data} memberId={m.id} groupId="rec28ldfRTiDlb" part="history"/>
@@ -230,5 +224,5 @@ export default function CandyshopArtist({content,initialSearch=''}:{content:Cand
 <section className="cs-home-records">{heading('唱片','DISCOGRAPHY')}<div className="cs-records">{design.releases.map(releaseCard)}</div><Link className="cs-more" to={href({section:'works',format:'release',queue:null,release:null,media:null})}>完整发行目录 <Arrow/></Link></section>
 <section className="cs-home-timeline">{heading('时间轴','TIMELINE')}{timeline(true)}<Link className="cs-more" to={sectionHref('updates')}>完整时间轴 <Arrow/></Link></section>
 </>;
- return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-cs-native><a className="cs-skip" href="#artist-content">跳到正文</a><header className="cs-masthead"><Link className="cs-wordmark" to={path}><img src="/artist/candyshop/identity/official-mark.svg" alt="Candy Shop" width={119} height={27} style={{display:'inline-block',verticalAlign:'middle'}}/></Link><nav aria-label="团体内容">{nav.map(([key,label])=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={e=>go(e,sectionHref(key))}>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="cs-footer"><Link className="cs-wordmark" to={path}><img src="/artist/candyshop/identity/official-mark.svg" alt="Candy Shop" width={119} height={27} style={{display:'inline-block',verticalAlign:'middle'}}/></Link><div><a href="https://candy-shop.jp/" target="_blank" rel="noopener noreferrer">日本官网 ↗</a><a href="/?view=groups">团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
+ return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-cs-native><a className="cs-skip" href="#artist-content">跳到正文</a><header className="cs-masthead"><Link className="cs-wordmark" to={path}><img src="/artist/candyshop/identity/official-mark.svg" alt="Candy Shop" width={119} height={27} style={{display:'inline-block',verticalAlign:'middle'}}/></Link><nav aria-label="团体内容">{nav.map(([key,label])=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={e=>go(e,sectionHref(key))}>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="cs-footer"><Link className="cs-wordmark" to={path}><img src="/artist/candyshop/identity/official-mark.svg" alt="Candy Shop" width={119} height={27} style={{display:'inline-block',verticalAlign:'middle'}}/></Link><div><a href="https://candy-shop.jp/" target="_blank" rel="noopener noreferrer">日本官网 ↗</a><a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
 }

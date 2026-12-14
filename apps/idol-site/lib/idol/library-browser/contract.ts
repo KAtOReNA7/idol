@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {BrowseFilters,WatchSequence} from '../journey';
+import type {WatchSequence} from '../journey';
 import type {CatalogView,Work} from '../types';
 export type PageSize=24|48;
 export type ConditionKey='search'|'group'|'generation'|'queue'|'stageFilter'|'watch'|'sort';

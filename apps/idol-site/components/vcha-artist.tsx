@@ -6,17 +6,17 @@ import {EditorialVideoActions} from './artist-film-action';
 import {ScopedMemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPublicCredits} from '@/components/public-work-credits';
 import {ArtistInformation,ArtistHomeTimeline} from '@/components/artist-information';
-import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {useRef,useState,useSyncExternalStore} from 'react';
 import editorial from '../data/vcha-review-editorial.json';
 import {ArtistTimelineHost,useArtistTimelineHostOptions} from './artist-timeline-host';
 import {PhotoLightbox} from './photo-lightbox';
 import {ReliableImage,ImageRecoveryProvider,ImageRecoveryControls} from './reliable-image';
 import {useArtistScroll} from './use-artist-scroll';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '../lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {artistMemberUrl,artistWorkUrl} from '../lib/idol/artist-preview';
 import {safeArtistReturn} from '../lib/idol/artist-navigation';
 import {newArtistHistoryState} from '../lib/idol/timeline/history-state';
-import type {CatalogView} from '../lib/idol/types';
 import './vcha-artist.css';
 const path='/artists/vcha',groupId=editorial.group.id;
 const sections=[['overview','首页'],['members','成员'],['works','影像'],['records','发行'],['updates','时间轴']];
@@ -24,15 +24,14 @@ const subscribe=(fn:()=>void)=>{window.addEventListener('popstate',fn);window.ad
 type Video=typeof editorial.videos[number];
 function Picture({src,label,priority=false}:{src:string;label:string;priority?:boolean}){return <ReliableImage src={src} alt={label} identityKey={src} priority={priority} referrerPolicy="no-referrer" missing={<span className="vc-empty-image">图片尚未收录</span>} errorFallback={<span className="vc-empty-image">图片暂时无法加载</span>}/>;}
 function Sources({urls}:{urls:(string|{url:string})[]}){return <details className="vc-source"><summary>资料与图片来源</summary>{urls.map((source,i)=>{const url=typeof source==='string'?source:source.url;return <a key={url} href={url} target="_blank" rel="noopener noreferrer">来源 {i+1} ↗</a>;})}</details>;}
-export default function VchaArtist(){
+export default function VchaArtist({initialSearch=''}:{initialSearch?:string}={}){
  const injected=useArtistTimelineHostOptions();
- const [fetched,setFetched]=useState<CatalogView|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0),[loading,setLoading]=useState(true),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=injected.catalog!==undefined?injected.catalog:fetched;
- const href=useSyncExternalStore(subscribe,()=>window.location.href,()=>injected.serverRoute??path);
+ const {data,loading:wait,error:failure,retry:retryCatalog}=useArtistRecords('vcha',injected,groupId);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
+ const href=useSyncExternalStore(subscribe,()=>window.location.href,()=>injected.serverRoute??(path+initialSearch));
  const params=new URL(href,'https://review.invalid').searchParams,section=params.get('section')??'overview',memberId=params.get('member'),releaseKey=params.get('release'),mediaKey=params.get('media'),format=params.get('format'),query=params.get('q')??'';
  const returnTo=safeArtistReturn(path+(params.size?'?'+params:''))??path;
  const remember=useArtistScroll(!!data||section==='members',href),searchRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{if(injected.catalog!==undefined)return;const abort=new AbortController();setLoading(true);setError('');void catalogReadWithDeadline(async signal=>{const r=await fetch('/api/catalog?artist=vcha&shape=display-v1',{headers:artistCatalogHeaders,signal,cache:'no-store'});if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('资料库暂时无法读取。');const c=await r.json() as CatalogView;if(c.scope?.type!=='artist'||c.scope.groupId!==groupId||!Array.isArray(c.members)||!Array.isArray(c.works)||!Array.isArray(c.ratings)||c.groups.filter(g=>g.id===groupId).length!==1)throw Error('暂时无法读取本团记录。');return c;},abort.signal).then(c=>{if(!abort.signal.aborted)setFetched(c);}).catch(e=>{if(!abort.signal.aborted)setError(e.message);}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});return()=>abort.abort();},[attempt,injected.catalog]);
  function sectionUrl(patch:Record<string,string|null>){
   const next=new URLSearchParams(params);
   for(const [key,value] of Object.entries(patch)){if(value)next.set(key,value);else next.delete(key);}
@@ -41,7 +40,6 @@ export default function VchaArtist(){
  function navigate(patch:Record<string,string|null>,replace=false){remember();const destination=sectionUrl(patch);if(!safeArtistReturn(destination))return;history[replace?'replaceState':'pushState'](newArtistHistoryState(history.state),'',destination);window.dispatchEvent(new Event('artist-location-change'));if(!replace)document.getElementById('vc-content')?.scrollIntoView({block:'start'});}
  const select=(value:string)=>navigate({section:value==='overview'?null:value,member:null,release:null,media:null,format:null,q:null});
  const member=editorial.members.find(m=>m.id===memberId),release=editorial.releases.find(r=>r.key===releaseKey),video=editorial.videos.find(v=>v.key===mediaKey&&v.type===format);
- const retryCatalog=()=>injected.onRetry?injected.onRetry():setAttempt(a=>a+1);
  const showImage=(src:string,label:string)=>setLightbox({src,label});
  const watchHref=(v:Video)=>v.type==='stage'
   ?artistStageHref(data,groupId,v.videoId,returnTo,v.workId)
@@ -61,8 +59,7 @@ export default function VchaArtist(){
  })}</div>;
  const linkedMemberWorks=member&&data?data.works.filter(w=>data.ratings.some(r=>r.memberIds.length===1&&r.memberIds[0]===member.id&&r.workIds.length===1&&r.workIds[0]===w.id)):[];
  const releaseVideos=release?editorial.videos.filter(v=>v.chapter==='vcha'&&v.title===release.title):[];
- const wait=injected.loading??(injected.catalog!==undefined?false:loading),failure=injected.error??error;
- return <ImageRecoveryProvider><div className="vcha-artist"><a className="vc-skip" href="#vc-content">跳到内容</a><header className="vc-header"><button className="vc-brand" onClick={()=>select('overview')}><img src="/artist/vcha/identity/official-mark.png" alt="VCHA" width={65} height={36} style={{display:'inline-block',verticalAlign:'middle'}}/><span>STAGE</span></button><nav aria-label="VCHA 导航">{sections.map(([key,label])=><button key={key} aria-current={section===key?'page':undefined} onClick={()=>select(key)}>{label}</button>)}</nav><a className="vc-home-link" href="/?view=groups">团体索引 ↗</a></header>
+ return <ImageRecoveryProvider><div className="vcha-artist"><a className="vc-skip" href="#vc-content">跳到内容</a><header className="vc-header"><button className="vc-brand" onClick={()=>select('overview')}><img src="/artist/vcha/identity/official-mark.png" alt="VCHA" width={65} height={36} style={{display:'inline-block',verticalAlign:'middle'}}/><span>STAGE</span></button><nav aria-label="VCHA 导航">{sections.map(([key,label])=><button key={key} aria-current={section===key?'page':undefined} onClick={()=>select(key)}>{label}</button>)}</nav><a className="vc-home-link" href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 ↗</a></header>
  <main id="vc-content" tabIndex={-1}>
  {section==='overview'&&!memberId&&!releaseKey&&!mediaKey&&<>
 <section className="vc-hero"><div className="vc-hero-copy"><h1>VCHA</h1><p data-home-introduction="vcha"><span className="group-intro-label">团体介绍</span>VCHA 的六位出道成员由节目《A2K》选出。<br/>2024 年 1 月 26 日，她们以《Girls of the Year》正式出道。</p><div className="vc-hero-links"><button onClick={()=>select('members')}>认识六位成员 ↗</button><button onClick={()=>select('works')}>观看影像 ↗</button></div><small>2023 — 2024 / VCHA</small></div><figure><button className="vc-hero-art" onClick={()=>showImage(editorial.hero,'VCHA · Only One 官方发行视觉')} aria-label="查看 Only One 发行视觉原图"><Picture src={editorial.hero} label="VCHA · Only One 官方发行视觉" priority/></button><figcaption>《Only One》官方发行视觉 · 2024.03.15 <a href={editorial.heroSource} target="_blank" rel="noopener noreferrer">来源 ↗</a></figcaption></figure></section>
@@ -73,7 +70,7 @@ export default function VchaArtist(){
 <ArtistHomeTimeline slug="vcha" catalog={data}/>
 <aside className="vc-related"><strong>GIRLSET</strong><div><h2>后来的篇章</h2><p>后来以 GIRLSET 名义发布的影像单独标记，保留 VCHA 原六人档案与历史作品。</p><button onClick={()=>{select('works');navigate({section:'works',q:'girlset',member:null,release:null,media:null,format:null});}}>查看关联影像 ↗</button><a href="https://shop.girlset.com/" target="_blank" rel="noopener noreferrer">GIRLSET 官方商店 ↗</a></div></aside>
 </>}
- {memberId&&(member?<section className="vc-section"><a className="vc-back" href={sectionUrl({member:null,section:'members'})} onClick={returnToArtistRoster}>← 返回成员目录</a><div className="vc-member-detail" data-member-layout="ordered-v1" data-member-id={member.id} data-member-module="identity"><figure><OriginalPhotoLink className="member-original-portrait" href={member.image} onOpen={src=>showImage(src,member.cnName+' · '+member.portraitLabel)} aria-label={'查看'+member.cnName+'原图'}><Picture src={member.image} label={member.cnName+' '+member.stageName} priority/></OriginalPhotoLink><figcaption>{member.portraitLabel}</figcaption></figure><div data-member-module="basic"><span className="vc-index">{String(editorial.members.indexOf(member)+1).padStart(2,'0')} / 06</span><h1>{member.stageName}<span>{member.cnName}</span></h1><p>{member.profile}</p><dl><div><dt>出生日期</dt><dd>{member.birthDate||'未收录'}</dd></div><div><dt>照片时期</dt><dd>VCHA · 2024 年出道概念</dd></div></dl><OriginalPhotoLink className="vc-button" href={member.image} aria-label={'查看'+member.cnName+'原图'} onOpen={src=>showImage(src,member.cnName+' · '+member.portraitLabel)}>查看原图 ↗</OriginalPhotoLink>{data?.members.some(m=>m.id===member.id)&&<a className="vc-button" href={artistMemberUrl(member.id,returnTo)}>个人档案与手帐 ↗</a>}</div></div><div className="vc-heading"><h2>IN THE FRAME<span>已有作品关联</span></h2></div>{linkedMemberWorks.length?<div className="vc-linked" data-member-module="works">{linkedMemberWorks.map(w=><a key={w.id} href={artistWorkUrl(w,false,returnTo)}><strong>{w.song||w.name}</strong><span>打开已有作品记录 ↗</span></a>)}</div>:<p>尚无可显示的已有作品关联。</p>}
+ {memberId&&(member?<section className="vc-section"><a className="vc-back" href={sectionUrl({member:null,section:'members'})} onClick={returnToArtistRoster}>← 返回成员目录</a><div className="vc-member-detail" data-member-layout="ordered-v1" data-member-id={member.id} data-member-module="identity"><figure><OriginalPhotoLink className="member-original-portrait" href={member.image} onOpen={src=>showImage(src,member.cnName+' · '+member.portraitLabel)} aria-label={'查看'+member.cnName+'原图'}><Picture src={member.image} label={member.cnName+' '+member.stageName} priority/></OriginalPhotoLink><figcaption>{member.portraitLabel}</figcaption></figure><div data-member-module="basic"><span className="vc-index">{String(editorial.members.indexOf(member)+1).padStart(2,'0')} / 06</span><h1>{member.stageName}<span>{member.cnName}</span></h1><p>{member.profile}</p><dl><div><dt>出生日期</dt><dd>{member.birthDate||'未收录'}</dd></div><div><dt>照片时期</dt><dd>VCHA · 2024 年出道概念</dd></div></dl><OriginalPhotoLink className="vc-button" href={member.image} aria-label={'查看'+member.cnName+'原图'} onOpen={src=>showImage(src,member.cnName+' · '+member.portraitLabel)}>查看原图 ↗</OriginalPhotoLink>{data?.members.some(m=>m.id===member.id)&&<a className="vc-button" href={artistMemberUrl(member.id,returnTo)}>个人档案与手帐 ↗</a>}</div></div><div className="vc-heading"><h2>IN THE FRAME<span>已有作品关联</span></h2></div>{linkedMemberWorks.length?<div className="vc-linked" data-member-module="works">{linkedMemberWorks.map(w=><a key={w.id} href={artistWorkUrl(w,false,returnTo)}><strong>{w.song||w.name}</strong><span>打开已有作品记录 ↗</span></a>)}</div>:data&&!wait&&!failure&&<p>暂未收录关联作品。</p>}
 
 {data&&<MemberPublicCredits memberId={member.id} data={data} renderLink={(work,label)=><a href={artistWorkUrl(work,false,returnTo)}>{label}</a>}/>}
 <ScopedMemberCareerFacts data={data} memberId={member.id} groupId="rec28ldfRTiE0h" part="history"/>

@@ -1,4 +1,5 @@
 'use client';
+import {useCanEdit} from '@/components/public-access';
 import {MemberWorkIdentityPhoto} from '@/components/member-work-identity-photo';
 import {followerAccountLabel} from '@/lib/idol/follower-count.mjs';
 import {ArtistInformation} from '@/components/artist-information';
@@ -8,10 +9,10 @@ import {MemberPublicCredits} from '@/components/public-work-credits';
 import {MemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {memberDisplayName} from '@/lib/idol/member-display-name';
-import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps} from 'react';
-import {readArtistCatalog} from '@/lib/idol/catalog-read-deadline';
+import {useMemo,useState,useSyncExternalStore,type ComponentProps} from 'react';
+import {useArtistCollectionCatalog} from '@/components/use-artist-page-catalog';
 import {ArrowLeft,ArrowUpRight,ImageIcon,Play} from 'lucide-react';
-import type {CatalogView as Catalog,Member,Photo,Work} from '@/lib/idol/types';
+import type {Member} from '@/lib/idol/types';
 import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkUrl,artistWorkScoreLabel,artistSalesTotals,type ArtistSection} from '@/lib/idol/artist-preview';
 import {memberWorks,memberWorkSummary} from '@/lib/idol/member-works';
 import {safeGroupLink} from '@/lib/idol/group-detail';
@@ -27,32 +28,17 @@ type KiofContent=ExpandedArtistContent&{releaseCoverage:{scope:string};featuredR
 const path='/artists/kissoflife';
 const sections:[ArtistSection,string][]=[['overview','概览'],['works','作品与舞台'],['members','成员'],['updates','大事时间轴'],['records','成绩']];
 const number=(v:number|null)=>v===null?'待评':v.toFixed(1);
-const media=(p:Photo)=>`/api/media?table=${p.table}&record=${p.recordId}&index=${p.index}`;
 const external=(url:string)=>safeGroupLink(url)??undefined;
 function subscribe(fn:()=>void){window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};}
 function A({href,children,...props}:ComponentProps<'a'>){return href?<a href={href} {...props}>{children}</a>:<span>{children}</span>;}
 function Picture({src,alt,priority=false,identityKey}:{src?:string|null;alt:string;priority?:boolean;identityKey?:string}){return <ReliableImage src={src} identityKey={identityKey} alt={alt} referrerPolicy="no-referrer" priority={priority} fallback={<div className="kf-photo-empty"><ImageIcon size={22}/><span>{src?'图片暂未加载':'本 MV 个人造型图暂缺'}</span></div>}/>;}
 function Heading({label,title,onMore}:{label:string;title:string;onMore?:()=>void}){return <div className="kf-heading"><div><small>{label}</small><h2>{title}</h2></div>{onMore&&<button onClick={onMore}>查看全部<ArrowUpRight size={14}/></button>}</div>;}
 export default function KiofArtist({content,initialSearch='',initialTimeline}:{content:KiofContent;initialSearch?:string;initialTimeline?:unknown}){
+ const canEdit=useCanEdit();
  const timelineOptions=useArtistTimelineHostOptions();
- const [fetchedData,setData]=useState<Catalog|null>(null),[fetchedError,setError]=useState(''),[fetchedLoading,setLoading]=useState(true),[year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=timelineOptions.catalog!==undefined?timelineOptions.catalog:fetchedData;
- const loading=timelineOptions.loading??(timelineOptions.catalog!==undefined?false:fetchedLoading),error=timelineOptions.error??(timelineOptions.catalog!==undefined?'':fetchedError);
+ const {data,loading,error,retry}=useArtistCollectionCatalog('kissoflife',timelineOptions);
+ const [year,setYear]=useState('all'),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineOptions.serverRoute??(path+initialSearch)),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
- const loadSequence=useRef(0),loadAbort=useRef<AbortController|null>(null);
- const load=useCallback(async()=>{
-  if(timelineOptions.catalog!==undefined)return;
-  const sequence=++loadSequence.current;
-  loadAbort.current?.abort();
-  const controller=new AbortController();loadAbort.current=controller;
-  setLoading(true);setError('');
-  try{const d=await readArtistCatalog('kissoflife', controller.signal);if(sequence===loadSequence.current)setData(d);}
-  catch(e){if(sequence===loadSequence.current&&!controller.signal.aborted)setError((e as Error).message);}
-  finally{if(sequence===loadSequence.current){setLoading(false);loadAbort.current=null;}}
- },[timelineOptions.catalog]);
- const cancelLoad=useCallback(()=>{loadSequence.current++;loadAbort.current?.abort();loadAbort.current=null;},[]);
- useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(active)void load();});return()=>{active=false;cancelLoad();};},[load,cancelLoad]);
- function retry(){if(timelineOptions.onRetry){timelineOptions.onRetry();return;}void load();}
  // Align after the new section renders, so the previous layout cannot retain the scroll position.
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){rememberScroll();window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',artistRouteUrl({...route,...patch},path));window.dispatchEvent(new Event('artist-location-change'));if(!replace)window.requestAnimationFrame(()=>document.getElementById('artist-content')?.scrollIntoView({block:'start'}));}
  const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]);
@@ -67,8 +53,10 @@ export default function KiofArtist({content,initialSearch='',initialTimeline}:{c
  function roster(){return <><div className="kf-roster">{members.map(m=><button key={m.id} data-artist-member-trigger={m.id} onClick={()=>navigate({section:'members',member:m.id})}><Picture identityKey={`member:${m.id}:portrait`} src={visual(m)?.image} alt={m.stageName+' · '+content.portraitSet.label}/><strong><span className="member-display-name">{memberDisplayName(m)}</span><ArrowUpRight size={13}/></strong><small>{m.status||'成员档案'}</small></button>)}</div><p className="kf-credit">{publicCustomArtistCaption(content.portraitSet.label,content.portraitSet.date)}</p></>;}
  function social(){return <section className="kf-social" aria-label="官方账号与粉丝数">{content.social.map(s=><A href={external(s.url)} key={s.platform} target="_blank" rel="noopener noreferrer"><small>{s.platform}<ArrowUpRight size={14}/></small><strong>{s.display||'暂无公开数字'}</strong><span>{s.metric} · {s.handle} · {s.observedAt.slice(0,10)}</span></A>)}</section>;}
  function news(){return <div className="kf-news">{content.updates.map(u=><A key={u.id} href={external(u.url)} target="_blank" rel="noopener noreferrer"><div className="kf-news-image"><Picture identityKey={`update:${u.id}:image`} src={u.image} alt={u.title}/></div><time>{publicCustomArtistText(u.date)} · {u.publisher}</time><h3>{u.title}</h3><p>{publicCustomArtistText(u.summary)}</p><span>阅读官方动态<ArrowUpRight size={13}/></span></A>)}</div>;}
- function taste(){return collection&&<div className="kf-taste"><button onClick={()=>navigate({section:'works',queue:'tonight',member:null,search:''})}><small>接着发现</small><strong>{collection.pending.length} 支待看</strong><ArrowUpRight size={16}/></button><div><small>我的 MV 均分</small><strong>{number(collection.mv.mean)}</strong><span>{collection.mv.count} 支已评</span></div><div><small>我的舞台均分</small><strong>{number(collection.stage.mean)}</strong><span>{collection.stage.count} 支已评</span></div></div>;}
- function collectionFeature(){return <div className="kf-release-feature">{featured.map(r=><article key={r.id}>{releaseWorks(r.id).map(w=><div className="kf-release-song" key={w.id}><strong>MV · {w.song||w.name}</strong><span className="kf-score">我的 MV 分 <b>{artistWorkScoreLabel(w.score)}{w.score===null?'':' / 10'}</b></span><A className="kf-button" href={artistWorkUrl(w,false,returnTo)}>进入 MV<ArrowUpRight size={13}/></A></div>)}<A href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="kf-album-cover"><Picture identityKey={`release:${r.id}:cover`} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>{!releaseWorks(r.id).length&&<A className="kf-button" href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer">发行介绍<ArrowUpRight size={13}/></A>}</article>)}</div>;}
+ function taste(){return collection&&<div className={canEdit?'kf-taste':'kf-taste kf-taste-public'}>
+  {canEdit&&<button onClick={()=>navigate({section:'works',queue:'tonight',member:null,search:''})}><small>接着发现</small><strong>{collection.pending.length} 支待看</strong><ArrowUpRight size={16}/></button>}
+  <div><small>{canEdit?'我的 MV 均分':'MV 均分'}</small><strong>{number(collection.mv.mean)}</strong><span>{collection.mv.count} 支已评</span></div><div><small>{canEdit?'我的舞台均分':'舞台均分'}</small><strong>{number(collection.stage.mean)}</strong><span>{collection.stage.count} 支已评</span></div></div>;}
+ function collectionFeature(){return <div className="kf-release-feature">{featured.map(r=><article key={r.id}>{releaseWorks(r.id).map(w=><div className="kf-release-song" key={w.id}><strong>MV · {w.song||w.name}</strong><span className="kf-score">{canEdit?'我的 MV 分':'MV 分'} <b>{artistWorkScoreLabel(w.score)}{w.score===null?'':' / 10'}</b></span><A className="kf-button" href={artistWorkUrl(w,false,returnTo)}>进入 MV<ArrowUpRight size={13}/></A></div>)}<A href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="kf-album-cover"><Picture identityKey={`release:${r.id}:cover`} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>{!releaseWorks(r.id).length&&<A className="kf-button" href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer">发行介绍<ArrowUpRight size={13}/></A>}</article>)}</div>;}
  function records(compact=false){
   const releases=content.releases.filter(r=>r.circle&&(year==='all'||r.date.startsWith(year))),sales=artistSalesTotals(releases,year),wins=(content.wins??[]).filter(w=>year==='all'||w.date.startsWith(year));
   const years=[...new Set([...content.releases.map(r=>r.date.slice(0,4)),...(content.wins??[]).map(w=>w.date.slice(0,4))])].sort().reverse();
@@ -83,7 +71,7 @@ export default function KiofArtist({content,initialSearch='',initialTimeline}:{c
 </>;}
  return <ImageRecoveryProvider><div className={directorySection?"kiof-artist kf-directory-site":"kiof-artist"}><header className="kf-header"><A className="kf-brand" href="/">STAGE</A><nav aria-label="网站导航"><A href="/">我的放映室</A><A href="/?view=works">作品库</A><A href="/?view=members">成员档案</A><A href="/?view=groups">团体索引</A></nav>{!directorySection&&<small>公开可读，只有本人可编辑</small>}</header>{directorySection?<KiofDirectoryNav section={directorySection} navigate={navigate}/>:!route.member&&<><section className="kf-hero"><A className="kf-crumb" href="/?view=groups"><ArrowLeft size={13}/>团体索引</A><h1>KISS OF LIFE</h1><p className="kf-meta">S2 ENTERTAINMENT / SEOUL / DEBUT {content.profile.debutDate}</p><div className="kf-hero-spread"><figure><Picture identityKey="kiof:hero" src={content.hero.image} alt={publicCustomArtistText(content.hero.caption)} priority/></figure><div className="kf-encyclopedia"><h2>S2<br/>Entertainment</h2><p data-home-introduction="kissoflife"><span className="group-intro-label">团体介绍</span>{publicCustomArtistText(content.profile.summary)}</p><div className="kf-hero-actions">{representative&&<A className="kf-button primary" href={artistWorkUrl(representative,false,returnTo)}><Play size={14}/>从 {representative.song} 开始</A>}<A className="kf-official-link" href={external(content.profile.sourceUrl)} target="_blank" rel="noopener noreferrer">官方网站<ArrowUpRight size={13}/></A></div></div></div><p className="kf-credit">{publicCustomArtistCaption(content.hero.caption,content.hero.date)}</p></section>{route.section!=='overview'&&social()}<nav className="kf-tabs" aria-label="团体内容">{sections.map(([k,label])=><button key={k} aria-current={route.section===k?'page':undefined} onClick={()=>select(k)}>{label}</button>)}</nav></>}
  <main className="kf-content" id="artist-content">{directorySection?<KiofDirectory section={directorySection} route={route} content={content} collection={collection} data={data}
-   initialTimeline={initialTimeline} loading={loading} error={error} retry={retry} navigate={navigate}/>:loading&&!data?<div className="kf-empty" role="status">正在打开你的 KISS OF LIFE 收藏…</div>:error?<div className="kf-empty" role="alert"><p>{error}</p><button className="kf-button" onClick={retry}>重新加载</button></div>:!collection?<div className="kf-empty">暂未找到团体资料。<A href="/?view=groups">返回团体索引</A></div>:route.member?(member?memberPage(member):<div className="kf-empty">这个成员不在 KISS OF LIFE 档案中。<button onClick={()=>navigate({member:null,section:'members'})}>查看成员</button></div>):<>
+   initialTimeline={initialTimeline} loading={loading} error={error} retry={retry} navigate={navigate}/>:loading&&!data?<div className="kf-empty" role="status">正在加载 KISS OF LIFE 的作品…</div>:error?<div className="kf-empty" role="alert"><p>{error}</p><button className="kf-button" onClick={retry}>重新加载</button></div>:!collection?<div className="kf-empty">暂未找到团体资料。<A href="/?view=groups">返回团体索引</A></div>:route.member?(member?memberPage(member):<div className="kf-empty">这个成员不在 KISS OF LIFE 档案中。<button onClick={()=>navigate({member:null,section:'members'})}>查看成员</button></div>):<>
  {route.section==='overview'&&<>
 <ArtistInformation slug="kissoflife" catalog={data}/>
 <section><Heading label="MEMBERS / 成员档案" title="KISS OF LIFE MEMBERS" onMore={()=>select('members')}/>{roster()}</section>

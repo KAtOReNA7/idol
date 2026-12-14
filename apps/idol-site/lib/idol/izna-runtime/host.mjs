@@ -1,4 +1,4 @@
-import {editorialRequest,bindEditorialLinks,presentEditorialStageAction,restoreEditorialMvFocus,updateEditorialAccounts} from '../editorial-mv-links.mjs';
+import {editorialRequest,bindEditorialLinks,presentEditorialStageAction,presentEditorialMvAction,editorialMvFocus,restoreEditorialMvFocus,updateEditorialAccounts} from '../editorial-mv-links.mjs';
 import {createAstraRuntime} from './runtime.mjs';
 import {createIznaModule} from './izna.mjs';
 import {groups,reviewPath,validRoute,readReviewUrl,artistUrl,nativeHref,reviewState,savedPosition,publicPosition,routeCategory} from './model.mjs';
@@ -8,18 +8,19 @@ const owners=new WeakMap();
 const nativeActions=new Set(['open-member','open-work','open-rating']);
 export function readIznaNavigationFocus(root){
   const active=deepActiveElement(root.ownerDocument),action=active?.dataset?.iznaNativeFocus;
-  if(root.contains(active)&&active?.dataset?.editorialFocusHref)return {kind:'href',value:active.dataset.editorialFocusHref};
-  return root.contains(active)&&nativeActions.has(action)?{kind:'native',value:action}:focusKey(root);
+  if(!root.contains(active))return null;
+  return nativeActions.has(action)?{kind:'native',value:action}:editorialMvFocus(root,active)??focusKey(root);
 }
 export function restoreIznaNavigationFocus(root,key){
   if(key?.kind==='native'&&nativeActions.has(key.value)){
     const controls=[...root.querySelectorAll('[data-izna-native-focus]')];
     const button=controls.find(n=>n.dataset.iznaNativeFocus===key.value)
-      ?? (key.value==='open-rating' && controls.find(n=>n.dataset.editorialStageOpen==='true'));
+      ?? (key.value==='open-rating' && controls.find(n=>n.dataset.editorialStageOpen==='true'||n.dataset.editorialMvOpen==='true'));
     if(button&&!button.disabled&&!button.closest('[hidden],[inert],[aria-hidden="true"]')){button.focus({preventScroll:true});return true;}
     restoreFocus(root,null);return false;
   }
-  if(!restoreEditorialMvFocus(root,key))restoreFocus(root,key);return true;
+  if(!restoreEditorialMvFocus(root,key))restoreFocus(root,key?.occurrence===undefined?key:null);
+  return true;
 }
 const reset=`:host{all:initial;display:block;min-width:0;isolation:isolate;color-scheme:light}
 [data-astra-review-root]{display:block;min-width:0;direction:ltr;text-align:start;line-height:normal;letter-spacing:normal;font-size:16px}
@@ -43,7 +44,7 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
   const root=doc.createElement('div');root.dataset.astraReviewRoot=slug;root.style.visibility='hidden';
   const informationStyle=doc.createElement('link');informationStyle.rel='stylesheet';informationStyle.href='/artist/group-information.css';
   shadow.append(style,informationStyle,root);
-  const runtime=createAstraRuntime(win),module=createIznaModule(runtime);
+  const runtime=createAstraRuntime(win),editorial=createIznaModule(runtime);
   const path=reviewPath(slug),baseUrl=new URL(path+'/',win.location.origin).href;
   let handle=null,dead=false,mountedUrl=null,mountedRoute=null,replaying=false,settleStyles=null,deferredNativeFocus=null;
   let memberDirectory=null;
@@ -108,12 +109,19 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
     }
     button.dataset.iznaNativeFocus=request.action;
     button.disabled=!allowed;button.removeAttribute('aria-describedby');
-    if(!allowed){const reason=doc.createElement('p');reason.id=root.getAttribute('data-astra-instance')+'--native-pending';reason.textContent=request.slotType==='STAGE'?'本场暂时无法播放，可返回作品目录选择其他舞台。':request.action==='open-release'?'发行资料可浏览，目前没有对应的手帐记录。':'暂无对应的手帐记录，仍可浏览本页资料。';button.setAttribute('aria-describedby',reason.id);section.append(reason);}
-    if(request.action==='open-work' && request.slotType!=='STAGE'){
-      const ratingRequest={...request,action:'open-rating'},ratingAllowed=canRequest(ratingRequest);
-      const rating=doc.createElement('button');rating.type='button';rating.className='action';rating.dataset.astraNativeOpen='open-rating';rating.textContent='评分与观看记录 ↗';rating.disabled=!ratingAllowed;section.append(rating);
-      rating.dataset.iznaNativeFocus='open-rating';
-      if(!ratingAllowed){const reason=doc.createElement('p');reason.id=root.getAttribute('data-astra-instance')+'--rating-pending';reason.textContent='此版本暂无可显示的评分。';rating.setAttribute('aria-describedby',reason.id);section.append(reason);}
+    const mv=request.slotType==='MV';
+    const ratingAllowed=mv&&allowed&&canRequest({...request,action:'open-rating'});
+    if(mv){
+      const film=data.works.find(row=>row.type==='MV'&&row.id===request.workId&&row.videoId===request.videoId);
+      presentEditorialMvAction(root,button,film?.url,ratingAllowed);
+    }
+    if(!allowed||mv&&!ratingAllowed){
+      const reason=doc.createElement('p');
+      reason.id=root.getAttribute('data-astra-instance')+'--native-pending';
+      reason.textContent=mv?(allowed?'此版本暂无可显示的评分。':'暂时无法打开这支 MV，请返回作品目录。')
+        :request.slotType==='STAGE'?'本场暂时无法播放，可返回作品目录选择其他舞台。'
+        :request.action==='open-release'?'发行资料可浏览，目前没有对应的手帐记录。':'暂无对应的手帐记录，仍可浏览本页资料。';
+      button.setAttribute('aria-describedby',reason.id);section.append(reason);
     }
     if(section.childNodes.length)(request.action==='open-member'?root.querySelector('[data-member-native-slot]'):root.querySelector('main'))?.append(section);
   };
@@ -148,7 +156,7 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
     for(const remove of off.splice(0))remove();
     try{handle?.destroy();}finally{
       handle=null;
-      try{module.destroy();}finally{
+      try{editorial.destroy();}finally{
         root.remove();style.remove();informationStyle.remove();
         if(owners.get(host)===owner)owners.delete(host);
       }
@@ -165,7 +173,7 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
       const saved=savedPosition(win.history.state,mountedUrl)??storedInitial;
       if(saved?.focus?.kind==='native'&&nativeActions.has(saved.focus.value))deferredNativeFocus=saved.focus;
       win.history.replaceState({...reviewState(win.history.state,mountedUrl,saved?.y??win.scrollY,saved?.focus??null),iznaRendererRoute:initial},'',mountedUrl);
-      handle=module.mount({element:root,data,baseUrl,cssUrl:new URL('/artist/izna/native-v3/izna.css',win.location.origin).href,
+      handle=editorial.mount({element:root,data,baseUrl,cssUrl:new URL('/artist/izna/native-v3/izna.css',win.location.origin).href,
         initialRoute:initial,syncHash:false,requireHostCapabilities:true,
         // ALWAYS supply a resolver: no localSrc, public URL or network fallback.
         resolveAsset:(asset,context)=>typeof resolveAsset==='function'?resolveAsset(asset,context):null,
@@ -175,7 +183,13 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
       if(!link)throw new Error('Owned stylesheet is missing');
       await new Promise((resolve,reject)=>{
         let timer=null,done=false;
-        const settle=error=>{if(done)return;done=true;if(timer!==null)win.clearTimeout(timer);link.onload=null;link.onerror=null;settleStyles=null;error?reject(error):resolve();};
+        const settle=error=>{
+          if(done)return;
+          done=true;
+          if(timer!==null)win.clearTimeout(timer);
+          link.onload=null;link.onerror=null;settleStyles=null;
+          if(error)reject(error);else resolve();
+        };
         settleStyles=()=>settle();link.onload=()=>settle();link.onerror=()=>settle(new Error('本团样式未能载入，请重新进入。'));
         timer=win.setTimeout(()=>settle(new Error('本团样式加载超时，请重新进入。')),15000);
         if(link.sheet)settle();
@@ -214,7 +228,7 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
     const a=event.target.closest?.('a[href]');if(!a)return;
     const href=a.getAttribute('href');
     if(a.dataset.editorialFocusHref){
-      const focus={kind:'href',value:a.dataset.editorialFocusHref};
+      const focus=editorialMvFocus(root,a);
       if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){
         const request=nativeRequest(a.dataset.iznaRoute,mountedRoute);
         if(request&&canRequest(request)){

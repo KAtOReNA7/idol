@@ -10,10 +10,10 @@ import {MemberPublicCredits} from '@/components/public-work-credits';
 import {MemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPhysicalFacts} from '@/components/member-physical-facts';
 import {memberDisplayName} from '@/lib/idol/member-display-name';
-import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps} from 'react';
-import {readArtistCatalog} from '@/lib/idol/catalog-read-deadline';
+import {useMemo,useState,useSyncExternalStore,type ComponentProps} from 'react';
+import {useArtistCollectionCatalog} from '@/components/use-artist-page-catalog';
 import {ArrowLeft,ArrowUpRight,ImageIcon,Play,Search} from 'lucide-react';
-import type {CatalogView as Catalog,Member,Photo,Work} from '@/lib/idol/types';
+import type {Member,Work} from '@/lib/idol/types';
 import {artistCollection,artistMemberUrl,artistRoute,artistRouteUrl,artistWorkRows,artistWorkUrl,artistWorkScoreLabel,type ArtistSection} from '@/lib/idol/artist-preview';
 import {memberWorks,memberWorkSummary} from '@/lib/idol/member-works';
 import {safeGroupLink} from '@/lib/idol/group-detail';
@@ -33,7 +33,6 @@ const path='/artists/stayc';
 const sections:[ArtistSection,string][]=[['overview','概览'],['works','作品与舞台'],['members','成员'],['updates','大事时间轴'],['records','发行档案']];
 const queues=[['all','全部作品'],['tonight','待看'],['rewatch','高分重温'],['unrated','看过待评分']];
 const number=(v:number|null)=>v===null?'待评':v.toFixed(1);
-const media=(p:Photo)=>`/api/media?table=${p.table}&record=${p.recordId}&index=${p.index}`;
 const external=(url:string)=>safeGroupLink(url)??undefined;
 function subscribe(fn:()=>void){window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};}
 function A({href,children,...props}:ComponentProps<'a'>){return href?<a href={href} {...props}>{children}</a>:<span>{children}</span>;}
@@ -43,26 +42,11 @@ function WorkCard({work,returnTo}:{work:Work;returnTo:string}){
  const id=videoId(work.url);
  return <article className="sc-work"><A href={artistWorkUrl(work,false,returnTo)}><div className="sc-work-thumb"><ReliableImage src={id?(publicVideoCover(id)?.src??`https://i.ytimg.com/vi/${id}/hqdefault.jpg`):null} identityKey={`work:${work.id}:thumbnail`} alt={`${work.song||work.name} 视频封面`} loading="lazy" referrerPolicy="no-referrer" fallback={<div className="sc-text-cover"><strong>{work.song||work.name}</strong><Play size={24}/></div>}/></div><h3>{work.song||work.name}</h3><p>{[work.releaseDate,work.version||work.videoType].filter(Boolean).join(' · ')}</p><span className="sc-score">我的 MV 分 <b>{artistWorkScoreLabel(work.score)}{work.score===null?'':' / 10'}</b></span></A><div className="sc-work-actions"><A className="sc-button" href={artistWorkUrl(work,false,returnTo)}><Play size={13}/>观看与评分</A>{!!(work.stage||work.stageSupplement?.alternatives.length)&&<A className="sc-button" href={artistWorkUrl(work,true,returnTo)}>{work.stage?'看舞台':'其他现场'}<ArrowUpRight size={12}/></A>}</div></article>;
 }
-export default function StaycArtist({content}:{content:StaycContent}){
+export default function StaycArtist({initialSearch='',content}:{initialSearch?:string;content:StaycContent}){
  const timelineOptions=useArtistTimelineHostOptions();
- const [fetchedData,setData]=useState<Catalog|null>(null),[fetchedError,setError]=useState(''),[fetchedLoading,setLoading]=useState(true),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const data=timelineOptions.catalog!==undefined?timelineOptions.catalog:fetchedData;
- const loading=timelineOptions.loading??(timelineOptions.catalog!==undefined?false:fetchedLoading),error=timelineOptions.error??(timelineOptions.catalog!==undefined?'':fetchedError);
- const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineOptions.serverRoute??path),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
- const loadSequence=useRef(0),loadAbort=useRef<AbortController|null>(null);
- const load=useCallback(async()=>{
-  if(timelineOptions.catalog!==undefined)return;
-  const sequence=++loadSequence.current;
-  loadAbort.current?.abort();
-  const controller=new AbortController();loadAbort.current=controller;
-  setLoading(true);setError('');
-  try{const d=await readArtistCatalog('stayc', controller.signal);if(sequence===loadSequence.current)setData(d);}
-  catch(e){if(sequence===loadSequence.current&&!controller.signal.aborted)setError((e as Error).message);}
-  finally{if(sequence===loadSequence.current){setLoading(false);loadAbort.current=null;}}
- },[timelineOptions.catalog]);
- const cancelLoad=useCallback(()=>{loadSequence.current++;loadAbort.current?.abort();loadAbort.current=null;},[]);
- useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(active)void load();});return()=>{active=false;cancelLoad();};},[load,cancelLoad]);
- function retry(){if(timelineOptions.onRetry){timelineOptions.onRetry();return;}void load();}
+ const {data,loading,error,retry}=useArtistCollectionCatalog('stayc',timelineOptions);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
+ const url=useSyncExternalStore(subscribe,()=>window.location.href,()=>timelineOptions.serverRoute??(path+initialSearch)),route=useMemo(()=>artistRoute(url),[url]),returnTo=artistRouteUrl(route,path),rememberScroll=useArtistScroll(!!data,url);
  function navigate(patch:Partial<ReturnType<typeof artistRoute>>,replace=false){rememberScroll();window.history[replace?'replaceState':'pushState'](newArtistHistoryState(window.history.state),'',artistRouteUrl({...route,...patch},path));window.dispatchEvent(new Event('artist-location-change'));if(!replace)document.getElementById('artist-content')?.scrollIntoView({block:'start'});}
  const collection=useMemo(()=>data?artistCollection(data,content.groupId):null,[data,content.groupId]);
  const members=collection?[...collection.members].sort((a,b)=>content.profile.members.indexOf(a.stageName)-content.profile.members.indexOf(b.stageName)):[];
@@ -99,7 +83,7 @@ export default function StaycArtist({content}:{content:StaycContent}){
 <MemberCareerFacts member={m} part="history"/>
 <MemberCareerFacts member={m} part="sources"/>
 </>;}
- return <ImageRecoveryProvider><div className="stayc-artist"><header className="sc-header"><A className="sc-brand" href={path} aria-label="STAYC 首页"><img src="/artist/stayc/identity/highup-logo.svg" alt="STAYC"/></A><nav aria-label="网站导航"><A href="/">我的放映室</A><A href="/?view=works">作品库</A><A href="/?view=members">成员档案</A><A href="/?view=groups">团体索引</A></nav></header>{!route.member&&<>
+ return <ImageRecoveryProvider><div className="stayc-artist"><header className="sc-header"><A className="sc-brand" href={path} aria-label="STAYC 首页"><img src="/artist/stayc/identity/highup-logo.svg" width={200} height={60} alt="STAYC"/></A><nav aria-label="网站导航"><A href="/">我的放映室</A><A href="/?view=works">作品库</A><A href="/?view=members">成员档案</A><A href="/?view=groups">团体索引</A></nav></header>{!route.member&&<>
  {route.section==='overview'&&<section className="sc-hero">
   <h1 className="sc-artist-title">STAYC</h1>
   <div className="sc-hero-spread"><figure>
@@ -122,5 +106,5 @@ export default function StaycArtist({content}:{content:StaycContent}){
  {route.section==='updates'&&<section><Heading primary label="TIMELINE" title="大事时间轴"/><ArtistTimelineHost groupId={content.groupId} catalog={data} loading={loading} error={error} onRetry={retry} background={news()}/></section>}
  {route.section==='works'&&<section><Heading primary label={`${collection.works.length} 支收录作品`} title="PRESS PLAY"/><div className="sc-work-tools"><label><Search size={17}/><input aria-label="搜索本团作品" placeholder="搜索歌曲或版本" value={route.search} onChange={e=>navigate({search:e.target.value},true)}/></label><div className="sc-pills">{queues.map(([k,l])=><button key={k} aria-pressed={route.queue===k} onClick={()=>navigate({queue:k})}>{l}<span>{artistWorkRows(collection.works,k,route.search).filter(matchesFormat).length}</span></button>)}</div><div className="sc-pills" aria-label="播放内容">{([['all','全部'],['mv','MV'],['stage','可看舞台']] as const).map(([k,l])=><button key={k} aria-pressed={route.format===k} onClick={()=>navigate({format:k})}>{l}</button>)}</div></div><div className="sc-work-grid">{rows.map(w=>route.format==='stage'?<ArtistStageDirectoryCard key={w.id} className="sc-work" work={w} returnTo={returnTo}/>:<WorkCard key={w.id} work={w} returnTo={returnTo}/>)}</div>{!rows.length&&<div className="sc-empty"><p>没有符合条件的作品。</p><button className="sc-button" onClick={()=>navigate({queue:'all',search:'',format:'all'})}>查看全部作品</button></div>}</section>}
  {route.section==='records'&&<section><Heading primary label="DISCOGRAPHY / 发行档案" title="THE RELEASE SHELF"/>{records()}</section>}
- </>}</main><footer className="sc-footer"><A className="sc-footer-mark" href={path} aria-label="STAYC 首页"><img src="/artist/stayc/identity/highup-logo.svg" alt="STAYC"/></A><A href="/?view=groups">返回团体索引<ArrowUpRight size={14}/></A><small>STAGE · 私人观看与评分手帐</small></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
+ </>}</main><footer className="sc-footer"><A className="sc-footer-mark" href={path} aria-label="STAYC 首页"><img src="/artist/stayc/identity/highup-logo.svg" width={200} height={60} alt="STAYC"/></A><A href="/?view=groups">返回团体索引<ArrowUpRight size={14}/></A><small>STAGE · 私人观看与评分手帐</small></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
 }

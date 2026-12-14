@@ -36,9 +36,9 @@ export function katseyeVideoPoster(workId:string,activeVideoId:string|null,view:
 export function WorkCoverImage({work,label,fallback,onStateChange}:{
   work:Pick<Work,'id'|'url'|'song'|'name'>; label?:string; fallback?:ReactNode; onStateChange?:ImageStateListener;
 }) {
-  const id=videoId(work.url),poster=approvedVideoPoster(work.id,id,'mv')??katseyeVideoPoster(work.id,id,'mv');
+  const id=videoId(work.url),poster=approvedVideoPoster(work.id,id,'mv','card')??katseyeVideoPoster(work.id,id,'mv');
   return <ReliableImage src={poster?.src??(id?(publicVideoCover(id)?.src??`https://i.ytimg.com/vi/${id}/hqdefault.jpg`):null)}
-    identityKey={`work:${work.id}:video-cover`} alt={poster?`${work.song||work.name} · ${poster.label}`:label??`${work.song||work.name} 官方视频封面`} style={poster?{objectFit:poster.fit??'contain',maxWidth:poster.intrinsicSize?.width,maxHeight:poster.intrinsicSize?.height}:undefined}
+    identityKey={`work:${work.id}:video-cover`} alt={label??(poster?`${work.song||work.name} · ${poster.label}`:`${work.song||work.name} 官方视频封面`)} style={poster?{objectFit:poster.fit??'contain',maxWidth:poster.intrinsicSize?.width,maxHeight:poster.intrinsicSize?.height}:undefined}
     loading="lazy" referrerPolicy="no-referrer" fallback={fallback} onStateChange={onStateChange}/>;
 }
 

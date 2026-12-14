@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {LibraryBrowser,SequencePreview} from '../../components/library-browser';
 import {defaultFilters,type BrowseFilters,type WatchSequence} from '../../lib/idol/journey';
 import type {PageSize,RestoreResolution,RestoreTarget} from '../../lib/idol/library-browser/contract';
-import type {CatalogView,Work} from '../../lib/idol/types';
+
 import {nextInSequence,makeWatchSequence,indexWorkNames,matchingWorks,sortWorks} from '../../lib/idol/watch-sequence';
 import {stageMatches} from '../../lib/idol/stage-display';
 import {fixture,SEED} from '../../tests/library-browser/synthetic-fixture';
@@ -12,8 +12,8 @@ type Snapshot={id:string|null;sequence?:WatchSequence;filters:BrowseFilters;page
 function App(){
  const [count,setCount]=useState(1000),[catalog,setCatalog]=useState(()=>fixture(1000));
  const [stack,setStack]=useState<Snapshot[]>([{id:null,filters:defaultFilters(),page:1,pageSize:24}]),[position,setPosition]=useState(0);
- const current=stack[position],currentRef=useRef(current);currentRef.current=current;
- const [dirty,setDirty]=useState(false),[pending,setPending]=useState(false),[reject,setReject]=useState(true),[draft,setDraft]=useState(''),[message,setMessage]=useState(''),[restore,setRestore]=useState<RestoreTarget>(),[delayed,setDelayed]=useState(false),[large,setLarge]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(false);
+ const current=stack[position];
+ const [dirty,setDirty]=useState(false),[pending,setPending]=useState(false),[reject,setReject]=useState(true),[draft,setDraft]=useState(''),[message,setMessage]=useState(''),[restore,setRestore]=useState<RestoreTarget>(),[delayed,setDelayed]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(false);
  const [legacy,setLegacy]=useState(false),[legacyLimit,setLegacyLimit]=useState(24),[restoreText,setRestoreText]=useState('尚未恢复');
  const restoration=useRef<RestoreResolution|null>(null),request=useRef(0);
  const update=(patch:Partial<Snapshot>)=>setStack(s=>s.map((v,i)=>i===position?{...v,...patch}:v));
@@ -22,10 +22,19 @@ function App(){
  const move=(delta:number)=>{if(!allowed())return;const p=position+delta;if(p<0||p>=stack.length)return;setPosition(p);const target=stack[p];setRestore(target.id?undefined:{...target.anchor,page:target.page,requestKey:++request.current});};
  const back=()=>{if(!allowed())return;let p=position-1;while(p>=0&&stack[p].id)p--;if(p<0)return;setPosition(p);setRestore({...stack[p].anchor,page:stack[p].page,requestKey:++request.current});};
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();back();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);});
- useEffect(()=>{if(!delayed){setLarge(false);return;}setLarge(false);const timer=setTimeout(()=>setLarge(true),700);return()=>clearTimeout(timer);},[delayed,current.id,position]);
+ // Only the visit that scheduled a delayed resize can complete it. Going
+ // back to the same item starts the simulation again with the smaller size.
+ const visit=useMemo(()=>({delayed,id:current.id,position}),[delayed,current.id,position]);
+ const [resized,setResized]=useState<typeof visit>();
+ const large=visit===resized;
+ useEffect(()=>{
+  if(!visit.delayed)return;
+  const timer=setTimeout(()=>setResized(visit),700);
+  return()=>clearTimeout(timer);
+ },[visit]);
  const ready=(resolved:RestoreResolution)=>{restoration.current=resolved;setRestoreText(JSON.stringify(resolved));};
  useEffect(()=>{if(current.id||!restore)return;let active=true;const apply=()=>{const r=restoration.current;if(!active||!r)return;const node=r.anchorId?[...document.querySelectorAll<HTMLElement>('[data-demo-work]')].find(n=>n.dataset.demoWork===r.anchorId):document.querySelector<HTMLElement>('[data-library-focus=search]');if(node){node.focus({preventScroll:true});window.scrollTo(0,Math.max(0,window.scrollY+node.getBoundingClientRect().top-(r.focus==='search'?20:r.offset)));}};const observer=new ResizeObserver(()=>requestAnimationFrame(apply));observer.observe(document.body);const timer=setInterval(apply,80);const stop=()=>{active=false;observer.disconnect();clearInterval(timer);};window.addEventListener('pointerdown',stop,{once:true});window.addEventListener('keydown',stop,{once:true});void document.fonts.ready.then(apply);return()=>{stop();window.removeEventListener('pointerdown',stop);window.removeEventListener('keydown',stop);};},[restore,current.id]);
- const oldRows=useMemo(()=>sortWorks(matchingWorks(indexWorkNames(catalog.works,catalog.groups),current.filters).filter(w=>stageMatches(w,current.filters.stageFilter)),current.filters.sort),[catalog,current.filters.search,current.filters.group,current.filters.generation,current.filters.queue,current.filters.stageFilter,current.filters.watch,current.filters.sort]);
+ const oldRows=useMemo(()=>sortWorks(matchingWorks(indexWorkNames(catalog.works,catalog.groups),current.filters).filter(w=>stageMatches(w,current.filters.stageFilter)),current.filters.sort),[catalog,current.filters]);
  const work=catalog.works.find(w=>w.id===current.id),next=current.id&&current.sequence?nextInSequence(current.sequence,current.id,catalog):null;
  return <main><h1>SYNTHETIC · 作品浏览验收</h1><p>本地合成资料，seed {SEED}，所有操作仅影响内存。当前历史位置 {position+1}/{stack.length}</p>
  <div className="demo-toolbar"><label>规模<select aria-label="合成目录规模" value={count} onChange={e=>{const n=+e.target.value;setCount(n);setCatalog(fixture(n));}}>{[100,1000,5000].map(n=><option key={n}>{n}</option>)}</select></label><button disabled={position===0} onClick={()=>move(-1)}>模拟后退</button><button disabled={position===stack.length-1} onClick={()=>move(1)}>模拟前进</button><label><input type="checkbox" checked={delayed} onChange={e=>setDelayed(e.target.checked)}/>延迟图片布局</label><label><input type="checkbox" checked={loading} onChange={e=>setLoading(e.target.checked)}/>加载中</label><label><input type="checkbox" checked={error} onChange={e=>setError(e.target.checked)}/>读取错误</label><button onClick={()=>setCatalog({...catalog,works:[]})}>模拟空库</button><button onClick={()=>setCatalog(fixture(count))}>重置目录</button></div>

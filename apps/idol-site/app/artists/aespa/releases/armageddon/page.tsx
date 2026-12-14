@@ -1,3 +1,4 @@
+import {sectionUrl} from '@/lib/idol/journey';
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {ArrowLeft, ArrowUpRight, Play} from 'lucide-react';
@@ -20,11 +21,11 @@ export default function ArmageddonRelease() {
   return <div className="armageddon-release">
     <a className="arm-skip" href="#arm-main">跳至专辑详情</a>
     <header className="arm-navigation">
-      <a href="/" className="arm-brand" aria-label="STAGE 首页">STAGE</a>
+      <a href={sectionUrl('home')} className="arm-brand" aria-label="STAGE 首页">STAGE</a>
       <nav aria-label="网站导航">
-        <a href="/?view=works">作品库</a>
-        <a href="/?view=members">成员档案</a>
-        <a href="/?view=groups">团体索引</a>
+        <a href={sectionUrl('works')}>作品库</a>
+        <a href={sectionUrl('members')}>成员档案</a>
+        <a href={sectionUrl('groups')}>团体索引</a>
       </nav>
     </header>
     <main id="arm-main">

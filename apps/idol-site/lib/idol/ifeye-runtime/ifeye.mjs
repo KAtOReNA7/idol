@@ -34,7 +34,7 @@ export function createIfeyeModule(runtime){'use strict';
   disposed=true;
   try{cleanupLocal();}finally{try{scope?.destroy();}finally{if(active===handle)active=null;}}
  }
- function guard(fn){return function(...args){if(!owns())return;try{return fn.apply(this,args);}catch(error){try{dispose();}catch(_){}throw error;}};}
+ function guard(fn){return function(...args){if(!owns())return;try{return fn.apply(this,args);}catch(error){try{dispose();}catch{}throw error;}};}
  const listen=(target,type,fn,options)=>scope.listen(target,type,guard(fn),options);
  try{
   scope=runtime.createScope({...options,slug:'ifeye'});const A=scope.api,D=projectPublicData(scope.data);
@@ -48,13 +48,12 @@ export function createIfeyeModule(runtime){'use strict';
  function mediaPurpose(asset,purpose){return asset&&asset.usage==='mv_related_article_illustration'?'related-illustration':purpose;}
  // This outer wrapper includes the credit; pixel caps remain on A.image's actual frame/img.
  function mediaStyle(asset,purpose){return A.qualityStyle(asset,purpose)+'max-height:none!important;aspect-ratio:auto!important;overflow:visible!important;';}
- function nativeDimensions(asset,purpose){
-  const quality=A.assetQuality(asset,purpose);
+ function nativeDimensions(asset,quality){
   const width=Number(quality.nativeWidth)||Number(asset&&asset.width)||0,height=Number(quality.nativeHeight)||Number(asset&&asset.height)||0;
   return {width:width>0?width:0,height:height>0?height:0};
  }
- function cappedDimensions(asset,purpose,width,height){
-  const quality=A.assetQuality(asset,purpose),limits=[1];
+ function cappedDimensions(quality,width,height){
+  const limits=[1];
   if(width>0&&Number(quality.maxWidth)>0)limits.push(Number(quality.maxWidth)/width);
   if(height>0&&Number(quality.maxHeight)>0)limits.push(Number(quality.maxHeight)/height);
   const ratio=Math.min(...limits);
@@ -62,7 +61,9 @@ export function createIfeyeModule(runtime){'use strict';
  }
  function scopedImage(asset,alt,extra={}){
   const cover=nativeMvCoverHtml(asset,alt,'photo',!!extra.eager);if(cover)return cover;
-  const purpose=mediaPurpose(asset,extra.purpose||'related-illustration'),q=A.assetQuality(asset,purpose),size=nativeDimensions(asset,purpose),cap=cappedDimensions(asset,purpose,size.width,size.height);
+  const purpose=mediaPurpose(asset,extra.purpose||'related-illustration');
+  const quality=A.assetQuality(asset,purpose),size=nativeDimensions(asset,quality);
+  const cap=cappedDimensions(quality,size.width,size.height);
   const css=mediaStyle(asset,purpose)+(cap.width?'--native-width:'+cap.width+'px;':'')+(size.width&&size.height?'--native-ratio:'+size.width+' / '+size.height+';':'');
   return '<span class="native-frame quality-media" data-image-purpose="'+e(purpose)+'" style="'+e(css)+'">'+A.image(asset,purpose==='video-preview'&&!asset?alt+' · 预览图暂缺':alt,{className:'photo',eager:!!extra.eager,zoom:!!extra.zoom&&A.zoomAllowed(asset,purpose),purpose})+'</span>';
  }
@@ -112,7 +113,7 @@ export function createIfeyeModule(runtime){'use strict';
  listen(scope.element,'click',event=>{const target=event.target.closest('[data-open-work]');if(!target)return;const w=D.works.find(x=>x.key===target.dataset.openWork);if(w&&w.id)A.emitIntegration({action:'open-work',groupId:D.group.id,workId:w.id,videoId:w.videoId,videoType:w.videoType??null,slotType:w.type,returnTo:scope.hash});});
  const render=guard(renderPage);scope.onRoute(render);render();
  handle={navigate:guard(hash=>scope.navigate(hash)),destroy:dispose};active=handle;return handle;
- }catch(error){try{dispose();}catch(_){}throw error;}
+ }catch(error){try{dispose();}catch{}throw error;}
  }
  function destroy(){if(active)active.destroy();}
  return Object.freeze({mount,destroy});

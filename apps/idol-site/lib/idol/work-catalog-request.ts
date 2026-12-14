@@ -6,7 +6,7 @@ const detailPrefix = 'work-detail=';
 const displayPreference = 'omit-stage-candidates';
 export const workCatalogUrl = '/api/catalog?shape=display-v1';
 export const openingCatalogElement = 'initial-work-catalog';
-export const catalogAccessHeader = 'X-Catalog-Access';
+export {catalogAccessHeader} from './catalog-read-deadline';
 export const catalogAccessChangedMessage = '登录状态已变化，请刷新页面后重新打开作品。';
 
 export function validDetailWork(id: string | null): string | null {

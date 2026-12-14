@@ -8,11 +8,11 @@ function asset(href:string,retry=false):Asset{
  prior?.dispose();
  const link=document.createElement('link');link.rel='stylesheet';link.href=href;
  const entry:Asset={phase:'loading',listeners:new Set(),dispose:()=>{}};assets.set(href,entry);
- let timer:ReturnType<typeof setTimeout>;
  const finish=(phase:StylePhase)=>{if(assets.get(href)!==entry||entry.phase!=='loading')return;entry.phase=phase;clearTimeout(timer);if(phase==='error')entry.dispose();for(const listener of entry.listeners)listener();};
  const load=()=>finish('ready'),error=()=>finish('error');
  entry.dispose=()=>{clearTimeout(timer);link.removeEventListener('load',load);link.removeEventListener('error',error);link.remove();};
- link.addEventListener('load',load);link.addEventListener('error',error);timer=setTimeout(error,15000);
+ link.addEventListener('load',load);link.addEventListener('error',error);
+ const timer=setTimeout(error,15000);
  try{document.head.appendChild(link);}catch{finish('error');}return entry;
 }
 // Cache ownership is separate from React effects, so StrictMode cleanup cannot
@@ -22,7 +22,7 @@ export function useExperienceStyles(href:string|undefined){
  const retryHref=useRef<string|undefined>(undefined);
  const [state,setState]=useState<{href?:string;attempt:number;phase:StylePhase}>({attempt:0,phase:'not-required'});
  useLayoutEffect(()=>{
-  if(!href){setState({href,attempt,phase:'not-required'});return;}
+  if(!href){retryHref.current=undefined;return;}
   const retry=retryHref.current===href;retryHref.current=undefined;
   const entry=asset(href,retry);let active=true;
   const update=()=>{if(active)setState({href,attempt,phase:entry.phase});};entry.listeners.add(update);update();

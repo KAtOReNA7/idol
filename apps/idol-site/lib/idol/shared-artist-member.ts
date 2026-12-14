@@ -8,8 +8,12 @@ export type SharedArtistMember = Pick<Member,
 
 const membersByGroup: Readonly<Record<string, readonly SharedArtistMember[]>> = identities;
 
+export function sharedArtistMembers(groupId: string): readonly SharedArtistMember[] {
+  return membersByGroup[groupId] ?? [];
+}
+
 export function sharedArtistMember(groupId: string, search: string): SharedArtistMember | null {
   const id = new URLSearchParams(search).get('member');
-  return membersByGroup[groupId]?.find(member => member.id === id
+  return sharedArtistMembers(groupId).find(member => member.id === id
     && (member.groupIds.includes(groupId) || member.formerGroupIds?.includes(groupId))) ?? null;
 }

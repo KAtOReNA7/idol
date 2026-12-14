@@ -1,12 +1,12 @@
 'use client';
-import {useMemo,useRef,type ReactNode} from 'react';
+import {useMemo,useRef} from 'react';
 import {Search,X} from 'lucide-react';
-import type {CatalogView,Member} from '@/lib/idol/types';
+import type {CatalogView} from '@/lib/idol/types';
 import type {BrowseFilters} from '@/lib/idol/journey';
 import {groupIndexOptions,indexGroupNames,matchingIndexedGroups} from '@/lib/idol/group-index';
 import {MusicGroupCard} from './music-home';
 
-export function GroupIndex({data,filters,onFilters,onOpen,renderPhoto}:{data:CatalogView;filters:BrowseFilters;onFilters:(patch:Partial<BrowseFilters>)=>void;onOpen:(id:string)=>void;renderPhoto:(member:Member)=>ReactNode}){
+export function GroupIndex({data,filters,onFilters,onOpen}:{data:CatalogView;filters:BrowseFilters;onFilters:(patch:Partial<BrowseFilters>)=>void;onOpen:(id:string)=>void}){
  const input=useRef<HTMLInputElement>(null);
  const index=useMemo(()=>indexGroupNames(data.groups),[data]);
  const groups=useMemo(()=>matchingIndexedGroups(index,filters),[index,filters]);

@@ -291,6 +291,9 @@
 .unis-figma .uf-native-surface>.uf-native-variant,.unis-figma .uf-native-surface-box{position:absolute;inset:0}
 .unis-figma .uf-native-surface-stage{position:absolute;left:0;top:0;transform-origin:top left}
 .unis-figma .uf-native-surface-stage>img{position:absolute;display:block;max-width:none;max-height:none}
+/* A scaled Figma underlay can still contribute its unscaled width to scrollable
+   overflow. Contain only the decorative layer, keeping text and focus outside. */
+.unis-figma .uf-main .uf-native-surface{overflow-x:clip}
 .unis-figma .uf-native-rule{top:auto;bottom:0;height:1px}
 .unis-figma .uf-rule-top{top:0;bottom:auto}
 .unis-figma .uf-header-surface{position:absolute;top:0;left:0;right:0;height:80px;isolation:isolate;pointer-events:none}

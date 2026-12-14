@@ -10,14 +10,14 @@ import {MemberPublicCredits} from '@/components/public-work-credits';
 import {TimelineReportedRecords} from './timeline-reported-records';
 import {MemberWorkPhotoButton} from '@/components/member-work-identity-photo';
 import {ArtistInformation} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/geenius-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl,artistWorkUrl} from '@/lib/idol/artist-preview';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {geeniusNativeBinding} from '@/lib/idol/candidate/geenius-native';
 import {memberWorks} from '@/lib/idol/member-works';
 import {useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
@@ -47,17 +47,10 @@ export default function GeeniusArtist({content,initialSearch=''}:{content:Candid
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('geenius',host);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{
-  if(host.catalog!==undefined)return;
-  const controller=new AbortController();setFetched({data:null,error:'',loading:true});
-  void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=geenius&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});
-  return()=>controller.abort();
- },[host.catalog,retry]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const[k,v]of Object.entries(patch)){if(v===null)p.delete(k);else p.set(k,v);}return path+(p.size?'?'+p:'');}
  const sectionHref=(s:string)=>path+(s==='overview'?'':'?section='+s);
  const personHref=(id:string)=>href({section:'members',member:id,release:null,media:null,format:null,q:route.section==='members'?route.search||null:null});
@@ -70,10 +63,10 @@ export default function GeeniusArtist({content,initialSearch=''}:{content:Candid
  function title(cn:string,en:string){return <header className="idol-geenius-title"><h1>{cn}</h1><span>{en}</span></header>;}
  function search(kind:'members'|'works'){return <form className="idol-geenius-search" onSubmit={e=>{e.preventDefault();const q=String(new FormData(e.currentTarget).get('q')??'').trim().slice(0,200);remember();history.pushState(newArtistHistoryState(history.state),'',href({q:q||null}));window.dispatchEvent(new Event('artist-location-change'));}}><label htmlFor="idol-geenius-search">搜索{kind==='members'?'成员':'作品'}</label><div><input id="idol-geenius-search" key={route.search} name="q" defaultValue={route.search} maxLength={200} placeholder={kind==='members'?'中文名 / 艺名':'作品名称'}/><button type="submit">查找</button>{route.search&&<Link to={href({q:null})}>清除搜索</Link>}</div></form>;}
  function roster(people:Person[]=design.members){return <div className="idol-geenius-members">{people.map(m=><article key={m.id} className="idol-geenius-member"><Link to={personHref(m.id)} memberId={m.id}><Picture src={content.portraits[m.id].image} alt={`${m.cnName} ${m.stageName} HOMe 官网资料照`} className="idol-geenius-portrait"/><div className="idol-geenius-person-label"><span className="idol-geenius-number">{String(design.members.indexOf(m)+1).padStart(2,'0')}</span><h3>{m.cnName}</h3><p>{m.stageName.toUpperCase()}</p></div></Link></article>)}</div>;}
- function releases(rows:Release[]=design.releases){return <div className="idol-geenius-releases">{rows.map((r,i)=><article className="idol-geenius-release" key={r.key}><Link to={releaseHref(r)}><span className="idol-geenius-number">{String(design.releases.indexOf(r)+1).padStart(2,'0')}</span><Picture src={r.cover} alt={`${r.title} 正式发行封面`} className="idol-geenius-cover"/><div className="idol-geenius-release-meta"><p>{r.kind} · <time dateTime={r.date}>{r.date.replaceAll('-','.')}</time></p><h3>{r.title}</h3><span className="idol-geenius-text-link">查看发行 <Arrow/></span></div></Link></article>)}</div>;}
+ function releases(rows:Release[]=design.releases){return <div className="idol-geenius-releases">{rows.map(r=><article className="idol-geenius-release" key={r.key}><Link to={releaseHref(r)}><span className="idol-geenius-number">{String(design.releases.indexOf(r)+1).padStart(2,'0')}</span><Picture src={r.cover} alt={`${r.title} 正式发行封面`} className="idol-geenius-cover"/><div className="idol-geenius-release-meta"><p>{r.kind} · <time dateTime={r.date}>{r.date.replaceAll('-','.')}</time></p><h3>{r.title}</h3><span className="idol-geenius-text-link">查看发行 <Arrow/></span></div></Link></article>)}</div>;}
  function videos(rows:Video[]){return <div className="idol-geenius-videos">{rows.map(v=><article key={v.key} className="idol-geenius-video" data-video-key={v.key}><Link className="idol-geenius-video-image" to={videoHref(v)}><Picture src={v.preview} alt={`${v.title} · ${v.label} · 视频预览`}/><span>查看详情 <Arrow/></span></Link><Link to={videoHref(v)}><h3>{v.title}</h3><p>{v.label}</p></Link></article>)}</div>;}
  function timeline(){return <><ol data-artist-timeline="" className="idol-geenius-timeline">{design.events.map(e=>{const r=design.releases.find(r=>r.key===e.releaseKey),v=design.works.find(v=>v.key===e.mediaKey);return <li key={e.id} id={e.id}><div className="idol-geenius-event-date"><time dateTime={e.date}>{e.date.replaceAll('-','.')}</time><span>{e.dateLabel}</span></div><div className="idol-geenius-event-copy"><h3>{e.title}</h3><p>{publicCustomArtistText(e.summary)}</p><div className="idol-geenius-event-links">{r&&<Link to={releaseHref(r)}>查看发行 <Arrow/></Link>}{v&&<Link to={videoHref(v)}>查看芮英版本 <Arrow/></Link>}<a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a></div></div></li>;})}</ol><TimelineReportedRecords slug="geenius" groupId={content.groupId} variant="geenius"/></>;}
- function retryRecords(){return state.error?<button className="idol-geenius-button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>:null;}
+ function retryRecords(){return state.error?<button className="idol-geenius-button" onClick={state.retry}>重试记录</button>:null;}
  function filmAction(v:Video){
   const binding=geeniusNativeBinding(v,collection?.works??[]);
   return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state);
@@ -173,5 +166,5 @@ export default function GeeniusArtist({content,initialSearch=''}:{content:Candid
 <section className="idol-geenius-home-timeline">{heading('时间轴','Timeline')}{timeline()}</section>
 </>;
 
- return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-geenius-native><a className="idol-geenius-skip" href="#artist-content">跳到正文</a><header className="idol-geenius-masthead"><nav aria-label="团体内容">{nav.map(([key,label,en])=><a key={key} href={sectionHref(key)} aria-label={label} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={e=>go(e,sectionHref(key))}><span>{key==='overview'&&<><img src="/artist/geenius/identity/official-mark.png" alt="" width={19} height={19} style={{display:'inline-block',verticalAlign:'middle'}}/> </>}{en},</span><small>{label}</small></a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="idol-geenius-footer"><Link className="idol-geenius-wordmark" to={path}><img src="/artist/geenius/identity/official-mark.png" alt="" width={21} height={21} style={{display:'inline-block',verticalAlign:'middle'}}/> GEENIUS</Link><div><a href="https://www.youtube.com/@geenius_official" target="_blank" rel="noopener noreferrer">官方频道 ↗</a><a href={content.hero.sourceUrl??undefined} target="_blank" rel="noopener noreferrer">HOMe · 官网 ↗</a><a href="/?view=groups">团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
+ return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-geenius-native><a className="idol-geenius-skip" href="#artist-content">跳到正文</a><header className="idol-geenius-masthead"><nav aria-label="团体内容">{nav.map(([key,label,en])=><a key={key} href={sectionHref(key)} aria-label={label} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={e=>go(e,sectionHref(key))}><span>{key==='overview'&&<><img src="/artist/geenius/identity/official-mark.png" alt="" width={19} height={19} style={{display:'inline-block',verticalAlign:'middle'}}/> </>}{en},</span><small>{label}</small></a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="idol-geenius-footer"><Link className="idol-geenius-wordmark" to={path}><img src="/artist/geenius/identity/official-mark.png" alt="" width={21} height={21} style={{display:'inline-block',verticalAlign:'middle'}}/> GEENIUS</Link><div><a href="https://www.youtube.com/@geenius_official" target="_blank" rel="noopener noreferrer">官方频道 ↗</a><a href={content.hero.sourceUrl??undefined} target="_blank" rel="noopener noreferrer">HOMe · 官网 ↗</a><a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
 }

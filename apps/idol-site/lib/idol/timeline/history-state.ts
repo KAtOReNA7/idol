@@ -2,7 +2,7 @@
 export function newArtistHistoryState(value: unknown, destination?: string): Record<string, unknown> {
   const next = value && typeof value === 'object' && !Array.isArray(value) ? {...value} as Record<string, unknown> : {};
   const source = next.artistTimelineLink as {href?:unknown; entry?:unknown} | undefined;
-  for (const key of ['timelineReturn', 'timelineOverviewFilters', 'artistScroll', 'artistRosterFocus', 'artistRosterOrigin', 'memberWorkFocus', 'artistTimelineLink', 'artistTimelineOrigin']) delete next[key];
+  for (const key of ['timelineReturn', 'timelineOverviewFilters', 'artistScroll', 'artistRosterFocus', 'artistRosterOrigin', 'memberWorkFocus', 'artistWorkLink', 'artistTimelineLink', 'artistTimelineOrigin']) delete next[key];
   if (destination && source?.href === destination && typeof source.entry === 'string') next.artistTimelineOrigin = source.entry;
   return next;
 }

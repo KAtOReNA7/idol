@@ -30,3 +30,29 @@ const credits:Record<string,string>={
   "tripleS 官方具名资料照 · 核于2026-10-16；拍摄日期未确认": "tripleS 官方具名资料照"
 };
 export function publicPortraitCredit(credit:string){return credits[credit]??credit;}
+
+// The shared profile includes a separate date field. Map only reviewed combinations.
+// Keep release and interview dates intact and use the same caption in the lightbox.
+const profileCaptions: Record<string, string> = {
+  "日本官网具名成员档案照 · 官网路径标识 202601；具名来源与原图核对于 2026-10-23；发布日期未另核": "日本官网成员资料照",
+  "izna 官方具名资料照": "izna 官方资料照",
+  "日本官网同套成员肖像 · 2026-10-09 核验": "日本官网成员肖像",
+  "2021 时期 Universal 日本历史 PROFILE 具名肖像": "Universal Music Japan · 2021 年历史资料照",
+  "历史 Weverse 公开资料头像": "Weverse · 历史资料头像",
+  "WOOAH 日本官网 NANA 具名资料页肖像": "WOOAH 日本官网 · NANA 资料照",
+  "官方资料页具名照片": "官方资料照",
+  "官方Weverse公开资料头像": "Weverse 官方资料头像",
+  "2024-06-07 Edaily原采访发布者所附具名单人照片": "Edaily · 2024.06.07 专访肖像",
+  "官方具名资料照": "官方资料照",
+  "2024 年 2 月 Welcome to Candy Shop 出道前 YUINA 具名自我介绍卡": "Welcome to Candy Shop · 2024 年 2 月出道前 YUINA 自我介绍卡",
+  "GENBLUE 官方具名资料卡": "GENBLUE 官方资料卡",
+  "ifeye 官方具名资料照": "ifeye 官方资料照",
+  "2024-11-25 izna 出道发布会具名新闻肖像；保留 SPOTV 水印，不代表当前成员状态。": "SPOTV · 2024.11.25 izna 出道发布会",
+  "JYP 官方具名档案照 · 取自官网 · 2026-10-15": "JYP 官方档案照",
+  "日本官网具名档案照 · 取自官网 · 2026-10-15": "日本官网档案照",
+  "JYP 官方具名档案照 · 官方档案资料照": "JYP 官方档案照"
+};
+export function publicProfileCaption(label:string, date:string) {
+  const credit = [publicPortraitCredit(label), date].filter(Boolean).join(' · ');
+  return profileCaptions[credit] ?? credit;
+}

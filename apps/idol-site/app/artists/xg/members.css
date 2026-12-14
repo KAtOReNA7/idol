@@ -1,0 +1,74 @@
+.xg-member-directory {
+  --xg-roster-gutter: clamp(20px, 6.67vw, 96px);
+  --xg-roster-panel: #1d2425;
+  --xg-roster-text: #f2f4ee;
+  --xg-roster-caption: #e2e7e6;
+  --xg-roster-accent: #ceff59;
+  min-height: 100vh;
+  background: #111516;
+  color: var(--xg-roster-text);
+  font: 400 14px/1.5 "Noto Sans SC", system-ui, sans-serif;
+}
+
+.xg-member-directory a { color: inherit; text-decoration: none; }
+.xg-member-directory a:focus-visible { outline: 2px solid var(--xg-roster-accent); outline-offset: 3px; }
+.xg-roster-wrap { width: min(1248px, 100% - 2 * var(--xg-roster-gutter)); margin-inline: auto; }
+.xg-roster-header { background: var(--xg-roster-panel); }
+.xg-roster-header .xg-roster-wrap {
+  min-height: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.xg-roster-brand {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  min-height: 44px;
+  position: relative;
+  isolation: isolate;
+}
+.xg-roster-brand::before { content: ""; position: absolute; inset: 2px 0; z-index: -1; background: var(--xg-roster-text); }
+.xg-roster-brand img { display: block; width: 54px; height: auto; }
+.xg-roster-header nav { display: flex; justify-content: space-between; width: min(550px, 75%); color: var(--xg-roster-caption); gap: 8px; }
+.xg-roster-header nav a, .xg-roster-home { display: flex; align-items: center; min-height: 44px; }
+.xg-roster-header nav a[aria-current] { color: var(--xg-roster-accent); font-weight: 700; }
+.xg-roster-header .xg-roster-home { display: none; font-weight: 700; }
+
+.xg-member-directory .xg-roster-content { padding: 32px 0; }
+.xg-roster-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.xg-roster-title h1 { margin: 0; font-size: 40px; line-height: 1.1; }
+.xg-roster-title p { margin: 0; color: var(--xg-roster-caption); }
+.xg-roster-content .xg-roster-source { display: inline-block; margin-top: 8px; color: var(--xg-roster-caption); }
+.xg-roster-source:hover { text-decoration: underline; }
+.xg-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.xg-roster-card { display: block; background: var(--xg-roster-panel); }
+.xg-roster-photo { aspect-ratio: 1; }
+.xg-roster-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.xg-roster-name { display: flex; flex-direction: column; gap: 3px; padding: 8px 12px 12px; }
+.xg-roster-name strong { font: 600 25px/1.1 XgHeading, "Noto Sans SC", sans-serif; }
+.xg-roster-name span { color: var(--xg-roster-caption); line-height: 1.35; }
+.xg-roster-card:hover .xg-roster-name strong { color: var(--xg-roster-accent); }
+.xg-directory-profile-original { display: block; }
+
+@media (max-width: 1024px) and (min-width: 761px) {
+  .xg-roster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .xg-member-directory { --xg-roster-gutter: 20px; }
+  .xg-roster-header .xg-roster-wrap { flex-wrap: wrap; gap: 0 10px; padding-top: 8px; }
+  .xg-roster-header .xg-roster-home { display: flex; min-height: 48px; }
+  .xg-roster-header nav { flex: 0 0 100%; width: 100%; flex-wrap: wrap; }
+  .xg-roster-title h1 { font-size: 32px; }
+  .xg-roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; margin-top: 16px; }
+}

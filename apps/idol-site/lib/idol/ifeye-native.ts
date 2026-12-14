@@ -1,5 +1,6 @@
 import design from '../../data/ifeye-editorial.json';
 import assets from '../../data/ifeye-assets.json';
+import {isDisplaySocial} from './catalog-shape';
 import {stageHasValidBinding,stageSourceKey} from './stage-source';
 import type {CatalogView,Member,Work} from './types';
 import type {AssetContext,AssetBinding,NativeBinding} from './ifeye-runtime/host.mjs';
@@ -20,7 +21,7 @@ function stageWire(v:unknown){
  * the public editorial renderer, and no missing identity is synthesized. */
 export function validIfeyeCatalog(v:unknown):v is CatalogView{
  if(!object(v)||v.scope!==undefined&&(!object(v.scope)||v.scope.type!=='artist'||v.scope.groupId!==design.group.id))return false;
- if(!Array.isArray(v.groups)||v.groups.length!==1||!object(v.groups[0])||v.groups[0].id!==design.group.id)return false;
+ if(!Array.isArray(v.groups)||v.groups.length!==1||!object(v.groups[0])||v.groups[0].id!==design.group.id||!isDisplaySocial(v.groups[0].social))return false;
  if(!Array.isArray(v.members)||!v.members.every(m=>object(m)&&typeof m.id==='string'&&strings(m.groupIds)&&(m.formerGroupIds==null||strings(m.formerGroupIds))))return false;
  if(!Array.isArray(v.works)||!v.works.every(w=>object(w)&&typeof w.id==='string'&&strings(w.groupIds)&&typeof w.url==='string'&&typeof w.videoType==='string'&&typeof w.watched==='string'&&score(w.score)&&score(w.stageScore)&&stageWire(w.stage)))return false;
  return Array.isArray(v.ratings);

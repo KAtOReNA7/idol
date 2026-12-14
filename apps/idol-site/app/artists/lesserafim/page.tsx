@@ -8,7 +8,7 @@ import './lesserafim-artist.css';
 
 export default async function Page({searchParams}:{searchParams: Promise<ArtistPageSearchParams>}) {
   const query = await searchParams ?? {};
-  const initialSearch = query.member ? artistRequestSearch(query) : '';
+  const initialSearch = artistRequestSearch(query);
   const initialMember = sharedArtistMember(content.groupId, initialSearch);
   return <ArtistRecognition slug="lesserafim">
     <LesserafimArtist content={content} initialSearch={initialSearch} initialMember={initialMember}/>

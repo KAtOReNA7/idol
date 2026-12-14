@@ -1,5 +1,5 @@
 import type {CatalogView as Catalog,Photo,RatingView as Rating,Work} from './types';
-import {videoId} from './values';
+import {hasConflictingVideoIds,videoId} from './values';
 
 export type MemberWork={work:Work;performance:number|null;styling:number|null;photo:Photo|null;referencePhoto?:Photo|null};
 const validScore=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=10;
@@ -38,7 +38,7 @@ export function memberWorks(data:Pick<Catalog,'ratings'|'works'|'personalMvRatin
   const rows=related.filter(r=>r.memberIds.length===1&&r.workIds.length===1&&r.workIds[0]===work.id);
   // Keep the existing photo selection policy; score conflicts use every row.
   const photoRows=[...new Map(rows.map(r=>[r.id,r])).values()];
-  const photos=photoRows.map(r=>personalMvPhoto(r,memberId,work.id)).filter((p):p is Photo=>p!==null);
+  const photos=hasConflictingVideoIds(work.url)?[]:photoRows.map(r=>personalMvPhoto(r,memberId,work.id)).filter((p):p is Photo=>p!==null);
   const selected=photos.length===1?photos[0]:null;
   const reference=selected?.sourceKind==='mv_look_photo'?photoRows.find(r=>r.photo===selected)?.referencePhoto:null;
   const own=workIds.has(work.id)?undefined:personal.find(row=>row.workId===work.id&&row.videoId===videoId(work.url));

@@ -8,14 +8,14 @@ import {artistMvHref} from '@/lib/idol/artist-mv-link';
 import {ScopedMemberCareerFacts} from '@/components/member-career-facts';
 import {MemberPublicCredits} from '@/components/public-work-credits';
 import {ArtistInformation} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/tracer-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl,artistWorkUrl} from '@/lib/idol/artist-preview';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {tracerNativeBinding} from '@/lib/idol/candidate/tracer-native';
 import {useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
 import {useArtistScroll} from '@/components/use-artist-scroll';
@@ -35,24 +35,16 @@ function Link({to,children,className,memberId}:{to:string;children:ReactNode;cla
 function Arrow({back=false}:{back?:boolean}){return <svg aria-hidden="true" viewBox="0 0 24 24" className={'tr-arrow'+(back?' is-back':'')}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;}
 function Picture({src,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean}){return <ReliableImage src={src} identityKey={src} alt={alt} className={'tr-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
 function subscribe(cb:()=>void){window.addEventListener('popstate',cb);window.addEventListener('artist-location-change',cb);return()=>{window.removeEventListener('popstate',cb);window.removeEventListener('artist-location-change',cb);};}
-const score=(n:number|null|undefined)=>n==null?'未评分':n.toFixed(1);
 
 export default function TracerArtist({content,initialSearch=''}:{content:CandidateContent;initialSearch?:string}){
  const host=useArtistTimelineHostOptions();
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0),[lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('tracer',host);
+ const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{
-  if(host.catalog!==undefined)return;
-  const controller=new AbortController();setFetched({data:null,error:'',loading:true});
-  void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=tracer&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});
-  return()=>controller.abort();
- },[host.catalog,retry]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const[k,v]of Object.entries(patch)){if(v===null)p.delete(k);else p.set(k,v);}return path+(p.size?'?'+p:'');}
  const sectionHref=(s:string)=>path+(s==='overview'?'':'?section='+s);
  const personHref=(id:string)=>href({section:'members',member:id,release:null,media:null,format:null,q:route.section==='members'?route.search||null:null});
@@ -68,7 +60,7 @@ export default function TracerArtist({content,initialSearch=''}:{content:Candida
  function releases(rows:Release[]=design.releases){return <div className="tr-releases">{rows.map(r=><article className="tr-release" key={r.key}><Link className="tr-release-cover" to={releaseHref(r)}><Picture src={r.cover} alt={`${r.title} 正式发行封面`} className="tr-cover"/></Link><div><p className="tr-meta">{r.kind} · <time dateTime={r.date}>{r.date.replaceAll('-','.')}</time></p><Link to={releaseHref(r)}><h3>{r.title}</h3></Link><p>{r.description}</p><Link className="tr-text-link" to={releaseHref(r)}>查看发行与曲目 <Arrow/></Link></div></article>)}</div>;}
  function videos(rows:Video[]){return <div className="tr-videos">{rows.map(v=><article key={v.key} className="tr-video" data-video-key={v.key}><Link className="tr-video-image" to={videoHref(v)}><Picture src={v.preview} alt={`${v.title} · ${v.label} · 视频预览`}/><span><Arrow/></span></Link><Link to={videoHref(v)}><h3>{v.title}</h3><p>{v.label}</p></Link></article>)}</div>;}
  function timeline(){return <ol data-artist-timeline="" className="tr-timeline">{design.events.map(e=>{const r=design.releases.find(r=>r.key===e.releaseKey),v=design.works.find(v=>v.key===e.mediaKey);return <li key={e.id} id={e.id}><div className="tr-event-date"><time dateTime={e.date}>{e.date.replaceAll('-','.')}</time><span>{e.dateLabel}</span></div><div className="tr-event-copy"><h3>{e.title}</h3><p>{publicCustomArtistText(e.summary)}</p><div className="tr-event-links">{v&&<Link to={videoHref(v)}>查看影像 <Arrow/></Link>}{r&&<Link to={releaseHref(r)}>查看发行 <Arrow/></Link>}<a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a></div></div></li>;})}</ol>;}
- function retryRecords(){return state.error?<button className="tr-button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>:null;}
+ function retryRecords(){return state.error?<button className="tr-button" onClick={state.retry}>重试记录</button>:null;}
  function filmAction(v:Video){
   const binding=tracerNativeBinding(v,collection?.works??[]);
   return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state);
@@ -99,7 +91,7 @@ export default function TracerArtist({content,initialSearch=''}:{content:Candida
       <Picture src={v.preview} alt={`${v.title} · ${v.label} · 视频预览`} priority/><span>{action.label} <Arrow/></span>
     </ArtistFilmPrimary>
    <div className="tr-film-links"><ArtistFilmSource action={action} publisher={v.channel}/>
-     {r&&<Link to={releaseHref(r)}>所属发行：{r.title} <Arrow/></Link>}</div><p className="tr-note">{v.description}</p>{v.memberIds.length>0&&<section className="tr-section">{heading('该作品参与成员','MEMBERS')}<div className="tr-name-links">{v.memberIds.map(id=>{const m=design.members.find(m=>m.id===id)!;return <Link key={id} to={personHref(id)}>{m.cnName} / {m.stageName} <Arrow/></Link>;
+     {r&&<Link to={releaseHref(r)}>所属发行：{r.title} <Arrow/></Link>}</div><p className="tr-note">{publicCustomArtistText(v.description)}</p>{v.memberIds.length>0&&<section className="tr-section">{heading('该作品参与成员','MEMBERS')}<div className="tr-name-links">{v.memberIds.map(id=>{const m=design.members.find(m=>m.id===id)!;return <Link key={id} to={personHref(id)}>{m.cnName} / {m.stageName} <Arrow/></Link>;
  })}</div></section>}</section></>;
  }
  function library() {
@@ -145,5 +137,5 @@ export default function TracerArtist({content,initialSearch=''}:{content:Candida
 
 <nav className="tr-socials" aria-label="官方链接"><a href="https://www.youtube.com/@TRACERofficial" target="_blank" rel="noopener noreferrer">YOUTUBE ↗</a><a href="https://www.instagram.com/tracergram_/" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a><a href="https://x.com/tracerofficial_" target="_blank" rel="noopener noreferrer">X ↗</a></nav>
 </>;
- return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-tracer-native><a className="tr-skip" href="#artist-content">跳到正文</a><header className="tr-masthead"><div className="tr-header-inner"><Link className="tr-wordmark" to={path}><Picture src={design.logo} alt="TRACER" priority/></Link><nav aria-label="团体内容">{nav.map(([key,label,en])=><Link key={key} to={sectionHref(key)} className={(route.section==='records'?'works':route.section)===key?'is-current':''}><span>{en}</span><small>{label}</small></Link>)}</nav></div></header>{route.section!=='overview'&&<div className="tr-banner"><Picture src={design.banner} alt="TRACER · 官网横幅" priority/><span>{route.section==='members'?'MEMBERS':route.section==='updates'?'TIMELINE':'MUSIC'}</span></div>}<main id="artist-content" tabIndex={-1}>{body}</main><footer className="tr-footer"><Link className="tr-wordmark" to={path}><Picture src={design.logo} alt="TRACER"/></Link><div><a href="https://www.gleammedia.co.kr/artist" target="_blank" rel="noopener noreferrer">GLEAMMEDIA · 官网 ↗</a><a href="/?view=groups">团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
+ return <Navigation.Provider value={go}><ImageRecoveryProvider><div data-idol-tracer-native><a className="tr-skip" href="#artist-content">跳到正文</a><header className="tr-masthead"><div className="tr-header-inner"><Link className="tr-wordmark" to={path}><Picture src={design.logo} alt="TRACER" priority/></Link><nav aria-label="团体内容">{nav.map(([key,label,en])=><Link key={key} to={sectionHref(key)} className={(route.section==='records'?'works':route.section)===key?'is-current':''}><span>{en}</span><small>{label}</small></Link>)}</nav></div></header>{route.section!=='overview'&&<div className="tr-banner"><Picture src={design.banner} alt="TRACER · 官网横幅" priority/><span>{route.section==='members'?'MEMBERS':route.section==='updates'?'TIMELINE':'MUSIC'}</span></div>}<main id="artist-content" tabIndex={-1}>{body}</main><footer className="tr-footer"><Link className="tr-wordmark" to={path}><Picture src={design.logo} alt="TRACER"/></Link><div><a href="https://www.gleammedia.co.kr/artist" target="_blank" rel="noopener noreferrer">GLEAMMEDIA · 官网 ↗</a><a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 <Arrow/></a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></Navigation.Provider>;
 }

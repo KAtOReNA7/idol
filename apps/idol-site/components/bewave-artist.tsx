@@ -1,4 +1,5 @@
 'use client';
+import {editorialFilm} from './editorial-film';
 import {artistFilmAction,ArtistFilmPrimary,ArtistFilmSource} from './artist-film-action';
 import {ArtistLibraryFilters} from './artist-library-filters';
 import {libraryCounts, libraryResultLabel} from '@/lib/idol/artist-library-format';
@@ -12,14 +13,14 @@ import {TimelineReportedRecords} from './timeline-reported-records';
 import {MemberWorkPhotoButton} from '@/components/member-work-identity-photo';
 import {publicVideoPreview} from '@/lib/idol/mv-public-media';
 import {ArtistInformation} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/bewave-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl,artistWorkUrl} from '@/lib/idol/artist-preview';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {bewaveNativeBinding} from '@/lib/idol/candidate/bewave-native';
 import {bewaveFilmVersion} from '@/lib/idol/bewave-film-version';
 import {memberWorks} from '@/lib/idol/member-works';
@@ -47,12 +48,9 @@ export default function BewaveArtist({content,initialSearch=''}:{content:Candida
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('bewave',host);
  const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{if(host.catalog!==undefined)return;const controller=new AbortController();setFetched({data:null,error:'',loading:true});void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=bewave&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});return()=>controller.abort();},[host.catalog,retry]);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const [key,value]of Object.entries(patch)){if(value===null)p.delete(key);else p.set(key,value);}return path+(p.size?'?'+p:'');}
  const sectionHref=(section:string)=>path+(section==='overview'?'':'?section='+section);
@@ -77,10 +75,10 @@ export default function BewaveArtist({content,initialSearch=''}:{content:Candida
  function timeline(teaser=false){const events=[...design.events].sort((a,b)=>a.date.localeCompare(b.date));return <><ol data-artist-timeline="" className="single-timeline">{(teaser?events.slice(0,3):events).map(e=>{const r=design.releases.find(r=>r.key===e.releaseKey);return <li className="event" id={e.id} key={e.id}><div className="event-date"><time dateTime={e.date}>{e.date}</time></div><div className="event-copy"><h2>{e.title}</h2><p>{publicCustomArtistText(e.summary)}</p><a className="image-source" href={e.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a><div className="event-links">{r&&<Link to={releaseHref(r)}>{r.title} ↗</Link>}{e.memberIds.map(id=>{const m=design.members.find(m=>m.id===id);return m?<Link key={id} to={personHref(id)}>{m.cnName} ↗</Link>:null;})}</div></div></li>;})}</ol>{!teaser&&<TimelineReportedRecords slug="bewave" groupId={content.groupId} variant="bewave"/>}</>;}
  function filmAction(v:Video){
   const binding=bewaveNativeBinding(v,collection?.works??[]);
-  return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state);
+  return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state,editorialFilm('bewave',v.key,v.url));
  }
  function recordStatus(action:ReturnType<typeof filmAction>){
-  return <div className="record-handoff"><p className="availability">{action.status}</p>{state.error&&<button className="button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>}</div>;
+  return <div className="record-handoff"><p className="availability">{action.status}</p>{!action.viewing&&state.error&&<button className="button" onClick={state.retry}>重试记录</button>}</div>;
  }
  const selectedMember=design.members.find(m=>m.id===route.member);
  const selectedRelease=design.releases.find(r=>r.key===params.get('release'));
@@ -178,5 +176,5 @@ export default function BewaveArtist({content,initialSearch=''}:{content:Candida
 <section className="releases-section">{sectionHead('专辑')}<div className="records-grid">{design.releases.map(releaseCard)}</div></section>
 <section className="chronicle-tease">{sectionHead('时间轴')}{timeline(true)}<Link className="text-link" to={sectionHref('updates')}>查看完整时间轴 ↗</Link></section>
 </>;
- return <NavigationContext.Provider value={go}><ImageRecoveryProvider><div data-bw-native><a className="skip" href="#artist-content">跳到正文</a><header className="masthead"><div className="brandbar"><Link className="wordmark" to={path}><img src="/artist/bewave/be-wave/platform-chrome.webp" alt="BEWAVE" width={140} height={34}/></Link></div><nav aria-label="团体内容">{nav.map(([key,label])=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={event=>go(event,sectionHref(key))}>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="group-footer"><p className="footer-name"><img src="/artist/bewave/be-wave/platform-chrome.webp" alt="BEWAVE" width={180} height={44}/></p><div className="footer-links">{nav.slice(1).map(([key,label])=><Link key={key} to={sectionHref(key)}>{label}</Link>)}<a href="/?view=groups">团体索引 ↗</a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></NavigationContext.Provider>;
+ return <NavigationContext.Provider value={go}><ImageRecoveryProvider><div data-bw-native><a className="skip" href="#artist-content">跳到正文</a><header className="masthead"><div className="brandbar"><Link className="wordmark" to={path}><img src="/artist/bewave/be-wave/platform-chrome.webp" alt="BEWAVE" width={140} height={34}/></Link></div><nav aria-label="团体内容">{nav.map(([key,label])=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={event=>go(event,sectionHref(key))}>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="group-footer"><p className="footer-name"><img src="/artist/bewave/be-wave/platform-chrome.webp" alt="BEWAVE" width={180} height={44}/></p><div className="footer-links">{nav.slice(1).map(([key,label])=><Link key={key} to={sectionHref(key)}>{label}</Link>)}<a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 ↗</a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></NavigationContext.Provider>;
 }

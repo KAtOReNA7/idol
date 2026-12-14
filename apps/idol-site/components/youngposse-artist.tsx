@@ -9,14 +9,14 @@ import {MemberPublicCredits} from '@/components/public-work-credits';
 import {MemberWorkPhotoButton} from '@/components/member-work-identity-photo';
 import {publicVideoPreview} from '@/lib/idol/mv-public-media';
 import {ArtistInformation} from '@/components/artist-information';
-import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
-import type {CatalogView} from '@/lib/idol/types';
+import {createContext,useContext,useMemo,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 import design from '@/data/youngposse-native-design.json';
 import {artistCollection,artistRoute,artistMemberUrl,artistWorkUrl} from '@/lib/idol/artist-preview';
 import {safeArtistReturn} from '@/lib/idol/artist-navigation';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useArtistRecords} from './use-artist-page-catalog';
+import {routeUrl} from '../lib/idol/journey';
 import {youngposseNativeBinding} from '@/lib/idol/candidate/youngposse-native';
 import {memberWorks} from '@/lib/idol/member-works';
 import {useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
@@ -42,12 +42,9 @@ export default function YoungposseArtist({content,initialSearch=''}:{content:Can
  const url=useSyncExternalStore(subscribe,()=>path+window.location.search,()=>host.serverRoute??(path+initialSearch));
  const params=useMemo(()=>new URL(url,'https://site.invalid').searchParams,[url]);
  const route=useMemo(()=>artistRoute(url),[url]);
- const [fetched,setFetched]=useState<{data:CatalogView|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
- const [retry,setRetry]=useState(0);
- const state=host.catalog!==undefined?{data:host.catalog,error:host.error??'',loading:host.loading??false}:fetched;
+ const state=useArtistRecords('youngposse',host);
  const [lightbox,setLightbox]=useState<{src:string;label:string}|null>(null);
  const remember=useArtistScroll(true,url);
- useEffect(()=>{if(host.catalog!==undefined)return;const controller=new AbortController();setFetched({data:null,error:'',loading:true});void catalogReadWithDeadline(async signal=>{const response=await fetch('/api/catalog?artist=youngposse&shape=display-v1',{headers:artistCatalogHeaders,cache:'no-store',signal});if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('记录暂时无法读取');const data=await response.json() as CatalogView;if(!data||!Array.isArray(data.groups)||!Array.isArray(data.members)||!Array.isArray(data.works)||!Array.isArray(data.ratings))throw new Error('记录尚未加载完整');return data;},controller.signal).then(data=>{if(!controller.signal.aborted)setFetched({data,error:'',loading:false});}).catch(error=>{if(!controller.signal.aborted)setFetched({data:null,error:error instanceof Error?error.message:'记录暂时无法读取',loading:false});});return()=>controller.abort();},[host.catalog,retry]);
  const collection=useMemo(()=>state.data?artistCollection(state.data,content.groupId):null,[state.data,content.groupId]);
  function href(patch:Record<string,string|null>){const p=new URLSearchParams(params);for(const [key,value]of Object.entries(patch)){if(value===null)p.delete(key);else p.set(key,value);}return path+(p.size?'?'+p:'');}
  const sectionHref=(section:string)=>path+(section==='overview'?'':'?section='+section);
@@ -79,7 +76,7 @@ export default function YoungposseArtist({content,initialSearch=''}:{content:Can
   return artistFilmAction(binding,safeArtistReturn(url),v.url,Boolean(v.id),state);
  }
  function recordStatus(action:ReturnType<typeof filmAction>){
-  return <div className="record-handoff"><p className="availability">{action.status}</p>{state.error&&<button className="button" onClick={()=>host.onRetry?host.onRetry():setRetry(n=>n+1)}>重试记录</button>}</div>;
+  return <div className="record-handoff"><p className="availability">{action.status}</p>{state.error&&<button className="button" onClick={state.retry}>重试记录</button>}</div>;
  }
  const selectedMember=design.members.find(m=>m.id===route.member);
  const selectedRelease=design.releases.find(r=>r.key===params.get('release'));
@@ -144,5 +141,5 @@ export default function YoungposseArtist({content,initialSearch=''}:{content:Can
 <section className="releases-section">{sectionHead('发行选集')}<div className="records-grid">{['youngposse-go-ahead','youngposse-haze-unit','youngposse-young-tape'].map(key=>design.releases.find(r=>r.key===key)!).map(releaseCard)}</div></section>
 <section className="chronicle-tease">{sectionHead('时间轴')}{timeline(true)}<Link className="button" to={sectionHref('updates')}>完整时间轴 ↗</Link></section>
 </>;
- return <NavigationContext.Provider value={go}><ImageRecoveryProvider><div data-yp-native><a className="skip" href="#artist-content">跳到正文</a><header className="masthead"><div className="brandbar"><Link className="wordmark" to={path}><img src="/artist/youngposse/identity/official-mark.png" alt="YOUNG POSSE" width={64} height={44} style={{display:'inline-block',verticalAlign:'middle'}}/></Link></div><nav aria-label="团体内容">{nav.map(([key,label])=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={event=>go(event,sectionHref(key))}>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="group-footer"><p className="footer-name">YOUNG POSSE</p><div className="footer-links">{nav.slice(1).map(([key,label])=><Link key={key} to={sectionHref(key)}>{label}</Link>)}<a href="/?view=groups">团体索引 ↗</a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></NavigationContext.Provider>;
+ return <NavigationContext.Provider value={go}><ImageRecoveryProvider><div data-yp-native><a className="skip" href="#artist-content">跳到正文</a><header className="masthead"><div className="brandbar"><Link className="wordmark" to={path}><img src="/artist/youngposse/identity/official-mark.png" alt="YOUNG POSSE" width={64} height={44} style={{display:'inline-block',verticalAlign:'middle'}}/></Link></div><nav aria-label="团体内容">{nav.map(([key,label])=><a key={key} href={sectionHref(key)} aria-current={(route.section==='records'?'works':route.section)===key?'page':undefined} onClick={event=>go(event,sectionHref(key))}>{label}</a>)}</nav></header><main id="artist-content" tabIndex={-1}>{body}</main><footer className="group-footer"><p className="footer-name">YOUNG POSSE</p><div className="footer-links">{nav.slice(1).map(([key,label])=><Link key={key} to={sectionHref(key)}>{label}</Link>)}<a href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>团体索引 ↗</a></div></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}<ImageRecoveryControls/></div></ImageRecoveryProvider></NavigationContext.Provider>;
 }

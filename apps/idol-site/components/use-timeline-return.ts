@@ -45,7 +45,10 @@ function readyRoot(root: HTMLElement): boolean {
 export function useTimelineReturn({ready, routeKey, blocked = false, filters, captureClicks = true}: {ready: boolean; routeKey: string; blocked?: boolean; filters?: TimelineFilters; captureClicks?: boolean}) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const latest = useRef({ready, routeKey, blocked, filters});
-  latest.current = {ready, routeKey, blocked, filters};
+  // A suspended read must not change the navigation gates on the visible timeline.
+  useLayoutEffect(() => {
+    latest.current = {ready, routeKey, blocked, filters};
+  }, [ready, routeKey, blocked, filters]);
   const restoring = useRef(false);
   const takeover = useRef(false);
   const restoreFocus = useRef(false);
@@ -122,9 +125,8 @@ export function useTimelineReturn({ready, routeKey, blocked = false, filters, ca
     let expanded = false;
     restoring.current = true;
     let focused = false;
-    let observer: ResizeObserver | undefined;
     const fonts = document.fonts;
-    const stop = () => { active = false; restoring.current = false; cancelAnimationFrame(frame); observer?.disconnect(); };
+    const stop = () => { active = false; restoring.current = false; cancelAnimationFrame(frame); observer.disconnect(); };
     const schedule = () => { if (active) { cancelAnimationFrame(frame); frame = requestAnimationFrame(apply); } };
     const apply = () => {
       if (!active || takeover.current || latest.current.blocked || latest.current.routeKey !== routeKey || currentPath() !== routeKey || modalOpen()) { stop(); return; }
@@ -159,7 +161,7 @@ export function useTimelineReturn({ready, routeKey, blocked = false, filters, ca
       if (Math.abs(window.scrollY - saved.scrollY) > 2) frame = requestAnimationFrame(apply);
       else restoring.current = false;
     };
-    observer = new ResizeObserver(schedule);
+    const observer = new ResizeObserver(schedule);
     observer.observe(document.querySelector('main') ?? document.body);
     const events = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const;
     events.forEach(name => addEventListener(name, stop, {capture:true,passive:true}));

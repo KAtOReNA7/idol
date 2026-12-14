@@ -19,8 +19,8 @@ export function MvIdentityPhoto({work,memberId,label,photo,live=false,selectEdit
  const groupEdition=useMemberRecognition();
  const selected=publicMvPortrait(work,memberId);
  const reference=selected?null:reviewedNativeRecognition(work,memberId,photo);
- if(!selected&&!reference&&!(photo&&live)&&fallback)return <div className="mv-member-portrait-reference">{fallback}{children&&<div className="mv-photo-score">{children}</div>}<small>成员资料照</small></div>;
- return <IdentityPhotoFrame work={work} memberId={memberId} label={label} photo={photo} live={live} publicImage={selected??reference} edition={selected&&(selectEdition?.(selected)??groupEdition?.(selected))} retainNative={Boolean(reference)} profilePortrait={profilePortrait}>{children}</IdentityPhotoFrame>;
+ const profile=!selected&&!reference&&!(photo&&live)?fallback:null;
+ return <IdentityPhotoFrame work={work} memberId={memberId} label={label} photo={photo} live={live} publicImage={selected??reference} edition={selected&&(selectEdition?.(selected)??groupEdition?.(selected))} retainNative={Boolean(reference)} profilePortrait={profilePortrait} fallback={profile}>{children}</IdentityPhotoFrame>;
 }
 
 /** A read-only public credit can show a named reference without inventing a rating. */
@@ -31,7 +31,7 @@ export function PublicCreditRecognitionPhoto({work,memberId,label,reference,edit
   edition={edition} previousLabel="原认人照">{children}</IdentityPhotoFrame>;
 }
 
-function IdentityPhotoFrame({work,memberId,label,photo,live=false,publicImage,edition,previousLabel='原作品图',retainNative=false,profilePortrait=false,children}:{work:Pick<Work,'id'|'url'>;memberId:string;label:string;photo?:Photo|null;live?:boolean;publicImage:MvPublicPortrait|null;edition?:RecognitionEditionPhoto|null;previousLabel?:string;retainNative?:boolean;profilePortrait?:boolean;children?:ReactNode}){
+function IdentityPhotoFrame({work,memberId,label,photo,live=false,publicImage,edition,previousLabel='原作品图',retainNative=false,profilePortrait=false,children,fallback}:{work:Pick<Work,'id'|'url'>;memberId:string;label:string;photo?:Photo|null;live?:boolean;publicImage:MvPublicPortrait|null;edition?:RecognitionEditionPhoto|null;previousLabel?:string;retainNative?:boolean;profilePortrait?:boolean;children?:ReactNode;fallback?:ReactNode}){
  const src=edition?.original??publicImage?.originalSrc??publicImage?.src??(photo&&live?`/api/media?table=${photo.table}&record=${encodeURIComponent(photo.recordId)}&index=${photo.index}`:'');
  const card=publicImage&&publicPortraitCard(publicImage.src);
  const thumbnail=edition?.preview??card?.src??publicImage?.src??src;
@@ -54,11 +54,14 @@ function IdentityPhotoFrame({work,memberId,label,photo,live=false,publicImage,ed
    <ReliableImage src={thumbnail||null} identityKey={key} alt={`${label} · ${caption}`} style={style} missing={<span className="mv-identity-missing">认人图待补</span>} fallback={<span className="mv-identity-missing">图片暂未加载</span>}/>
    {src&&<span className="mv-identity-expand">查看原图 ↗</span>}
  </>;
- return <figure className="mv-identity-photo" data-mv-identity={src?'available':'missing'} data-identity-source={edition?'named-series':publicImage?.photoKind}>
-  {profilePortrait&&publicImage&&src
+ // The second child holds the editor. Replacing a missing work photo with a
+ // profile portrait must not remount it and lose a pending save or a draft.
+ return <figure className={fallback?'mv-member-portrait-reference':'mv-identity-photo'} data-mv-identity={fallback?undefined:src?'available':'missing'} data-identity-source={edition?'named-series':publicImage?.photoKind}>
+  {fallback||(profilePortrait&&publicImage&&src
     ? <OriginalPhotoLink className="mv-identity-frame" href={src} onOpen={()=>setOpened(key)} aria-label={`查看${label}的${caption}原图`}>{frameImage}</OriginalPhotoLink>
-    : <button className="mv-identity-frame" type="button" disabled={!src} onClick={()=>setOpened(key)} aria-label={src?`查看${label}的${caption}原图`:`${label}的认人图待补`} aria-haspopup={src?'dialog':undefined}>{frameImage}</button>}
+    : <button className="mv-identity-frame" type="button" disabled={!src} onClick={()=>setOpened(key)} aria-label={src?`查看${label}的${caption}原图`:`${label}的认人图待补`} aria-haspopup={src?'dialog':undefined}>{frameImage}</button>)}
   {children&&<div className="mv-photo-score">{children}</div>}
+  {fallback&&<small>成员资料照</small>}
   {src&&<figcaption>{caption}{publicImage&&<a href={edition?.sourceUrl??publicImage.sourceUrl} target="_blank" rel="noopener noreferrer">来源 ↗</a>}</figcaption>}
   {history.map(item=><div key={item.src} className="mv-identity-history">
    <button className="mv-identity-previous" type="button" aria-haspopup="dialog" aria-label={`查看${label}的${item.title}${item.title===item.caption?'':' · '+item.caption}`} onClick={()=>setOpened(key+':'+item.src)}>查看{item.title}</button>

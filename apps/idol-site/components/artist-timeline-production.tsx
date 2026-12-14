@@ -27,7 +27,7 @@ export function ArtistTimelineProduction({children}:{children:ReactNode}) {
     const timer=setTimeout(()=>{if(active){active=false;setLoaded({slug:group.slug,input:null,error:'时间轴仍在加载，可继续等待。',failure:'deadline'});}},15000);
     loadArtistTimeline(group.slug).then(({input})=>{if(active){clearTimeout(timer);setLoaded({slug:group.slug,input,error:''});}},()=>{if(active){clearTimeout(timer);setLoaded({slug:group.slug,input:null,error:'时间轴模块未能加载。可重新加载页面恢复；未保存的修改需先处理。',failure:'import'});}});
     return()=>{active=false;clearTimeout(timer);};
-  },[group?.slug,attempt]);
+  },[group,attempt]);
   useEffect(()=>{
     if(!group)return;
     const update=()=>{
@@ -65,12 +65,12 @@ export function ArtistTimelineProduction({children}:{children:ReactNode}) {
     }
     // A deadline does not cancel import(). Re-observe it without claiming a new fetch.
     setLoaded(null);setAttempt(value=>value+1);
-  },[group?.slug,loaded]);
+  },[group,loaded]);
   const value=useMemo(()=>({
     input:group&&loaded?.slug===group.slug?loaded.input:null,
     timelineLoading:!!group&&loaded?.slug!==group.slug,
     timelineError:group&&loaded?.slug===group.slug?loaded.error:'',
     onTimelineRetry:retry,timelineRetryLabel:group&&loaded?.slug===group.slug&&loaded.failure==='import'?'重新加载页面':group&&loaded?.slug===group.slug&&loaded.failure==='deadline'?'继续等待':'重新读取',hideLegacyBackground:true,...gates,navigate,
-  }),[group?.slug,loaded,retry,gates,navigate]);
+  }),[group,loaded,retry,gates,navigate]);
   return <ArtistTimelineHostProvider value={value}>{children}</ArtistTimelineHostProvider>;
 }

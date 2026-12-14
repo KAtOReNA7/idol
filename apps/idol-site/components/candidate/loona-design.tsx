@@ -1,10 +1,11 @@
 'use client';
+import {useCanEdit} from '@/components/public-access';
 import {OriginalPhotoLink} from '@/components/original-photo-link';
 import {MemberWorkIdentityPhoto} from '@/components/member-work-identity-photo';
 import {ArtistStageDirectoryCard} from '@/components/artist-stage-directory-card';
 
 import {MvPhotoReference} from '@/components/mv-photo-reference';
-import {useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode} from 'react';
+import {useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode} from 'react';
 import {ArtistTimelineHost, useArtistTimelineHostOptions} from '@/components/artist-timeline-host';
 import {MemberPublicCredits} from '@/components/public-work-credits';
 import {MemberCareerFacts} from '@/components/member-career-facts';
@@ -13,7 +14,8 @@ import {PhotoLightbox} from '@/components/photo-lightbox';
 import {ReliableImage, ImageRecoveryProvider, ImageRecoveryControls} from '@/components/reliable-image';
 import {useArtistScroll} from '@/components/use-artist-scroll';
 import {newArtistHistoryState} from '@/lib/idol/timeline/history-state';
-import {artistCatalogHeaders, catalogReadWithDeadline} from '@/lib/idol/catalog-read-deadline';
+import {useCandidateCatalog} from '@/components/use-artist-page-catalog';
+import {routeUrl} from '@/lib/idol/journey';
 import {candidatePortrait} from '@/lib/idol/candidate/portrait';
 import {memberDisplayName, memberChineseName} from '@/lib/idol/member-display-name';
 import {historicalRosterMembers, memberAffiliationLabel} from '@/lib/idol/member-affiliation';
@@ -24,14 +26,13 @@ import {safeGroupLink} from '@/lib/idol/group-detail';
 import {loonaHistoricalPortraits, loonaImageDimensions} from '@/lib/idol/loona-curation';
 import {loonaHomeAsset, loonaHomePortrait, loonaHomeUnits, loonaHomeReleases} from '@/lib/idol/loona-home';
 import LoonaHome from '@/components/candidate/loona-home';
-import type {CatalogView, Member, Photo, Work} from '@/lib/idol/types';
+import type {Member, Work} from '@/lib/idol/types';
 import type {CandidateContent} from '@/lib/idol/candidate/types';
 
 const PATH = '/artists/loona';
 const sections: [ArtistSection, string][] = [['overview', '首页'], ['members', '历史成员'], ['works', '作品库'], ['updates', '时间轴'], ['records', '我的记录']];
 const queues = [['all', '全部作品'], ['tonight', '待看'], ['rewatch', '高分重温'], ['unrated', '看过待评分']];
 const number = (value: number | null) => value === null ? '未评分' : value.toFixed(1);
-const media = (photo: Photo) => `/api/media?table=${photo.table}&record=${photo.recordId}&index=${photo.index}`;
 const name = (member: Member) => memberChineseName(member) || memberDisplayName(member);
 function subscribe(listener: () => void) {
   window.addEventListener('popstate', listener);
@@ -75,14 +76,14 @@ function WorkEntry({work, returnTo}: {work: Work; returnTo: string}) {
   </article>;
 }
 
-export default function LoonaDesign({content}: {content: CandidateContent}) {
+export default function LoonaDesign({initialSearch='',content}: {initialSearch?:string;content: CandidateContent}) {
+  const canEdit = useCanEdit();
   const options = useArtistTimelineHostOptions();
-  const [fetchedState, setState] = useState<{data: CatalogView | null; error: string; loading: boolean}>({data: null, error: '', loading: true});
-  const state = options.catalog !== undefined ? {data: options.catalog, error: options.error ?? '', loading: options.loading ?? false} : fetchedState;
+  const state = useCandidateCatalog('loona', options);
   const [unitFilter, setUnitFilter] = useState('all');
   const [libraryTab, setLibraryTab] = useState('works');
   const [lightbox, setLightbox] = useState<{src: string; label: string} | null>(null);
-  const url = useSyncExternalStore(subscribe, () => window.location.href, () => options.serverRoute ?? PATH);
+  const url = useSyncExternalStore(subscribe, () => window.location.href, () => options.serverRoute??(PATH+initialSearch));
   const route = useMemo(() => artistRoute(url), [url]);
   const returnTo = loonaReturnUrl(url);
   const rememberScroll = useArtistScroll(!!state.data, url);
@@ -102,27 +103,6 @@ export default function LoonaDesign({content}: {content: CandidateContent}) {
     });
     return () => cancelAnimationFrame(frame);
   }, [state.data, route.member, url]);
-  useEffect(() => {
-    if (options.catalog !== undefined) return;
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const data = await catalogReadWithDeadline(async signal => {
-          const response = await fetch('/api/catalog?artist=loona&shape=display-v1', {headers:artistCatalogHeaders,cache: 'no-store', signal});
-          if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('暂时没有连上你的资料库。');
-          const result = await response.json() as CatalogView;
-          if (!result || !Array.isArray(result.groups) || !Array.isArray(result.members) || !Array.isArray(result.works) || !Array.isArray(result.ratings)) throw new Error('资料暂时没有加载完整。');
-          return result;
-        }, controller.signal);
-        if (!controller.signal.aborted) setState({data, error: '', loading: false});
-      } catch (error) {
-        if (!controller.signal.aborted) setState({data: null, error: error instanceof Error ? error.message : '资料暂时无法读取。', loading: false});
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [options.catalog]);
-
   const collection = useMemo(() => state.data ? artistCollection(state.data, content.groupId) : null, [state.data, content.groupId]);
   // This historical reading scope matches the index without changing current associations.
   const roster = useMemo(() => historicalRosterMembers(state.data?.members ?? [], content.groupId, true), [state.data, content.groupId]);
@@ -171,13 +151,17 @@ export default function LoonaDesign({content}: {content: CandidateContent}) {
     const existingPortrait = portrait(m), selectedPortrait = loonaHomePortrait(m) ? {...existingPortrait, image: loonaHomePortrait(m)!} : existingPortrait, items = memberWorks(state.data, m.id), summary = memberWorkSummary(items);
     return <section className="detail"><button className="back" onClick={() => navigate({member: null}, false, ['overview', 'members'].includes(route.section) ? 'loona-people' : 'artist-content')}>← 返回{route.section === 'works' ? '作品库' : route.section === 'updates' ? '时间轴' : route.section === 'records' ? '我的记录' : '历史名册'}</button>
       <div className="member-layout" data-member-layout="ordered-v1" data-member-id={m.id} data-member-module="identity"><figure className="member-photo"><OriginalPhotoLink className="ln-original-portrait" href={selectedPortrait?.image} aria-label={`放大${memberDisplayName(m)}的资料照`} onOpen={src=>setLightbox({src,label:memberDisplayName(m)})}><Picture src={selectedPortrait?.image} {...(loonaHomePortrait(m) ? {width: 800, height: 1200} : loonaImageDimensions(selectedPortrait?.image))} alt={memberDisplayName(m)} identityKey={'member:' + m.id} priority/></OriginalPhotoLink><figcaption>{selectedPortrait?.credit}<br/><Link href={selectedPortrait?.sourceUrl} external>图片来源 ↗</Link></figcaption></figure>
-        <div className="member-copy"><p className="eyebrow">{String(roster.indexOf(m) + 1).padStart(2, '0')} / {roster.length}</p><h1 className="member-display-name">{name(m)}</h1><p className="member-stage">{m.stageName}</p><p className="ln-inner-unit-label">{unitLabel(m)}</p><p>LOONA</p>{selectedPortrait&&<OriginalPhotoLink className="ln-inner-action is-primary" href={selectedPortrait.image} aria-label={'查看'+memberDisplayName(m)+'的完整照片'} onOpen={src=>setLightbox({src,label:memberDisplayName(m)})}>查看完整照片</OriginalPhotoLink>}<button className="ln-inner-action" onClick={() => document.getElementById('loona-member-works')?.scrollIntoView({block: 'start'})}>选择作品后评分</button><section className="ln-inner-facts" data-member-module="basic"><h2 className="member-profile-heading">个人资料</h2><p className="bio">LOONA 历史成员<br/>{memberAffiliationLabel(m, content.groupId)}</p><MemberPhysicalFacts member={m}/><MemberCareerFacts member={m} part="intro"/>
+        <div className="member-copy"><p className="eyebrow">{String(roster.indexOf(m) + 1).padStart(2, '0')} / {roster.length}</p><h1 className="member-display-name">{name(m)}</h1><p className="member-stage">{m.stageName}</p><p className="ln-inner-unit-label">{unitLabel(m)}</p><p>LOONA</p>{selectedPortrait&&<OriginalPhotoLink className="ln-inner-action is-primary" href={selectedPortrait.image} aria-label={'查看'+memberDisplayName(m)+'的完整照片'} onOpen={src=>setLightbox({src,label:memberDisplayName(m)})}>查看完整照片</OriginalPhotoLink>}{items.length > 0 && <button type="button" className="ln-inner-action" onClick={() => {
+          const heading = document.getElementById('loona-member-works');
+          heading?.focus({preventScroll: true});
+          heading?.scrollIntoView({block: 'start'});
+        }}>{canEdit ? '选择作品后评分' : '查看关联作品'}</button>}<section className="ln-inner-facts" data-member-module="basic"><h2 className="member-profile-heading">个人资料</h2><p className="bio">LOONA 历史成员<br/>{memberAffiliationLabel(m, content.groupId)}</p><MemberPhysicalFacts member={m}/><MemberCareerFacts member={m} part="intro"/>
           {(m.country || m.birthDate) && <p>{[m.country, m.birthDate].filter(Boolean).join(' · ')}</p>}{m.role && <p>{m.role}</p>}
           <p>{summary.ratedWorks} 支作品已评</p>
           <div className="links"><Link className="link-button" focusKey={`member-profile:${m.id}`} href={artistMemberUrl(m.id, returnTo)}>个人档案与记录 ↗</Link><button className="link-button" onClick={() => navigate({section: 'works', member: null})}>LOONA 作品库 ↗</button></div></section></div></div>
 <div className="ln-scores" data-member-module="scores"><div><small>作品综合分</small><strong>{number(summary.composite)}</strong></div><div><small>表现均分</small><strong>{number(summary.performanceMean)}</strong></div><div><small>造型均分</small><strong>{number(summary.stylingMean)}</strong></div></div>
 
-      <section className="ln-looks-section" id="loona-member-works"><div className="section-heading"><h2>LOONA 作品</h2></div><div className="ln-looks" data-member-module="works">{items.map(item => <article key={item.work.id}>
+      <section className="ln-looks-section" id="loona-member-works" tabIndex={-1} aria-label="LOONA 作品"><div className="section-heading"><h2>LOONA 作品</h2></div><div className="ln-looks" data-member-module="works">{items.map(item => <article key={item.work.id}>
         <MemberWorkIdentityPhoto work={item.work} memberId={m.id} label={memberDisplayName(m)+' · '+item.work.song} photo={item.photo} live={state.data?.mode==='live'} className={'ln-look-photo'+(item.photo?.sourceKind==='mv_look_photo'?' mv-look-native':'')} onOpen={setLightbox} maxHeight={460} fallback={workArt[item.work.id] && <Link className="ln-inner-member-cover" href={artistWorkUrl(item.work, false, returnTo)}><Picture src={loonaHomeAsset(item.work.id === 'recvxyOz5X7G95' ? 'butterfly-album.jpg' : workArt[item.work.id].file)} alt={`${item.work.song} ${workArt[item.work.id].cover || item.work.id === 'recvxyOz5X7G95' ? '发行封面' : 'MV 预览'}`} identityKey={`member-work:${m.id}:${item.work.id}`}/></Link>}/><MvPhotoReference photo={item.photo} referencePhoto={item.referencePhoto} label={memberDisplayName(m)+' · '+item.work.song} live={state.data?.mode==='live'}/><a data-member-work-trigger={item.work.id} href={artistWorkUrl(item.work, false, returnTo)}><h3>{item.work.song || item.work.name} ↗</h3><p>表现 {number(item.performance)} · 造型 {number(item.styling)}</p></a>
         {!!(item.work.stage || item.work.stageSupplement?.alternatives.length) && <Link focusKey={item.work.id + ':stage'} href={artistWorkUrl(item.work, true, returnTo)}>看舞台 ↗</Link>}
       </article>)}</div>{!items.length && <p>这位成员尚无已关联的作品记录。</p>}</section>
@@ -190,11 +174,11 @@ export default function LoonaDesign({content}: {content: CandidateContent}) {
   }
   const isHome = route.section === 'overview' && !route.member;
   return <ImageRecoveryProvider><div className={`loona-history${isHome ? ' ln-approved-home' : ' ln-approved-inner'}`}>
-    {isHome ? <header className="ln-home-header"><Link href="/?view=groups" className="ln-home-brand">STAGE</Link><nav aria-label="首页分区"><button onClick={() => document.getElementById('loona-videos')?.scrollIntoView({block: 'start'})}>作品</button><button onClick={() => document.getElementById('loona-people')?.scrollIntoView({block: 'start'})}>成员</button><button onClick={() => document.getElementById('loona-units')?.scrollIntoView({block: 'start'})}>分队</button><button className="ln-home-timeline-nav" onClick={() => navigate({section: 'updates', member: null})}>时间轴</button></nav></header> : <header className="ln-inner-header"><div className="ln-inner-brandrow"><button className="ln-inner-logo" aria-label="LOONA 首页" onClick={() => navigate({section: 'overview', member: null})}><img src={loonaHomeAsset('logo-loona.png')} alt="LOONA"/></button><span>{member ? name(member) : sections.find(([key]) => key === route.section)?.[1]}</span><button className="ln-inner-action" onClick={() => navigate({section: route.member ? 'members' : 'overview', member: null})}>返回</button></div><nav aria-label="团体内容">{([['members', '成员'], ['works', '作品'], ['updates', '时间轴']] as const).map(([key, title]) => <button key={key} aria-current={route.section === key && !member ? 'page' : undefined} onClick={() => navigate({section: key, member: null})}>{title}</button>)}</nav></header>}
+    {isHome ? <header className="ln-home-header"><Link href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})} className="ln-home-brand">STAGE</Link><nav aria-label="首页分区"><button onClick={() => document.getElementById('loona-videos')?.scrollIntoView({block: 'start'})}>作品</button><button onClick={() => document.getElementById('loona-people')?.scrollIntoView({block: 'start'})}>成员</button><button onClick={() => document.getElementById('loona-units')?.scrollIntoView({block: 'start'})}>分队</button><button className="ln-home-timeline-nav" onClick={() => navigate({section: 'updates', member: null})}>时间轴</button></nav></header> : <header className="ln-inner-header"><div className="ln-inner-brandrow"><button className="ln-inner-logo" aria-label="LOONA 首页" onClick={() => navigate({section: 'overview', member: null})}><img src={loonaHomeAsset('logo-loona.png')} alt="LOONA"/></button><span>{member ? name(member) : sections.find(([key]) => key === route.section)?.[1]}</span><button className="ln-inner-action" onClick={() => navigate({section: route.member ? 'members' : 'overview', member: null})}>返回</button></div><nav aria-label="团体内容">{([['members', '成员'], ['works', '作品'], ['updates', '时间轴']] as const).map(([key, title]) => <button key={key} aria-current={route.section === key && !member ? 'page' : undefined} onClick={() => navigate({section: key, member: null})}>{title}</button>)}</nav></header>}
     <main id="artist-content">
       {state.loading ? <div className="ln-empty" role="status">正在打开 LOONA 档案…<p><a href="">重新加载当前页</a></p></div>
         : state.error ? <div className="ln-empty" role="alert"><p>{state.error}</p><button onClick={() => options.onRetry ? options.onRetry() : window.location.reload()}>重新加载</button></div>
-          : !collection ? <div className="ln-empty">暂未找到团体资料。<Link href="/?view=groups">返回团体索引</Link></div>
+          : !collection ? <div className="ln-empty">暂未找到团体资料。<Link href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>返回团体索引</Link></div>
             : route.member ? member ? memberPage(member) : <div className="ln-empty">这个成员不在本团档案中。<button onClick={() => navigate({section: 'members', member: null})}>查看历史成员</button></div>
               : <>
                 {route.section === 'overview' && <LoonaHome catalog={state.data} roster={roster} works={works} returnTo={returnTo} portrait={portrait} navigate={navigate} homeMember={(m, location) => navigate({member: m.id}, false, 'artist-content', `loona:${location}:${m.id}`)} setLightbox={setLightbox}/>}
@@ -202,7 +186,7 @@ export default function LoonaDesign({content}: {content: CandidateContent}) {
                 {route.section === 'updates' && timeline}
                 {(route.section === 'works' || route.section === 'records') && library(true)}
               </>}
-    </main>{isHome ? <footer className="ln-home-footer"><p>LOONA / 本月少女</p><p>音乐作品 · 历史成员 · 三支分队</p><span>STAGE · 私人观看与评分手帐 · 公开可读，只有本人可编辑</span></footer> : <footer><strong>LOOΠΔ</strong><Link href="/?view=groups">返回团体索引 ↗</Link><span>STAGE · 私人观看与评分手帐 · 公开可读，只有本人可编辑</span></footer>}
+    </main>{isHome ? <footer className="ln-home-footer"><p>LOONA / 本月少女</p><p>音乐作品 · 历史成员 · 三支分队</p><span>STAGE · 私人观看与评分手帐 · 公开可读，只有本人可编辑</span></footer> : <footer><strong>LOOΠΔ</strong><Link href={routeUrl({nav:'groups',member:null,work:null,video:'mv'})}>返回团体索引 ↗</Link><span>STAGE · 私人观看与评分手帐 · 公开可读，只有本人可编辑</span></footer>}
     {lightbox && <PhotoLightbox {...lightbox} onClose={() => setLightbox(null)}/>}
   </div><ImageRecoveryControls/></ImageRecoveryProvider>;
 }

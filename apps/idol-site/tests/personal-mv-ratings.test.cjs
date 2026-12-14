@@ -236,7 +236,9 @@ test('the production archive and manifest restore legacy records, private zero a
     let payload=bytes,index=manifest;
     if(tamper){
      payload=gzipSync(JSON.stringify({...data,journal:data.journal.slice(1)}));
-     const {manifestHash,...body}=manifest;body.data={...body.data,byteLength:payload.length,sha256:digest(payload)};
+     const {manifestHash,...body}=manifest;
+     assert.equal(manifestHash,await h.api.hash(body));
+     body.data={...body.data,byteLength:payload.length,sha256:digest(payload)};
      index={...body,manifestHash:await h.api.hash(body)};
     }
     fs.writeFileSync(path.join(folder,'manifest.json'),JSON.stringify(index));

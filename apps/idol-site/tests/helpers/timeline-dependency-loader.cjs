@@ -13,8 +13,10 @@ function bundled(file){
  fs.rmSync(directory,{recursive:true,force:true});
  return result;
 }
-function timelineDependency(name){
+function timelineDependency(name,host={}){
+ if(name==='@/components/use-artist-page-catalog'||name==='../use-artist-page-catalog'||name==='./use-artist-page-catalog')return bundled('components/use-artist-page-catalog.ts');
  if(name==='./expanded-work-directory')return bundled('components/expanded-work-directory.tsx');
+ if(name==='./xg-member-directory')return bundled('components/xg-member-directory.tsx');
  if(name==='@/lib/idol/follower-count.mjs'||name==='./follower-count.mjs')return require('../../lib/idol/follower-count.mjs');
  if(['@/components/artist-information','./artist-information','../artist-information'].includes(name))return bundled('components/artist-information.tsx');
  if(name==='@/components/public-work-credits')return bundled('components/public-work-credits.tsx');
@@ -30,7 +32,7 @@ function timelineDependency(name){
  if(['../../data/public-artist-navigation-keys.json','../../data/hearts2hearts-navigation-keys.json','../../data/idle-navigation-keys.json','../../data/ive-navigation-keys.json','../../data/billlie-navigation-keys.json','../../data/badvillain-navigation-keys.json','../../data/triples-navigation-keys.json','../../data/ive-soft-issue.json','../../data/badvillain-figma-public.json'].includes(name))return {default:JSON.parse(fs.readFileSync(path.join(root,name.replace('../../','')),'utf8'))};
  if(name==='../../data/triples/design-public-catalog.json')return {default:JSON.parse(fs.readFileSync(path.join(root,'data/triples/design-public-catalog.json'),'utf8'))};
  if(name.endsWith('/data/artist-timeline-registry.json'))return {default:JSON.parse(fs.readFileSync(path.join(root,'data/artist-timeline-registry.json'),'utf8'))};
- if(name==='./artist-timeline-host')return {...bundled('components/artist-timeline-host.tsx'),useArtistTimelineHostOptions:()=>({})};
+ if(name==='./artist-timeline-host')return {...bundled('components/artist-timeline-host.tsx'),useArtistTimelineHostOptions:()=>host};
  if(name==='./artist-roster-link')return bundled('components/artist-roster-link.tsx');
  if(name==='./babymonster-directory')return bundled('components/babymonster-directory.tsx');
  if(name==='./kiof-directory')return bundled('components/kiof-directory.tsx');

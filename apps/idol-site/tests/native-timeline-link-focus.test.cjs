@@ -11,6 +11,7 @@ const release = '/artists/adya?section=works&release=adya';
 const sourceRow = '[data-artist-timeline] > li[id]';
 const code = file => esbuild.transformSync(fs.readFileSync(file, 'utf8'), {loader:'ts', format:'cjs', target:'es2022'}).code;
 const modules = {
+  './artist-work-return': code('components/artist-work-return.ts'),
   './native-timeline-link-focus': code('components/native-timeline-link-focus.ts'),
   '../lib/idol/timeline/history-state': code('lib/idol/timeline/history-state.ts'),
   scroll: code('components/use-artist-scroll.ts'),

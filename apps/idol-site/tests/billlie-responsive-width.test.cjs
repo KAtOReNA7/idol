@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),postcss=require('postcss');
 const css=fs.readFileSync('components/candidate/billlie-figma-design.css','utf8'),ast=postcss.parse(css);
 function rules(selector,width){let result={};ast.walkRules(rule=>{if(rule.selector!==selector)return;let parent=rule.parent;while(parent&&parent.type!=='root'){if(parent.type==='atrule'&&parent.name==='media'){const min=parent.params.match(/min-width:(\d+)px/),max=parent.params.match(/max-width:(\d+)px/);if(min&&width<+min[1]||max&&width>+max[1])return;}parent=parent.parent;}for(const d of rule.nodes.filter(x=>x.type==='decl'))result[d.prop]=d.value;});return result;}

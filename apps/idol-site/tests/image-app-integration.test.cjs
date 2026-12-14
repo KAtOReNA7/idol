@@ -16,6 +16,74 @@ test('real PhotoView A to B to A and same-source identity changes reject late ev
  r.render({photo:{...photo,index:1},label:'B'});old.props.onLoad();old.props.onError();r.render();assert.ok(find(r.tree,n=>n.type==='img').props.src.endsWith('index=1'));assert.equal(find(r.tree,n=>n.props?.className==='ri-retry'),undefined);
  r.render({photo,label:'A'});assert.ok(find(r.tree,n=>n.type==='img').props.src.endsWith('index=0'));find(r.tree,n=>n.type==='img').props.onError();r.render();r.render({photo,label:'same source / other identity'});assert.ok(find(r.tree,n=>n.type==='img'));assert.equal(find(r.tree,n=>n.props?.className==='ri-retry'),undefined);
 });
+test('PhotoView keeps the visible photo and its enlargement link in sync while a new photo is suspended',async t=>{
+ const React=require('react');
+ const {parseHTML}=require('linkedom');
+ const {window}=parseHTML('<html><body><main></main></body></html>');
+ const env={window,document:window.document,IS_REACT_ACT_ENVIRONMENT:true};
+ const saved=Object.fromEntries(Object.keys(env).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+ Object.assign(globalThis,env);
+ t.after(()=>{
+  for(const [key,descriptor] of Object.entries(saved)){
+   if(descriptor)Object.defineProperty(globalThis,key,descriptor);
+   else delete globalThis[key];
+  }
+ });
+ const {createRoot}=require('react-dom/client');
+ const bundle=require('esbuild').buildSync({
+  stdin:{contents:"export {PhotoView} from './components/catalog/presentation'; export {ImageRecoveryProvider,ImageRecoveryControls} from './components/reliable-image';",resolveDir:process.cwd()},
+  bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',loader:{'.css':'empty'},
+  external:['react','react/*','react-dom','react-dom/*','lucide-react'],
+ });
+ const compiled={exports:{}};
+ require('node:vm').compileFunction(bundle.outputFiles[0].text,['module','exports','require'])(compiled,compiled.exports,require);
+ const {PhotoView,ImageRecoveryProvider,ImageRecoveryControls}=compiled.exports;
+ const {act,createElement:h}=React;
+ for(const interrupted of [false,true]){
+  const container=document.createElement('div');
+  document.querySelector('main').appendChild(container);
+  const root=createRoot(container);
+  const pending=new Promise(()=>{});
+  let suspended=false;
+  function Pending(){suspended=true;throw pending;}
+  function render(index,wait=false){
+   root.render(h(React.Suspense,{fallback:'正在加载'},h(ImageRecoveryProvider,null,
+    h(PhotoView,{photo:{table:'ratings',recordId:'recTestPhoto',index},label:'合成图片 '+index}),
+    h(ImageRecoveryControls),wait?h(Pending):null)));
+  }
+  const link=()=>container.querySelector('a');
+  const image=()=>container.querySelector('img');
+  const clickBlocked=async()=>{
+   const event=new window.Event('click',{bubbles:true,cancelable:true});
+   await act(async()=>link().dispatchEvent(event));
+   return event.defaultPrevented;
+  };
+  try{
+   await act(async()=>render(0));
+   const first=image(),source=first.getAttribute('src');
+   assert.equal(source,'/api/media?table=ratings&record=recTestPhoto&index=0');
+   if(interrupted)await act(async()=>React.startTransition(()=>render(1,true)));
+   assert.equal(suspended,interrupted);
+   assert.equal(image(),first);
+   first.getBoundingClientRect=()=>({width:300,height:400});
+   await act(async()=>first.dispatchEvent(new window.Event('error')));
+   assert.ok(link().querySelector('[data-image-status="error"]'));
+   assert.equal(await clickBlocked(),true);
+   await act(async()=>container.querySelector('button.ri-retry').click());
+   assert.equal(image().getAttribute('src'),source+'&retry=1');
+   await act(async()=>image().dispatchEvent(new window.Event('load')));
+   assert.equal(link().getAttribute('href'),source+'&retry=1');
+   assert.equal(link().getAttribute('target'),'_blank');
+   assert.equal(await clickBlocked(),false);
+   await act(async()=>render(1));
+   assert.equal(link().getAttribute('href'),'/api/media?table=ratings&record=recTestPhoto&index=1');
+   assert.equal(image().getAttribute('src'),link().getAttribute('href'));
+  }finally{
+   await act(async()=>root.unmount());
+   container.remove();
+  }
+ }
+});
 test('retry focus continuation only runs for an accepted retry whose button still owns focus',()=>{
  const {ImageRetryControl}=imageDependency('@/components/reliable-image');
  for(const accepted of [false,true])for(const focused of [false,true]){let count=0;const target={ownerDocument:{activeElement:null}};if(focused)target.ownerDocument.activeElement=target;const button=ImageRetryControl({state:{status:'error',canRetry:true,retry:()=>accepted},onRetryStarted:()=>count++});button.props.onClick({currentTarget:target,preventDefault(){},stopPropagation(){}});assert.equal(count,accepted&&focused?1:0);}

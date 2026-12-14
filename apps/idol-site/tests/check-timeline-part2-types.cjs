@@ -1,4 +1,7 @@
 'use strict';
+// Historical v186 handoff checker, imported at f24075fc98893793e82adbc92cadc9e58257728f.
+// It expects the original offline content substitutions. See fixtures/timeline-host/README.md.
+// For current sources run npm run typecheck and npm run test:current from apps/idol-site.
 /**
  * Offline scoped TypeScript QA. This is not the framework build or a check of
  * withheld real data/name metadata/journey implementation. Only exact approved

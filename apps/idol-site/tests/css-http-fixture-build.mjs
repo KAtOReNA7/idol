@@ -30,10 +30,37 @@ const themes = Object.entries(vite).flatMap(([key,node]) => {
 const expectedThemes = [...expected].sort();
 if (!expected.size || JSON.stringify(themes.map(t => t.slug).sort()) !== JSON.stringify(expectedThemes))
   throw Error('Compiled theme set differs from the source stylesheet inventory.');
+// A stylesheet can serve several groups (XG and aespa), and class names can
+// differ from file names. Ask the same selectors as the production work page.
+const selectors=await build({
+  stdin:{resolveDir:root,contents:"export {workExperience} from './lib/idol/work-experience';export {workExperienceStylesheet} from './lib/idol/work-experience-styles';"},
+  bundle:true,format:'esm',platform:'node',write:false,
+  plugins:[{name:'compiled-theme-urls',setup(builder){
+    builder.onResolve({filter:/-experience\.css\?url$/},args=>({path:args.path,namespace:'compiled-css'}));
+    builder.onLoad({filter:/.*/,namespace:'compiled-css'},args=>{
+      const slug=path.basename(args.path,'-experience.css?url');
+      const asset=themes.find(theme=>theme.slug===slug);
+      if(!asset)throw Error('Missing compiled stylesheet for '+slug);
+      return {contents:'export default '+JSON.stringify(asset.href)};
+    });
+  }}],
+});
+const {workExperience,workExperienceStylesheet}=await import('data:text/javascript;base64,'+Buffer.from(selectors.outputFiles[0].contents).toString('base64'));
+const registry=JSON.parse(await fs.readFile(path.join(root,'data/artist-timeline-registry.json'),'utf8'));
+const artists=registry.map(({slug,groupId})=>{
+  const work={id:'recSynthetic',groupIds:[groupId]};
+  const selection=workExperience({works:[work]},{work:work.id});
+  const href=workExperienceStylesheet(selection?.className);
+  if(selection?.slug!==slug||!href)throw Error('Missing work stylesheet for '+slug);
+  return {slug,className:selection.className,href};
+});
+if(new Set(artists.map(artist=>artist.slug)).size!==registry.length||
+   new Set(artists.map(artist=>artist.href)).size!==themes.length)
+  throw Error('Group selection does not cover every compiled work stylesheet.');
 async function walk(directory,prefix=''){const result=[];for(const entry of await fs.readdir(directory,{withFileTypes:true})){const relative=path.posix.join(prefix,entry.name);if(entry.isDirectory())result.push(...await walk(path.join(directory,entry.name),relative));else if(entry.isFile())result.push(relative);}return result.sort();}
 const fontFiles=await walk(path.join(root,'public/fonts'));
 const fontPaths=fontFiles.filter(name=>/\.(?:woff2?|ttf|otf)$/i.test(name)).map(name=>'/fonts/'+name);
-const manifest={baseCss,themes,expectedThemes,fontPaths};
+const manifest={baseCss,themes,artists,expectedThemes,fontPaths};
 await fs.mkdir(outputDir,{recursive:true});
 for(const href of [...baseCss,...themes.map(theme=>theme.href)]){
   const source=path.join(clientDir,href.slice(1)),target=path.join(outputDir,href.slice(1));
@@ -52,4 +79,4 @@ const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewpor
 await fs.writeFile(path.join(outputDir,'index.html'),html);
 await fs.copyFile(path.join(root,'tests/css-http-fixture-server.py'),path.join(outputDir,'server.py'));
 await fs.writeFile(path.join(outputDir,'README.txt'),'Local-only CSS HTTP fixture. Exact compiled global/main CSS, all inventoried theme assets, and every public/fonts file are copied without transformation. The JS bundle uses the real production useExperienceStyles hook. Start: python3 server.py --directory . --port 8766. Open http://127.0.0.1:8766/. GET /fixture-log.json reports requests and scenarioCounts. Fault paths: /fault/once404/<theme-basename>?case=<unique>, /fault/timeout/<theme-basename>?case=<unique> (first response delayed 18 seconds), /fault/delay/<theme-basename>?case=<unique> (first response delayed 2 seconds). Subsequent requests in the same case return real CSS immediately. No production API, credentials, external service, or deployment.\n');
-console.log(JSON.stringify({outputDir,baseCss,themes:themes.length,fontFiles:fontFiles.length,fontPaths:fontPaths.length,bundleBytes:bundle.outputFiles[0].contents.byteLength},null,2));
+console.log(JSON.stringify({outputDir,baseCss,artists:artists.length,themes:themes.length,fontFiles:fontFiles.length,fontPaths:fontPaths.length,bundleBytes:bundle.outputFiles[0].contents.byteLength},null,2));

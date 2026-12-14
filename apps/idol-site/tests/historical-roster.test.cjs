@@ -19,7 +19,8 @@ for(const [slug,current,total] of [['loona',11,12],['everglow',4,6],['kep1er',6,
   if(slug==='loona'){
    assert.match(html,/历史成员/);assert.match(html,/十二位成员/);assert.match(html,/全部 12 人/);
   }else if(slug==='everglow'){
-   assert.match(html,/官网四位成员与历史档案分开展示/);assert.match(html,/官网四人/);assert.match(html,/历来六人/);
+   assert.match(html,/官网四人/);assert.match(html,/历来六人/);
+   assert.match(html,history?/<a aria-current="page"[^>]*>历来六人<\/a>/:/<a aria-current="page"[^>]*>官网四人<\/a>/);
   }else{
    assert.match(html,/历史成员/);assert.match(html,/现有关联/);assert.match(html,/份档案/);
    if(history)assert.match(html,/历来关联成员，含现有和曾属记录/);

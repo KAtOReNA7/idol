@@ -38,10 +38,10 @@ test('record mapping preserves exact query and returnTo, supports copy/new-tab, 
 
 test('native work and release return URLs retain exact identity through the review boundary',async()=>{
   const compiled=await build({stdin:{contents:"export {artistWorkUrl} from './lib/idol/artist-preview';export {safeArtistReturn} from './lib/idol/artist-navigation';",resolveDir:root,loader:'ts'},absWorkingDir:root,bundle:true,write:false,platform:'node',format:'cjs',logLevel:'silent'});
-  const module={exports:{}};vm.runInNewContext(compiled.outputFiles[0].text,{module,exports:module.exports,URL,URLSearchParams});
+  const fixtureModule={exports:{}};vm.runInNewContext(compiled.outputFiles[0].text,{module:fixtureModule,exports:fixtureModule.exports,URL,URLSearchParams});
   const back='/artists/hearts2hearts?section=records&q=Moon&release=moonride';
-  assert.equal(module.exports.safeArtistReturn(back),back);
-  for(const stage of [false,true]){const href=module.exports.artistWorkUrl({id:'rec28ldfRTrIC0'},stage,back);const mapped=new URL(reviewRecordHref(href,origin+ARTIST_PATH),origin);assert.equal(mapped.pathname,RECORDS_PATH);assert.equal(mapped.searchParams.get('work'),'rec28ldfRTrIC0');assert.equal(mapped.searchParams.get('video')??'mv',stage?'stage':'mv');assert.equal(mapped.searchParams.get('returnTo'),back);}
+  assert.equal(fixtureModule.exports.safeArtistReturn(back),back);
+  for(const stage of [false,true]){const href=fixtureModule.exports.artistWorkUrl({id:'rec28ldfRTrIC0'},stage,back);const mapped=new URL(reviewRecordHref(href,origin+ARTIST_PATH),origin);assert.equal(mapped.pathname,RECORDS_PATH);assert.equal(mapped.searchParams.get('work'),'rec28ldfRTrIC0');assert.equal(mapped.searchParams.get('video')??'mv',stage?'stage':'mv');assert.equal(mapped.searchParams.get('returnTo'),back);}
 });
 
 test('actual anchor hrefs are rewritten on mount and later React commits, without event interception', () => {
@@ -95,10 +95,10 @@ test('the real shared App navigation hook keeps records.html on initialization, 
   const restore=installRecordHistory(browser.history,browser.location);
   let slots=[],index=0,effects=[];
   const React={useState(initial){const i=index++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return[slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];},useRef(value){const i=index++;return slots[i]??(slots[i]={current:value});},useCallback:fn=>fn,useEffect:fn=>effects.push(fn),useLayoutEffect:()=>{}};
-  const module={exports:{}};
-  const context={module,exports:module.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
+  const fixtureModule={exports:{}};
+  const context={module:fixtureModule,exports:fixtureModule.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
   vm.runInNewContext(compiled.outputFiles[0].text,context);
-  const mount=()=>{slots=[];index=0;effects=[];const value=module.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
+  const mount=()=>{slots=[];index=0;effects=[];const value=fixtureModule.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
   const journey=mount();
   assert.equal(browser.location.pathname,RECORDS_PATH);
   assert.equal(browser.history.state.reviewScroll,210);
@@ -142,7 +142,7 @@ test('build produces additive physical entries, actual components and original i
   const existing=['review/genblue/entry.tsx','review/genblue/routes.mjs','scripts/build-genblue-review.mjs','review/wooah/entry.tsx','scripts/build-wooah-review.mjs'];
   const before=existing.map(file=>digest(path.join(root,file)));
   try {
-    execFileSync(process.execPath,['scripts/build-hearts2hearts-review.mjs','--out',out],{cwd:root,stdio:'pipe'});
+    execFileSync(process.execPath,['--import','./tests/helpers/v186-review-catalog.mjs','scripts/build-hearts2hearts-review.mjs','--out',out],{cwd:root,stdio:'pipe'});
     const manifest=JSON.parse(fs.readFileSync(path.join(out,'review-hearts2hearts/manifest.json')));
     const html=fs.readFileSync(path.join(out,'artists/hearts2hearts/index.html'),'utf8');
     for(const entry of manifest.entries) assert.equal(fs.readFileSync(path.join(out,entry),'utf8'),html);
@@ -157,16 +157,19 @@ test('build produces additive physical entries, actual components and original i
     for(const asset of manifest.assets) assert.equal(digest(path.join(out,asset.path)),asset.sha256,asset.path);
     assert.equal(manifest.assets.filter(asset=>asset.path.includes('/portraits/')).length,8);
     const compiledCss=fs.readFileSync(path.join(out,'review-hearts2hearts/app.css'),'utf8');
-    assert.match(compiledCss,/\.h2h-work-detail/,'the production record stylesheet is statically included');
+    const recordUrl='/review-hearts2hearts/hearts2hearts-experience.css';
+    assert.ok(fs.readFileSync(path.join(out,'review-hearts2hearts/app.js'),'utf8').includes(recordUrl));
+    assert.match(fs.readFileSync(path.join(out,recordUrl),'utf8'),/\.h2h-work-detail/,'the dynamically loaded record stylesheet is packaged');
     assert.match(compiledCss,/\.hearts2hearts-artist/);
     assert.doesNotMatch(compiledCss,/\.candidate-(?:wooah|genblue)-experience|\.wooah-experience|\.genblue-bluecut/);
     const recordInput=manifest.sourceInputs.find(input=>input.path==='app/hearts2hearts-experience.css');
     assert.equal(recordInput.sha256,digest(path.join(root,recordInput.path)));
+    assert.equal(digest(path.join(out,recordUrl)),recordInput.sha256);
     const bindings=JSON.parse(fs.readFileSync(path.join(root,'data/hearts2hearts-portraits.json')));
     for(const binding of bindings){const copy=manifest.assets.find(asset=>asset.path===binding.url);assert.ok(copy,binding.url);assert.equal(copy.sha256,binding.sha256);assert.equal(copy.bytes,binding.bytes);}
     assert.ok(manifest.assets.some(asset=>asset.path==='/artist/hearts2hearts/figma-hero.jpg'));
     const firstManifest=fs.readFileSync(path.join(out,'review-hearts2hearts/manifest.json'),'utf8');
-    execFileSync(process.execPath,['scripts/build-hearts2hearts-review.mjs','--out',out],{cwd:root,stdio:'pipe'});
+    execFileSync(process.execPath,['--import','./tests/helpers/v186-review-catalog.mjs','scripts/build-hearts2hearts-review.mjs','--out',out],{cwd:root,stdio:'pipe'});
     assert.equal(fs.readFileSync(path.join(out,'review-hearts2hearts/manifest.json'),'utf8'),firstManifest,'same source rebuild must be deterministic');
     assert.deepEqual(existing.map(file=>digest(path.join(root,file))),before);
   } finally { fs.rmSync(out,{recursive:true,force:true}); }

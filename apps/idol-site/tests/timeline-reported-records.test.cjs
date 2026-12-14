@@ -7,7 +7,7 @@ const historicalReports=beforePriorityReportedRecords(data);
 const {reportedTimelineRecords,supersededNativeReportIds,withReportedTimelineIdentity}=load('lib/idol/timeline/reported-records.mjs');
 const {actionIdentity,validateIdentity}=load('lib/idol/design-review/sol15-runtime/shared/identity.js');
 const {TimelineReportedRecords}=load('components/timeline-reported-records.tsx');
-const {artist,render}=load('lib/idol/udtt-native/presentation.mjs');
+const {artist}=load('lib/idol/udtt-native/presentation.mjs');
 const hashes={atheart:'82dab6b7057818a60acb933f57617877eced2a664b0a64206f9a38a5c3bac853',bewave:'cfed63175dbcf2be685f67c94f5511235e8e1000eff880942e1ecd8d2eab7565',candyshop:'480ebf439d9de4824b9d3d2c54c2a6a54e67024c7622c70acd71ac38202b4af2',geenius:'6827b5a3cbaa18a718854729a86b571b085f1d3251f139e3c21950571b242421',udtt:'f2fc3be3ed849ce23e8dfea4da27607e1f20b4699efc027cd1a23b7efcd311e3'};
 test('seven reporting overlays preserve historical canonical bytes through reviewed evidence preimages, exact IDs and member sets',()=>{
  const data=historicalReports;
@@ -53,4 +53,48 @@ test('UDTT identity projection permits only exact reporting source and leaves so
  url='https://invalid.example/forged';assert.throws(()=>actionIdentity(element,{artist:projected,route}),/Event source URL/);
  url=r.sources[0].url;key='e-not-owned';assert.throws(()=>actionIdentity(element,{artist:projected,route}),/not owned/);
  key=r.eventId;const changed={...identity,eventId:'forged'};assert.equal(validateIdentity(changed,actionIdentity(element,{artist:projected,route})).valid,false);
+});
+test('all four timeline source layouts wrap and keep every reported source in reading order',()=>{
+ const {parse}=require('next/dist/compiled/node-html-parser');
+ const postcss=require('postcss');
+ for(const [slug,variant,file,selector] of [
+  ['bewave','bewave','bewave-artist.css','[data-bw-native] [data-reported-record] .event-links'],
+  ['candyshop','candyshop','candyshop-artist.css','.cs-event-links'],
+  ['geenius','geenius','geenius-artist.css','.idol-geenius-event-links'],
+  ['atheart','shared','artist-timeline.css','.artist-timeline .at-references'],
+ ]){
+  const groupId=data.records.find(row=>row.slug===slug).groupId;
+  const output=parse(renderToStaticMarkup(React.createElement(TimelineReportedRecords,{slug,groupId,variant})));
+  const records=reportedTimelineRecords(slug,groupId).filter(row=>variant!=='shared'||row.eventDate===null);
+  assert.ok(records.length,slug);
+  const sheet=postcss.parse(fs.readFileSync(path.join(root,'components',file),'utf8'));
+  const styles=match=>{
+   const declarations={};
+   sheet.walkRules(rule=>{
+    if(rule.selectors.includes(match))rule.walkDecls(d=>{declarations[d.prop]=d.value;});
+   });
+   return declarations;
+  };
+  const layout={...(slug==='bewave'?styles('[data-bw-native] .event-links'):{}),...styles(selector)};
+  assert.equal(layout.display,'flex',slug);
+  assert.equal(layout['flex-wrap'],'wrap',slug);
+  for(const row of records){
+   const event=output.querySelector('[data-reported-record="'+row.eventId+'"]');
+   const sourceList=event.querySelector(selector.split(' ').at(-1));
+   const links=sourceList.querySelectorAll('a[target="_blank"]');
+   assert.deepEqual(links.map(a=>[a.text,a.getAttribute('href')]),row.sources.map(s=>[s.label+' ↗',s.url]));
+   for(const link of links)assert.equal(link.getAttribute('rel'),'noopener noreferrer');
+   if(slug==='bewave'){
+    assert.equal(row.eventId,'e-bewave-six-member-phase-end-announcement');
+    assert.equal(links.length,5);
+    assert.equal(event.querySelector('time').text,'2025-10-31');
+    assert.equal(event.querySelector('strong').text,'六人阵容的活动于当日结束，团体随后继续活动。');
+    assert.equal(layout.gap,'4px 14px');
+    const label=styles(selector+' a');
+    assert.equal(label['max-width'],'100%');
+    assert.equal(label['overflow-wrap'],'anywhere');
+    assert.equal(label['text-wrap'],'balance');
+   }
+  }
+ }
 });

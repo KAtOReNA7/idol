@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { beforePostV200Stages, beforePostV200StageStatuses } = require('./helpers/post-v200-stages.cjs');
 const root = path.resolve(__dirname, '..');
 const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const sort = value => Array.isArray(value) ? value.map(sort) : value && typeof value === 'object'
@@ -11,8 +12,12 @@ const sha = value => crypto.createHash('sha256').update(JSON.stringify(sort(valu
 const evidence = read('../../docs/codex/evidence/20261028-continuous/stage-replacement-adoption.json');
 const receipt = read('../../docs/codex/evidence/20261028-continuous/stage-replacement-receipt.json');
 const batch = read('../../docs/codex/evidence/20261028-continuous/stage-replacements-normalized.json');
-const stages = read('data/stage-videos.json');
-const statuses = read('data/stages/status.json');
+const currentStages = read('data/stage-videos.json');
+const currentStatuses = read('data/stages/status.json');
+// The receipt describes v200. Replay each later adoption in reverse, checking
+// its complete after-images before asserting the original 493-source cohort.
+const stages = beforePostV200Stages(currentStages);
+const statuses = beforePostV200StageStatuses(currentStatuses);
 const expected = {
   recvxyOz5XmoUV: ['1m67ssYnOU4', 'zdnssWkl8-w', 'practice_room'],
   recvxyOz5XiuDr: ['d-dktScWxKo', 'OeBUwbPVvkc', 'practice_room'],
@@ -46,6 +51,8 @@ test('exactly eight current-policy replacements retain the frozen source and sta
     assert.equal(sha(item.beforeStatus), item.beforeStatusSha256, item.recordId);
     assert.equal(sha(stages[item.recordId]), item.afterSha256, item.recordId);
     assert.equal(sha(statuses.works[item.recordId]), item.afterStatusSha256, item.recordId);
+    assert.deepEqual(currentStages[item.recordId], stages[item.recordId], item.recordId);
+    assert.deepEqual(currentStatuses.works[item.recordId], statuses.works[item.recordId], item.recordId);
     restoredStages[item.recordId] = structuredClone(item.before);
     restoredStatuses.works[item.recordId] = structuredClone(item.beforeStatus);
   }

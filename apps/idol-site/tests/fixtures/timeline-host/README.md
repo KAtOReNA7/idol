@@ -1,22 +1,31 @@
-# 真实 React 宿主合成验证
+# 时间轴与团页的合成验证
 
-只在 tests 范围内提供明确缺失的公开资料形状。没有生产 JSON、图像、私人快照、凭证或 API。
+## 当前验收
 
-## 命令
+在 `apps/idol-site` 运行 `npm run typecheck` 检查正式工程及测试样本类型，再运行 `npm run test:current` 验证 51 团时间轴、页面返回和读取恢复。已运行 `npm run verify` 时这两步都已覆盖。
 
-使用项目已有依赖；不执行安装。若验证依赖由外部只读 runtime 提供，先设置 `NODE_PATH` 指向该目录。
+[时间轴矩阵](../../timeline-host-matrix.test.cjs)用合成成员、作品和事件渲染页面。仅接受[明确登记的替代项目](ALIAS_MANIFEST.json)、[各导入模块对应的样本](../editorial-shapes.json)、固定团体路由和[已核对的公开导航键](PUBLIC_NAVIGATION_INPUTS.json)。导入模块或内容不符时应当失败。复现单项可在 PowerShell 使用下列命令。
 
-```bash
-node --test tests/timeline-host-matrix.test.cjs
-node tests/timeline-host-preview.cjs /absolute/path/preview
-python3 tests/fixtures/timeline-host/serve.py /absolute/path/preview --port 4173
-# 可选：仅使用已有 Playwright，不安装依赖；缺运行时退出 2（未执行）
-node tests/timeline-host-browser.cjs /absolute/path/preview /absolute/path/browser-results
+```powershell
+$env:NODE_PATH = Join-Path (Get-Location) 'node_modules'
+node --test tests/timeline-host-matrix.test.cjs tests/image-fixture-boundaries.test.cjs tests/triples-fixture-boundaries.test.cjs
 ```
 
-打开 `http://127.0.0.1:4173/`。Python 仅绑定 localhost，给 `/artists/fixture-*` 提供静态页面 fallback；POST 拒绝，不实现任何资料/保存 API。构建后附 `preview.js.metafile.json` 与 `preview.js.aliases.json`，用于核查实际导入源码及精确替代清单。
+本机交互只用 Codex 内置浏览器。以下命令把测试页和结果放到仓库外，第二条 Node 命令启动本机服务并打印地址和调用方式。使用已连接内置浏览器的 `iab` 对象在 Node REPL 执行打印的调用，结束后停止本机服务。
 
-## 可操作场景
+```powershell
+$out = Join-Path $env:TEMP ('idol-timeline-' + [System.IO.Path]::GetRandomFileName())
+node tests/timeline-host-preview.cjs (Join-Path $out 'timeline')
+node tests/timeline-host-browser.cjs (Join-Path $out 'timeline') (Join-Path $out 'timeline-results')
+```
+
+检查 320、390、1280 宽度下的单时间轴、待核事件隐藏、跨团返回、读取失败重试和键盘焦点。[浏览器回执](../../../../../docs/codex/worklogs/20261214-browser-runners.md)记录了本轮实际操作范围。构建产物中的 `preview.js.metafile.json` 和 `preview.js.aliases.json` 可供核对导入路径。
+
+[独立类型脚本](../../check-timeline-part2-types.cjs)来自 [v186 离线交接](https://github.com/KAtOReNA7/idol/blob/f24075fc98893793e82adbc92cadc9e58257728f/tests/check-timeline-part2-types.cjs)。仅在重放原交接的依赖与合成输入时使用。它不识别后续新增的编辑资料替代规则，会拒绝当前资料路径。
+
+## 2026 年 10 月交接记录
+
+保留下文的操作范围与失败记录供复查。分类和顺序开关已从现行页面撤下。
 
 - 三个 recFixture 合成团：A 具备现有／历史成员、多成员多作品同事件、关联子事件、显式发行关联、年／月精度、未知生效日、延期／取消和待核事件；B 提供切换隔离；C 是合法空态。
 - 原生分类／重要性／顺序按钮，来源 summary 可通过 Tab + Enter 展开。

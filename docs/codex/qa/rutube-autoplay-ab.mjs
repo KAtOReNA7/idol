@@ -1,4 +1,5 @@
-// Run "node docs/codex/qa/rutube-autoplay-ab.mjs --serve", then pass the printed loopback origin and a dedicated Codex IAB tab to checkRutubeAutoplayAB.
+// Historical RUTUBE experiment only. The source has since changed to OK Video.
+// Keep the original baseline guard. Use the current playback protocol in AGENTS.md.
 import {acceptPlaybackTime,leavePlaybackTab} from './priority-mv-playback.mjs';
 
 const workId='rec28ldfRTrLku', videoId='Gz_yRl6703c';

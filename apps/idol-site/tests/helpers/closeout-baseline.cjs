@@ -31,6 +31,22 @@ function beforeCloseoutGuard(current){
  const groupIntroductionGuard='1900aba8bbc5f4cca39f9e496c4a17afb902a63d6e79f68bb01b7f53f8eaf350';
  const revisedIntroductionGuard='c6543ed1669a598062e3c83abf634183b7a0c6020c4dd7f2429a83ba86c1a001';
  const publicMastheadGuard='51944d762c787e2bc9b4d145f362ccede93ff1610b1156944eef4def2f6b85b5';
+ if(current.visitorActionsReview20261214){
+  assert.equal(hash(current),'dde97e7338d75921d0199cbbb5f9d9014f1f4a6727a3a7d55efcc0257bf5cd85','complete closeout guard after the UDTT visitor actions');
+  const restored=structuredClone(current);
+  const changes=restored.visitorActionsReview20261214.changes;
+  assert.deepEqual(changes.map(change=>change.path),[
+   'lib/idol/udtt-native/host.mjs',
+   'lib/idol/udtt-native/presentation.mjs',
+  ]);
+  for(const change of changes){
+   assert.deepEqual(restored.runtimeGuards[change.path],change.reviewed);
+   restored.runtimeGuards[change.path]=change.previous;
+  }
+  delete restored.visitorActionsReview20261214;
+  assert.equal(hash(restored),'c59e574fe4e10e7f9ba86732eefe1c95603c969f51d72c393ed6cbaa79566c35','complete closeout guard before the UDTT visitor actions');
+  current=restored;
+ }
  if(current.imageReadQueueReview20261122){
   const artworkFile='data/music-index-artwork.json';
   const reviewedArtwork={bytes:16375,sha256:'65c9e00bf20e01e63584d6b80c1cd8f821d7c175b1cc11bd9ad1988ab7776dc5'};

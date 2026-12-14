@@ -1,2 +1,3 @@
 // No editorial fallback claims for synthetic members.
-export default {members:[] as {memberId:string;status:string;profile:string}[]};
+const madeinFigmaPublicFixture = {members:[] as {memberId:string;status:string;profile:string}[]};
+export default madeinFigmaPublicFixture;

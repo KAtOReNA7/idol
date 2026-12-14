@@ -14,8 +14,8 @@ module.exports = function catalogViewSource() {
   const tree = ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
   for (const node of tree.statements) {
    if (ts.isImportDeclaration(node)) {
-    const source = node.moduleSpecifier.text;
-    if (source.startsWith('@/components/catalog/') || (file !== 'app/page.tsx' && source.startsWith('./'))) continue;
+    const source = node.moduleSpecifier.text==='./alternative-viewing' ? '@/components/catalog/alternative-viewing' : node.moduleSpecifier.text;
+    if ((source.startsWith('@/components/catalog/') && source!=='@/components/catalog/alternative-viewing') || (file !== 'app/page.tsx' && source.startsWith('./'))) continue;
     const clause = node.importClause;
     if (!clause || clause.isTypeOnly) continue;
     const existing = imports.get(source) || {names:new Set(),defaultName:null};
@@ -35,7 +35,7 @@ module.exports = function catalogViewSource() {
  });
  // Keep named slice boundaries used by pre-split SSR fixtures.
  const order = ['navs','score','readResponse','names','GroupLinks','PhotoView','WorkCard','triplesDetailMedia',
-  'isEditorValues','LoonaScoreInput','Editor','App','PlaceholderDetail','platformLabel','StageSupplements','PageTitle','More',
+  'isEditorRevision','isEditorObject','isEditorValues','LoonaScoreInput','Editor','App','PlaceholderDetail','platformLabel','StageSupplements','PageTitle','More',
   'CaptionHelp','WorkDetail','MemberWorkCard','musicMemberPortrait','MusicPortrait','MusicMemberPhoto','MemberDetail'];
  cached = [...header,...order.map(name=>declarations.get(name)).filter(Boolean)].join('\n');
  return cached;

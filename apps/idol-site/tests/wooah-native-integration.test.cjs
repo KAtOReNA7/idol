@@ -125,7 +125,12 @@ test('49 real React route states render independently with synthetic data and ex
 });
 
 test('failed/foreign/malformed catalog keeps editorial pages and recovery available without borrowed records',()=>{
- for(const data of [null,{},[],{...synthetic,groups:[{id:'recForeign'}]},{...synthetic,works:[null]}]){
+ const interrupted=render(videoRoute(mv),null,{error:'读取暂时失败'});
+ assert.match(interrupted,/重新读取/);
+ assert.match(interrupted,/暂时无法读取评分和观看记录/);
+ assert.ok(!interrupted.includes('前往官方视频'));
+ assert.ok(interrupted.includes('href="/?view=works'));
+ for(const data of [{},[],{...synthetic,groups:[{id:'recForeign'}]},{...synthetic,works:[null]}]){
   const html=render(videoRoute(mv),data,{error:'读取暂时失败'});assert.ok(html.includes('重新读取'));assert.ok(html.includes('前往官方视频'));assert.ok(html.includes('评分与观看记录入口暂不可用'));assert.ok(!html.includes('href="/?view=works'));
  }
  const malformed=structuredClone(synthetic);malformed.ratings=[null,{}, {memberIds:null,workIds:null}];const html=render(memberRoute(nana),malformed);assert.ok(html.includes('暂无已确认的成员 MV 关联。'));

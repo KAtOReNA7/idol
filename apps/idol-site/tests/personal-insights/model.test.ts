@@ -13,22 +13,24 @@ function close(actual: number | null, expected: number): void {
   assert.ok(Math.abs(actual - expected) < 1e-12, actual + ' differs from ' + expected);
 }
 
-test('actual host stage binding adapter rejects missing, mismatched and invalid bindings', () => {
-  const bound = stage({videoId: 'SYNTHETIC01', scoreBinding: {
+test('actual host stage binding adapter requires matching source, video and binding, including zero scores', () => {
+  const bound = stage({videoId: 'SYNTHETIC01', url: 'https://www.youtube.com/watch?v=SYNTHETIC01', scoreBinding: {
     videoId: 'SYNTHETIC01', initialScore: null, initializedAt: '2026-10-16T00:00:00Z',
   }});
   const input = deepFreeze(catalog({groups: [group('g')], works: [
     work('accepted-zero', {groupIds: ['g'], score: 10, stage: bound, stageScore: 0}),
     work('accepted-high', {groupIds: ['g'], score: 0, stage: bound, stageScore: 9}),
-    work('unbound', {groupIds: ['g'], stage: stage({videoId: 'SYNTHETIC01'}), stageScore: 10}),
-    work('mismatch', {groupIds: ['g'], stage: {...bound, videoId: 'SYNTHETIC02'}, stageScore: 10}),
+    work('unbound', {groupIds: ['g'], stage: {...bound, scoreBinding: null}, stageScore: 10}),
+    work('mismatch', {groupIds: ['g'], stage: {...bound, scoreBinding: {...bound.scoreBinding!, videoId: 'SYNTHETIC02'}}, stageScore: 10}),
+    work('wrong-video-url', {groupIds: ['g'], stage: {...bound, url: 'https://www.youtube.com/watch?v=SYNTHETIC02'}, stageScore: 10}),
+    work('wrong-host', {groupIds: ['g'], stage: {...bound, url: 'https://video.example/watch?v=SYNTHETIC01'}, stageScore: 10}),
     work('bad-date', {groupIds: ['g'], stage: {...bound, scoreBinding: {...bound.scoreBinding!, initializedAt: 'invalid'}}, stageScore: 10}),
   ]}));
   const result = analyzeCatalog(input, {isStageScoreEligible: item => stageHasValidBinding(item.stage)});
   assert.equal(result.mv.mean, 5);
   assert.equal(result.stage.ratedCount, 2);
   assert.equal(result.stage.mean, 4.5);
-  assert.equal(result.stage.unqualifiedCount, 3);
+  assert.equal(result.stage.unqualifiedCount, 5);
   assert.equal(result.stageGroups[0]?.stats.ratedCount, 2);
   assert.deepEqual(result.stageRevisit.highRated.map(item => item.workId), ['accepted-high']);
 });

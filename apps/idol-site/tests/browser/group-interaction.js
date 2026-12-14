@@ -4,7 +4,9 @@ function observeGroupOrder(anchor, spec, frameView) {
   const root = anchor.getRootNode();
   const visible = element => {
     const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
+    if (!(rect.width > 0 && rect.height > 0) || element.closest('[hidden]')) return false;
+    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element);
+    return !style || (style.visibility === 'visible' && style.display !== 'none');
   };
   const matches = selector => Array.from(root.querySelectorAll(selector)).filter(visible);
   const rect = element => {
@@ -21,32 +23,69 @@ function observeGroupOrder(anchor, spec, frameView) {
   const album = earliest(albumCards);
   const cards = matches(spec.video + ', ' + spec.album);
   const docOrder = mv && album ? cards.indexOf(videoCards[0]) < cards.indexOf(albumCards[0]) : null;
-  const focusSelector = 'a[href],button:not([disabled]),[tabindex]';
-  const focusTarget = element => element && [element.closest(focusSelector), ...element.querySelectorAll(focusSelector)]
-    .find(control => control && visible(control) && control.getAttribute('tabindex') !== '-1');
+  const focusSelector = 'a[href],button,[role="link"][tabindex],[role="button"][tabindex]';
+  const canFocus = control => Boolean(control && visible(control) && control.matches(focusSelector) &&
+    !control.closest('[inert],[aria-hidden="true"],[aria-disabled="true"],[disabled]') &&
+    Number(control.getAttribute('tabindex')) >= 0);
+  const focusTarget = element => element && (element.closest(focusSelector) ||
+    Array.from(element.querySelectorAll(focusSelector)).find(visible));
+  const controls = Array.from(root.querySelectorAll(focusSelector));
+  const beforeByKeyboard = (first, second) => {
+    if (!canFocus(first) || !canFocus(second)) return null;
+    const a = Number(first.getAttribute('tabindex'));
+    const b = Number(second.getAttribute('tabindex'));
+    return a === b ? controls.indexOf(first) < controls.indexOf(second) : a > 0 && (!b || a < b);
+  };
   const mvFocus = focusTarget(videoCards[0]);
   const albumFocus = focusTarget(albumCards[0]);
-  let focusOrder = null;
-  if (mvFocus && albumFocus) {
-    const controls = matches(focusSelector);
-    const mvTab = Number(mvFocus.getAttribute('tabindex')) || 0;
-    const albumTab = Number(albumFocus.getAttribute('tabindex')) || 0;
-    focusOrder = mvTab === albumTab ? controls.indexOf(mvFocus) < controls.indexOf(albumFocus)
-      : mvTab > 0 && (!albumTab || mvTab < albumTab);
-  }
+  const focusOrder = beforeByKeyboard(mvFocus, albumFocus);
+  // Seven home designs list a featured action before a second selector for
+  // their main grid. The grid cannot stand in for a missing featured action.
+  const hasLead = selector => spec.view !== 'home' || !selector.includes(', ') ||
+    matches(selector.split(', ')[0]).some(el => canFocus(focusTarget(el)));
+  const firstActions = (spec.mode === 'album' || (canFocus(mvFocus) && hasLead(spec.video))) &&
+    (spec.mode === 'video' || (canFocus(albumFocus) && hasLead(spec.album)));
+  // An absent menu must not count as a passing pair. These are the designs
+  // with separate MV and release links, including native and one-kind views.
+  const navRequired = spec.view === 'home'
+    ? ['atheart','cherrybullet','everglow','fromis9','hitgs','ifeye','izone','rocketpunch','udtt','vcha','vvup','weeekly'].includes(spec.slug)
+    : ['adya','bewave','billlie','candyshop','geenius','genblue','ifeye','izna','newjeans','oddyouth','spia','tracer','udtt','witchx','youngposse'].includes(spec.slug) ||
+      (spec.view === 'works' && ['illit','ive','madein','purplekiss','qwer','rescene','triples','wooah'].includes(spec.slug));
   const nav = [];
   for (const menu of root.querySelectorAll('nav,.work-tabs,.bf-tabs,.sr-row-links,.nj-library-nav')) {
-    const labels = Array.from(menu.querySelectorAll('a,button')).filter(visible)
-      .map(el => el.textContent.trim());
-    const v = labels.findIndex(text => /^(?:MV(?: 与舞台)?|影像)(?:\s*(?:\d+|↓))?$/.test(text));
-    const a = labels.findIndex(text => /^(?:音乐|发行|唱片发行)(?:\s*(?:\d+|↓))?$/.test(text));
-    if (v >= 0 && a >= 0) nav.push(v < a);
+    const links = Array.from(menu.querySelectorAll('a,button')).filter(visible);
+    const labels = links.map(el => el.textContent.trim().replace(/\s*(?:\d+|↓|↗)$/, ''));
+    const v = labels.findIndex(text => /^(?:MV(?: 与舞台)?|影像)$/.test(text));
+    const a = labels.findIndex(text => /^(?:音乐|发行|发行作品|唱片发行)$/.test(text));
+    if (v >= 0 && a >= 0) nav.push(v < a && beforeByKeyboard(links[v],links[a]) === true);
   }
   const actualMode = mv && album ? 'mixed' : mv ? 'video' : album ? 'album' : 'empty';
   const visual = mv && album ? byPosition(mv,album) < 0 : null;
+  // A directory URL can first serve home markup. GENBLUE, WOOAH, MEOVV
+  // and i-dle reuse several of the same card selectors on both pages.
+  const homePending = spec.view !== 'home' && Array.from(root.querySelectorAll('nav [aria-current="page"],nav [aria-current="true"]'))
+    .some(item => /首页|概览/.test(item.textContent));
+  const ready = !homePending && actualMode === spec.mode && firstActions && (!navRequired || nav.length > 0);
   return {slug:spec.slug,view:spec.view,path:spec.path,mode:actualMode,
-    width:frameView?.width ?? document.documentElement.clientWidth,mv,album,docOrder,visual,focusOrder,nav,
-    ok:actualMode === spec.mode && (spec.mode !== 'mixed' || (docOrder && visual && focusOrder !== false)) && nav.every(Boolean)};
+    width:frameView?.width ?? document.documentElement.clientWidth,mv,album,docOrder,visual,focusOrder,firstActions,navRequired,nav,homePending,ready,
+    ok:ready && (spec.mode !== 'mixed' || (docOrder && visual && focusOrder === true)) && nav.every(Boolean)};
+}
+
+// Native hosts have boxes while their stylesheet is loading, but they are
+// visibility:hidden. Wait only for prerequisites, never retry a bad order.
+export async function waitForGroupOrder(read, timeout = 14000) {
+  const deadline = performance.now() + timeout;
+  let last;
+  do {
+    last = await read();
+    if (last?.ready) return last;
+    if (performance.now() >= deadline) break;
+    await new Promise(resolve => setTimeout(resolve, 80));
+  } while (performance.now() < deadline);
+  if (!last) throw Error('页面未显示对应卡片');
+  const error = last.homePending ? '目录仍显示首页' : !last.firstActions ? '首项未显示或不能聚焦' :
+    last.navRequired && !last.nav.length ? '缺少 MV 和发行导航' : '未显示预期的卡片类型';
+  return {...last, ok:false, error};
 }
 
 async function checkGroupOrder(tab, origin, spec) {
@@ -57,7 +96,7 @@ async function checkGroupOrder(tab, origin, spec) {
   if (spec.mode === 'mixed') {
     await tab.playwright.locator(spec.album).filter({visible:true}).first().waitFor({state:'visible',timeoutMs:14000});
   }
-  return anchor.evaluate(observeGroupOrder,spec);
+  return waitForGroupOrder(() => anchor.evaluate(observeGroupOrder,spec));
 }
 
 async function runGroupOrderBatch(tabs, origin, specs) {
@@ -71,6 +110,15 @@ async function runGroupOrderBatch(tabs, origin, specs) {
   return results;
 }
 
+export function matchesGroupPath(spec, current) {
+  const requested=new URL(spec.path,current.origin);
+  if(current.pathname!==requested.pathname)return false;
+  if(current.search===requested.search)return true;
+  // The ifeye host materializes its default video tab after hydration.
+  return spec.slug==='ifeye'&&spec.view==='works'&&requested.search==='?section=works'&&
+    current.search==='?section=works&format=mv';
+}
+
 function connectLocalRunner() {
   const run = document.getElementById('run');
   const status = document.querySelector('output');
@@ -79,29 +127,26 @@ function connectLocalRunner() {
   const params = new URLSearchParams(location.search);
   const width = Number(params.get('width')) || 390;
   frame.style.width = width + 'px';
-  const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
   async function observeFrame(spec) {
+    const previous = frame.contentDocument;
     frame.src = spec.path;
-    const deadline = performance.now()+14000;
     const required = spec.mode === 'album' ? spec.album : spec.video;
-    do {
-      await wait(80);
+    return waitForGroupOrder(() => {
       const page = frame.contentDocument;
-      if (!page || frame.contentWindow.location.pathname !== spec.path.split('?')[0] ||
-        frame.contentWindow.location.search !== new URL(spec.path,location.origin).search) continue;
+      if (!page || page === previous || !matchesGroupPath(spec,frame.contentWindow.location)) return null;
       const roots = [page];
       for (const host of page.querySelectorAll('[data-ifeye-native-host]>div,[data-izna-native-host]>div,[data-udtt-native-host]>div')) {
         if (host.shadowRoot) roots.push(host.shadowRoot);
       }
       for (const root of roots) {
-        const anchor = [...root.querySelectorAll(required)].find(el => el.getBoundingClientRect().height);
-        if (!anchor || (spec.mode === 'mixed' && !root.querySelector(spec.album))) continue;
+        const anchor = root.querySelector(required);
+        if (!anchor) continue;
         return observeGroupOrder(anchor,spec,{
           x:frame.contentWindow.scrollX,y:frame.contentWindow.scrollY,width:page.documentElement.clientWidth,
         });
       }
-    } while (performance.now()<deadline);
-    throw Error('页面未显示对应卡片');
+      return null;
+    });
   }
   run.addEventListener('click',async () => {
     run.disabled = true;
@@ -110,15 +155,17 @@ function connectLocalRunner() {
       const response = await fetch('/__qa/mixed-media-routes');
       if (!response.ok) throw Error('读取测试入口失败');
       const specs = (await response.json()).filter(row=>
+        row.slug!==params.get('exclude') &&
         (!params.has('slug') || row.slug === params.get('slug')) &&
         (!params.has('view') || row.view === params.get('view')));
+      if(!specs.length)throw Error('没有匹配的首页或目录');
       for (const [i,spec] of specs.entries()) {
         status.textContent = (i+1)+'/'+specs.length+' · '+spec.slug+' · '+spec.view;
         let result;
         try {result=await observeFrame(spec);} catch (error) {
           result={slug:spec.slug,view:spec.view,path:spec.path,ok:false,error:String(error)};
         }
-        const saved=await fetch('/__qa/report',{method:'POST',body:JSON.stringify([{...result,kind:'media-order'}])});
+        const saved=await fetch('/__qa/report',{method:'POST',body:JSON.stringify([{...result,kind:'media-order',viewport:width,run:params.get('run')||''}])});
         if (!saved.ok) throw Error('保存本地测试结果失败');
         if (result.ok) passed++;
       }

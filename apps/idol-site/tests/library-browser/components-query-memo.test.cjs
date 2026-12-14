@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const root=path.resolve(__dirname,'../..');
-const {load,fixture,filters}=(()=>{const util=require('./scale-fixture.cjs');return util;})();
+const {load,fixture}=require('./scale-fixture.cjs');
 // Exercise the actual component function with a persistent deterministic hook scheduler.
 // Real browser timing and event verification remains a separate production-bundle check.
 function harness(){

@@ -377,6 +377,18 @@
     "unverified": "Synthetic cover and portrait lookup. Real artwork stays outside this fixture."
   },
   {
+    "original": "../../data/mv-portrait-previews.json",
+    "importer": "lib/idol/mv-public-media.ts",
+    "replacement": "tests/fixtures/timeline-host/content-aliases/mv-portrait-previews.ts",
+    "unverified": "Empty thumbnail index for synthetic portraits. No production photo paths."
+  },
+  {
+    "original": "../../data/mv-detail-covers.json",
+    "importer": "lib/idol/approved-video-poster.ts",
+    "replacement": "tests/fixtures/timeline-host/content-aliases/mv-detail-covers.ts",
+    "unverified": "No high resolution overrides for synthetic works."
+  },
+  {
     "original": "@/data/public-work-credits.json",
     "replacement": "tests/fixtures/timeline-host/content-aliases/public-work-credits.ts",
     "unverified": "Explicit empty editorial credits for synthetic members and works."

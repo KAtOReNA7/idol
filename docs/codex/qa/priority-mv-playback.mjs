@@ -1,9 +1,9 @@
 /*
- * Codex 自带浏览器中传入专用的后台测试标签页。每项结束时退出作品，调用结束后可关闭该标签。
- * const {checkPriorityMvPlayback} = await import('file:///D:/porject/idol/docs/codex/qa/priority-mv-playback.mjs');
- * const result = await checkPriorityMvPlayback(tab);
- * options.ids 可指定实际待查作品。默认跳过已验收并停测的《BILLIONAIRE》。timeoutMs 为点击后每项最多等待的毫秒数。
- * 脚本回归：node --test docs/codex/qa/priority-mv-playback.test.mjs
+ * 仅在支持这些测量接口的 Codex 自带浏览器中使用专用后台测试标签。完成后关闭测试标签。
+ * 先用 priorityMvPlan(options) 离线核对清单。checkPriorityMvPlayback(tab, options) 才会打开作品。
+ * 默认跳过《BILLIONAIRE》。只有新故障反馈或换源后才把该作品加入 ids，
+ * 并将 billionaireReason 设为 new-playback-report 或 source-change，按变化静音短测一次。
+ * timeoutMs 为每次采样上限。离线回归命令为 node --test docs/codex/qa/priority-mv-playback.test.mjs
  */
 import {checkOkVideo,onWork} from './ok-video-playback.mjs';
 const site = 'https://idol-lens-private.wuke40758.chatgpt.site';
@@ -176,9 +176,18 @@ async function checkOne(tab,cdp,work,timeoutMs) {
   return row;
 }
 
-export async function checkPriorityMvPlayback(tab,{ids=works.filter(work=>!work.explicitOnly).map(work=>work.id),timeoutMs=10000}={}) {
+export function priorityMvPlan({ids=works.filter(work=>!work.explicitOnly).map(work=>work.id),billionaireReason}={}) {
   if(!Array.isArray(ids) || !ids.length || new Set(ids).size!==ids.length || !ids.every(id=>works.some(work=>work.id===id)))
     throw Error('请选择已核对作品中的一项或多项。');
+  const plan=ids.map(id=>works.find(work=>work.id===id));
+  if(plan.some(work=>work.explicitOnly)&&!['new-playback-report','source-change'].includes(billionaireReason))
+    throw Error('《BILLIONAIRE》已验收，仅在新播放故障反馈或片源变更后短测一次。');
+  return plan.map(work=>({...work}));
+}
+
+export async function checkPriorityMvPlayback(tab,options={}) {
+  const plan=priorityMvPlan(options);
+  const {timeoutMs=10000}=options;
   if(!Number.isFinite(timeoutMs) || timeoutMs<500 || timeoutMs>15000)throw Error('播放采样时限为 500 至 15000 毫秒。');
   const {createRequire}=await import('node:module');
   const require=createRequire(import.meta.url);
@@ -187,7 +196,6 @@ export async function checkPriorityMvPlayback(tab,{ids=works.filter(work=>!work.
   delete require.cache[loaderPath];
   const load=require(loaderPath);
   const {workPlayback}=load('lib/idol/work-playback.ts'), rows=[];
-  const plan=ids.map(id=>works.find(work=>work.id===id));
   for(const work of plan){
     const config=workPlayback(work.id,work.original,'mv',null);
     if(config?.label!==work.provider || !approvedUrl(config.embedUrl,work,work.provider!=='OK Video'))throw Error(work.title+' 的播放器地址或静音配置已变更。');
@@ -195,7 +203,12 @@ export async function checkPriorityMvPlayback(tab,{ids=works.filter(work=>!work.
   let cdp;
   try {cdp=await tab.capabilities.get('cdp');} catch { /* The approved frame can also be observed through Playwright. */ }
   for(const work of plan) {
-    if(work.provider==='OK Video')rows.push(await checkOkVideo(tab,work,site,timeoutMs));
+    if(work.provider==='OK Video'&&(!cdp?.send||!cdp?.readEvents)){
+      // This provider needs a separate probe to verify mute and decoded dimensions.
+      // Do not even navigate to a video that the active browser cannot measure safely.
+      rows.push({id:work.id,title:work.title,origin:work.origin,status:'measurement-unavailable',
+        error:'当前浏览器无法核对该播放器的静音和解码尺寸，未打开作品。',defaultSamples:[],samples:[],kbps:null});
+    }else if(work.provider==='OK Video')rows.push(await checkOkVideo(tab,work,site,timeoutMs));
     else rows.push(await checkOne(tab,cdp,work,timeoutMs));
   }
   return {site,method:'站内静音短播。两次有效媒体时间前进即退出。码率只取播放器明确显示的实际视频码率，未测得记 null。',rows};

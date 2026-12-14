@@ -12,7 +12,7 @@ test('does not import on creation or snapshots; explicit load deduplicates pendi
  const h=harness(),r=h.resource;let notifications=0;const unsubscribe=r.subscribe(()=>notifications++);
  assert.equal(r.getSnapshot().phase,'idle');assert.equal(h.requests.length,0);const initial=r.getServerSnapshot();
  r.load();r.load();await tick();assert.equal(h.requests.length,1);assert.equal(r.getSnapshot().phase,'loading');assert.equal([...h.timers.values()][0].ms,30000);
- const module={GroupIndex:()=>null};h.requests[0].resolve(module);await tick();assert.equal(r.getSnapshot().value,module);assert.equal(r.getSnapshot().phase,'ready');assert.equal(h.timers.size,0);
+ const loadedViews={GroupIndex:()=>null};h.requests[0].resolve(loadedViews);await tick();assert.equal(r.getSnapshot().value,loadedViews);assert.equal(r.getSnapshot().phase,'ready');assert.equal(h.timers.size,0);
  r.load();await tick();assert.equal(h.requests.length,1);assert.equal(notifications,2);assert.equal(r.getServerSnapshot(),initial);assert.equal(initial.phase,'idle');unsubscribe();
 });
 test('failed native import is terminal in this document, with no misleading same-URL retry',async()=>{
@@ -46,7 +46,16 @@ test('route predicate respects work/member precedence and does not fetch on home
 test('App has one group-module boundary, visible explicit reload and unchanged editor/media paths',()=>{
  const app=fs.readFileSync('app/page.tsx','utf8'),hook=fs.readFileSync('components/use-catalog-group-views.ts','utf8');
  assert.doesNotMatch(app,/import \{Group(?:Index|Detail)\} from/);assert.match(hook,/createDeferredModule\(\(\)=>import\('\.\/catalog-group-views'\)\)/);
- assert.match(app,/groupViews\.phase==='idle'\)groupViews.load\(\)/);assert.match(app,/data-module-status/);assert.match(app,/onClick=\{journey.reloadPage\}>重新加载页面/);
+ const begin=app.indexOf(' const groupViewsNeeded='),end=app.indexOf(' const GroupIndex=',begin);
+ assert.ok(begin>0&&end>begin);
+ const trigger=ts.transpileModule(app.slice(begin,end),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ for(const needed of [true,false])for(const phase of ['idle','loading','ready','error']){
+  let calls=0;
+  vm.runInNewContext(trigger,{route:{},data:null,needsCatalogGroupViews:()=>needed,
+   groupViews:{phase,load:()=>calls++},useEffect:fn=>fn()});
+  assert.equal(calls,needed&&phase==='idle'?1:0,'group loader '+phase+' needed='+needed);
+ }
+ assert.match(app,/data-module-status/);assert.match(app,/onClick=\{journey.reloadPage\}>重新加载页面/);
  assert.match(app,/catalogCoversRoute\(available,sequence\?null:validDetailWork\(r.work\)\)&&\(!needsCatalogGroupViews\(r,available\)\|\|groupViews.phase==='ready'\)/);assert.match(app,/inert=\{!!data&&!journey.styleReady\}/);
  assert.doesNotMatch(source,/localStorage|sessionStorage|fetch\(|sendBeacon/);
 });

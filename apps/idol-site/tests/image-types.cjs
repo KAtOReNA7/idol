@@ -1,4 +1,7 @@
 'use strict';
+// Historical v186 handoff checker, imported at f24075fc98893793e82adbc92cadc9e58257728f.
+// It expects the original offline content substitutions. See fixtures/image-reliability/README.md.
+// For current sources run npm run typecheck and npm run test:current from apps/idol-site.
 /**
  * Strict offline image-source TypeScript QA; does not run the application build.
  * Uses only exact, enumerated image-fixture substitutions for withheld inputs.

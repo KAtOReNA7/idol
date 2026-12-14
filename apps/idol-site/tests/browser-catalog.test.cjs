@@ -15,6 +15,33 @@ function load(file){
 }
 const {projectBrowserCatalog,requestedBrowserCatalog,withoutStageCandidates}=load('lib/idol/browser-catalog.ts'),{personalMvPhoto,memberWorks,memberWorkSummary}=load('lib/idol/member-works.ts');
 const plain=x=>JSON.parse(JSON.stringify(x));
+test('I.L.Y shows five exact editions without changing group, score, rating IDs or original source data',()=>{
+ const approved=require('../data/geenius-native-design.json');
+ const sources=require('../data/geenius-review-editorial.json').works.filter(row=>row.title==='I.L.Y');
+ const titles=['佐伊（Zoe）版','芮英（Yeyoung）版','始温（Sion）版','安达米罗（Andamiro）版','米卡（Mika）版'];
+ assert.equal(sources.length,5);
+ const works=sources.map(work=>({...work,song:work.title,groupIds:['rec28ldfRTiDxx'],score:0,ratingIds:['rating-'+work.id]}));
+ const input={...sample([]),works};
+ const originals=structuredClone(input);
+ const shown=projectBrowserCatalog(input);
+ assert.deepEqual(input,originals);
+ assert.deepEqual(plain(shown.works.map(row=>row.version)).sort(),titles.sort());
+ for(const work of works){
+  const native=approved.works.find(row=>row.id===work.id);
+  assert.equal(native.url,work.url);
+  assert.equal(native.memberIds.length,1);
+  const view=shown.works.find(row=>row.id===work.id);
+  const artist=native.label.split(' ver.')[0];
+  assert.equal(view.version,titles.find(title=>title.includes('（'+artist+'）')));
+  assert.deepEqual(plain(view),{...work,version:view.version,videoType:'官方互动 MV'});
+  for(const change of [{id:'wrong'},{song:'other'},{groupIds:['wrong']},{groupIds:[...work.groupIds,'wrong']},
+    {version:'本人指定'},{videoType:'新类型'},{url:works.find(other=>other!==work).url},{url:work.url+'&start=10'},
+    {officialTitle:'修改后的标题'},{placeholder:true}]){
+   const edited={...work,...change};
+   assert.strictEqual(projectBrowserCatalog({...input,works:[edited]}).works[0],edited);
+  }
+ }
+});
 const workRequest=load('lib/idol/work-catalog-request.ts');
 const workExports={};
 const workCode=ts.transpileModule(fs.readFileSync('lib/idol/work-catalog.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -32,7 +59,7 @@ test('ifeye presents its announced agency while preserving the source and newer 
 });
 const row=(id='r',extra={})=>({id,name:'member / song',memberIds:['m'],workIds:['w'],score:0,stylingScore:null,memory:'A memory',note:'A note',verification:'原有状态',source:'https://example.org/credit',recognition:'本MV截图 · 媒体逐人具名',photo:{table:'ratings',recordId:id,index:0,fieldId:'photo',kind:'本 MV 认人图'},...extra});
 const sample=(rows=[row()])=>({mode:'live',capturedAt:'source time',loadedAt:'load time',warning:null,cache:{source:'live',refreshRecommended:false},groups:[{id:'g'}],members:[{id:'m',note:'my note',favorite:0}],works:[{id:'w',score:0,stageScore:null,note:'song note',watched:'已观看',stage:{videoId:'abcdefghijk',scoreBinding:{videoId:'abcdefghijk',initialScore:null,initializedAt:'2026-10-11T00:00:00Z'}}}],ratings:rows,counts:{groups:1,members:1,works:1,ratings:rows.length,ratedWorks:1,scoreSum:0}});
-test('browser response omits only unused rating evidence, preserving every user value and link',()=>{const d=sample(),before=JSON.stringify(d),v=projectBrowserCatalog(d);assert.equal(JSON.stringify(d),before);assert.notStrictEqual(v,d);assert.notStrictEqual(v.ratings,d.ratings);assert.notStrictEqual(v.ratings[0],d.ratings[0]);for(const k of ['groups','members','works','counts','cache'])assert.strictEqual(v[k],d[k]);assert.equal(v.capturedAt,d.capturedAt);assert.equal(v.loadedAt,d.loadedAt);const {source,recognition,...expected}=d.ratings[0];assert.deepEqual(plain(v.ratings[0]),{...expected,personalPhotoEligible:true});assert.ok(!('source' in v.ratings[0]));assert.ok(!('recognition' in v.ratings[0]));assert.equal(d.ratings[0].recognition,recognition);});
+test('browser response omits only unused rating evidence, preserving every user value and link',()=>{const d=sample(),before=JSON.stringify(d),v=projectBrowserCatalog(d);assert.equal(JSON.stringify(d),before);assert.notStrictEqual(v,d);assert.notStrictEqual(v.ratings,d.ratings);assert.notStrictEqual(v.ratings[0],d.ratings[0]);for(const k of ['groups','members','works','counts','cache'])assert.strictEqual(v[k],d[k]);assert.equal(v.capturedAt,d.capturedAt);assert.equal(v.loadedAt,d.loadedAt);const {source,recognition,...expected}=d.ratings[0];assert.deepEqual(plain(v.ratings[0]),{...expected,personalPhotoEligible:true});assert.ok(!('source' in v.ratings[0]));assert.ok(!('recognition' in v.ratings[0]));assert.equal(d.ratings[0].source,source);assert.equal(d.ratings[0].recognition,recognition);});
 test('same personal image and aggregate decisions for legacy text and slim response',()=>{const rows=[row('a'),row('b',{score:8,stylingScore:9}),row('c',{recognition:'本MV全员拼图'}),row('d',{recognition:'档案照'}),row('e',{recognition:'资料不明'}),row('f',{photo:null}),row('g',{memberIds:['m','n']}),row('h',{workIds:['w','other']})],d=sample(rows),v=projectBrowserCatalog(d);for(let i=0;i<rows.length;i++)assert.deepEqual(plain(personalMvPhoto(v.ratings[i],'m','w')),plain(personalMvPhoto(rows[i],'m','w')));assert.deepEqual(plain(memberWorks(v,'m')),plain(memberWorks(d,'m')));assert.deepEqual(plain(memberWorkSummary(memberWorks(v,'m'))),plain(memberWorkSummary(memberWorks(d,'m'))));});
 test('native provenance still resolves historical pending text through the existing rule',()=>{const r=row('r',{recognition:'旧待补文本',photo:{table:'ratings',recordId:'r',index:0,kind:'本 MV 截图',nativeIdentity:{memberId:'m',workId:'w',videoId:'abcdefghijk'}}}),v=projectBrowserCatalog(sample([r]));assert.equal(v.ratings[0].personalPhotoEligible,true);assert.deepEqual(plain(personalMvPhoto(v.ratings[0],'m','w')),r.photo);});
 test('new decisions never bypass exact rating/member/work/attachment relations',()=>{const v=projectBrowserCatalog(sample()).ratings[0];for(const extra of [{memberIds:['x']},{memberIds:['m','x']},{workIds:['other']},{workIds:['w','other']},{photo:{...v.photo,recordId:'another'}},{photo:{...v.photo,table:'members'}},{photo:null}])assert.equal(personalMvPhoto({...v,...extra},'m','w'),null);});
@@ -354,7 +381,7 @@ test('artist and refresh combinations keep their original scopes, force flags an
 test('visitors use only the public reader; invalid shape and changed owner source never expose owner data',async()=>{const guest=routeHarness();guest.model.deny=true;const publicResponse=await guest.read('?artist=ive&shape=display-v1');assert.equal(publicResponse.status,200);assert.deepEqual(await publicResponse.json(),{public:true,ratings:[]});assert.deepEqual(guest.model.calls,['auth','public-query','public:ive']);for(const kind of ['shape','source']){const h=routeHarness();h.model.drift=kind==='source';const r=await h.read('?shape='+(kind==='shape'?'unknown':'display-v1'));assert.equal(r.status,kind==='shape'?400:409);assert.equal('ratings' in await r.json(),false);if(kind==='shape')assert.deepEqual(h.model.calls,['auth']);}const invalidGuest=routeHarness();invalidGuest.model.deny=true;const denied=await invalidGuest.read('?shape=unknown');assert.equal(denied.status,400);assert.equal('ratings' in await denied.json(),false);assert.deepEqual(invalidGuest.model.calls,['auth','public-query']);});
 test('every current catalog consumer explicitly opts in; old servers can still return the full shape', () => {
  const pages = ['app/page.tsx', 'app/manage/page.tsx'];
- const artists = ['artist-sample', 'illit-artist', 'expanded-artist', 'ive-artist'];
+ const artists = ['artist-sample', 'expanded-artist'];
  for (const file of pages) {
   const source = fs.readFileSync(file, 'utf8');
   if(file==='app/page.tsx'){
@@ -364,6 +391,11 @@ test('every current catalog consumer explicitly opts in; old servers can still r
   assert.match(source, /CatalogView as Catalog/, file);
  }
  for (const name of artists) {
+  assert.match(fs.readFileSync('components/' + name + '.tsx','utf8'), /useArtistCollectionCatalog\(/, name);
+ }
+ const hook = fs.readFileSync('components/use-artist-page-catalog.ts','utf8');
+ assert.match(hook, /fetchArtistCatalog\(slug,signal,canEdit\)/);
+ for (const name of ['illit-artist', 'ive-artist']) {
   const source = fs.readFileSync('components/' + name + '.tsx', 'utf8');
   assert.match(source, /await readArtistCatalog\(/, name);
   assert.match(source, /CatalogView as Catalog/, name);

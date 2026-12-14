@@ -6,7 +6,7 @@ const {createHash} = require('node:crypto');
 const React = require('react');
 const {renderToStaticMarkup} = require('react-dom/server');
 const load = require('./helpers/public-artist-loader.cjs');
-const {beforeGroupAdvanceStatistics, beforeGroupAdvanceTimelineRecords,
+const {beforeGroupAdvanceStatistics, restoreGroupAdvanceRecords: beforeGroupAdvanceTimelineRecords,
   statisticsAdoption, timelineAdoption} = require('./helpers/group-advance-evidence.cjs');
 
 const app = path.resolve(__dirname, '..');
@@ -17,7 +17,8 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const statsFile = path.join(app, 'data/group-statistics-completion-evidence.json');
 const timelineFile = path.join(app, 'data/timeline-reported-records.json');
 const statistics = require('./helpers/next-followup-statistics.cjs').beforeNextFollowupStatistics(read(statsFile));
-const timelines = read(timelineFile);
+const {beforePriorityReportedRecords, beforePriorityTimelineBytes, receipt: dateAdoption} = require('./helpers/priority-date-baseline.cjs');
+const timelines = beforePriorityReportedRecords(read(timelineFile));
 const historicalStatistics = beforeGroupAdvanceStatistics(read(statsFile));
 const historicalTimelines = beforeGroupAdvanceTimelineRecords(timelines);
 const sales = statistics.groups.triples.sales;
@@ -141,7 +142,8 @@ test('the new lower bound and unresolved difference reconcile without claiming c
 });
 
 test('official announcement records retain canonical bytes, event identities and unknown effective dates', () => {
-  assert.equal(sha(fs.readFileSync(timelineFile)), timelineAdoption.afterFileSha256);
+  assert.equal(sha(fs.readFileSync(timelineFile)), dateAdoption.reportDocument.afterSha256);
+  assert.equal(sha(dateAdoption.reportDocument.expectedBeforeText), timelineAdoption.afterFileSha256);
   const canonicalHashes = {
     atheart: '82dab6b7057818a60acb933f57617877eced2a664b0a64206f9a38a5c3bac853',
     bewave: '3ea86955021317aadf87bb6c8d569d9852b365a16500d323b2cf8c090b2b916d',
@@ -150,7 +152,7 @@ test('official announcement records retain canonical bytes, event identities and
   for (const change of timelineAdoption.changes) {
     const row = timelines.records.find(item => item.eventId === change.eventId);
     const before = historicalTimelines.records.find(item => item.eventId === change.eventId);
-    const canonicalBytes = fs.readFileSync(path.join(app, 'data/artist-timelines', row.slug + '.json'));
+    const canonicalBytes = beforePriorityTimelineBytes(row.slug,fs.readFileSync(path.join(app, 'data/artist-timelines', row.slug + '.json')));
     assert.equal(sha(canonicalBytes), canonicalHashes[row.slug]);
     const canonical = JSON.parse(canonicalBytes).events.find(item => item.id === row.eventId);
     for (const key of ['eventId', 'slug', 'groupId', 'memberIds', 'legacyNativeIds', 'recordDate']) assert.deepEqual(row[key], before[key]);
@@ -169,25 +171,31 @@ test('official announcement records retain canonical bytes, event identities and
     historicalTimelines.records.filter(row => !changedIds.includes(row.eventId)));
 });
 
-test('rendered announcements expose official sources and publication dates while retaining the effective-date boundary', () => {
+test('current reporting keeps the Aurora announcement distinct from the confirmed BEWAVE date', () => {
   const {TimelineReportedRecords} = load('components/timeline-reported-records.tsx');
   for (const change of timelineAdoption.changes) {
-    const row = change.after;
+    const row = read(timelineFile).records.find(r=>r.eventId===change.eventId);
+    assert.equal(row.groupId,change.after.groupId);
     const html = renderToStaticMarkup(React.createElement(TimelineReportedRecords, {
       slug: row.slug, groupId: row.groupId, variant: row.slug === 'bewave' ? 'bewave' : 'shared',
       renderMember: id => React.createElement('a', {href: '/member/' + id}, id),
     }));
     assert.ok(html.includes(`data-reported-record="${row.eventId}"`));
     assert.ok(html.includes(`dateTime="${row.recordDate}"`) || html.includes(`datetime="${row.recordDate}"`));
-    assert.match(html, /官方公告日期/); assert.match(html, /生效日期未确认/);
+    assert.ok(html.includes(row.dateLabel));
     assert.ok(html.includes(row.sources[0].url)); assert.ok(html.includes(row.sources[0].label));
     assert.ok(!html.includes(change.expectedBefore.summary));
     assert.match(html, /target="_blank" rel="noopener noreferrer"/);
     assert.doesNotMatch(html, /<input|<form|ratingIds|reviewStatus/);
     if (row.slug === 'bewave') {
-      assert.match(html, /计划于10月31日/); assert.match(html, /实际执行仍未证实/);
-      assert.doesNotMatch(html, /dateTime="2025-10-31"|datetime="2025-10-31"/);
-    } else assert.match(html, /不推定实际暂停起始日/);
+      assert.deepEqual(row.eventDate,{value:'2025-10-31',precision:'day'});
+      assert.match(html,/六人阶段结束/);
+      assert.match(html,/六人阵容的活动于当日结束，团体随后继续活动/);
+      assert.doesNotMatch(html,/实际执行仍未证实|生效日期未确认/);
+    } else {
+      assert.equal(row.eventDate,null);
+      assert.match(html,/实际生效日期：0（未查得）。2026-08-18 为官方公告日期/);
+    }
   }
 });
 
@@ -195,9 +203,9 @@ test('historical restoration rejects changed evidence, unrelated records and met
   const source = read(statsFile), snapshot = structuredClone(source);
   beforeGroupAdvanceStatistics(source); assert.deepEqual(source, snapshot);
   const badSales = read(statsFile); badSales.groups.triples.sales.evidence.weeklyAdditions.at(-1).sales++;
-  assert.throws(() => beforeGroupAdvanceStatistics(badSales), /complete group-advance sales object/);
+  assert.throws(() => beforeGroupAdvanceStatistics(badSales), /complete ACCESS statistics after-file/);
   const otherGroup = read(statsFile); otherGroup.groups.vvup.sales.observedValue++;
-  assert.throws(() => beforeGroupAdvanceStatistics(otherGroup), /complete pre-advance statistics/);
+  assert.throws(() => beforeGroupAdvanceStatistics(otherGroup), /complete ACCESS statistics after-file/);
   const badDate = structuredClone(timelines); badDate.records.find(row => row.slug === 'bewave').eventDate = '2025-10-31';
   assert.throws(() => beforeGroupAdvanceTimelineRecords(badDate), /complete group-advance announcement/);
   const otherRecord = structuredClone(timelines); otherRecord.records.find(row => row.slug === 'geenius').recordDate = '2025-01-01';

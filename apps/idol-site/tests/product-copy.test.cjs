@@ -1,8 +1,19 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript'),React=require('react');
 const root=path.resolve(__dirname,'..');
 const {beforeHeyGabbyViewing,beforeHeyGabbyViewingNotes}=require('./helpers/heygabby-viewing-baseline.cjs');
 function mod(file){const e={};const code=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;vm.runInNewContext(`(function(require,exports){${code}})`,{React,URL})(n=>{const timelineModule=require('./helpers/timeline-dependency-loader.cjs').timelineDependency(n);if(timelineModule!==undefined)return timelineModule;if(n==='@/data/ui/alternative-notes.json')return JSON.parse(fs.readFileSync(root+'/data/ui/alternative-notes.json','utf8'));throw Error(n)},e);return e;}
 const copy=mod('lib/idol/product-copy.ts'),display=mod('lib/idol/stage-display.ts');
+test('a contradictory MV link explains the unsaved draft and how to recover',()=>{
+ const message=copy.requestMessage('MV_SOURCE_CHANGED');
+ assert.match(message,/不同视频.*未保存.*输入仍在.*核对视频后重试/);
+});
+test('programme captions do not transfer a reviewed clip to a different part or cid',()=>{
+ const source={url:'https://www.bilibili.com/video/BV1bo4y1x7LV/?p=1&cid=1115512650',label:'节目原文'};
+ assert.match(copy.programmeLinkLabel(source),/18:05–21:13/);
+ for(const url of [source.url.replace('?p=1','?p=2'),source.url.replace('1115512650','1115512651')]){
+  assert.equal(copy.programmeLinkLabel({...source,url}),source.label);
+ }
+});
 test('empty cast metadata is omitted without erasing explicit pending review flags',()=>{for(const value of ['', ' ', '\n'])assert.equal(copy.castWarning(value),'');for(const value of ['待交叉核实','未确认','未核验'])assert.equal(copy.castWarning(value),'出演待确认');assert.equal(copy.castWarning('具名截图'),'');});
 test('all historical alternative notes are exact work/video pairs without maintenance prose',()=>{const data=beforeHeyGabbyViewing(JSON.parse(fs.readFileSync(root+'/data/stages/supplements.json','utf8')));const notes=beforeHeyGabbyViewingNotes(JSON.parse(fs.readFileSync(root+'/data/ui/alternative-notes.json','utf8')));let n=0;for(const [id,w] of Object.entries(data.works))for(const a of w.alternatives??[]){assert.ok(Object.hasOwn(notes[id]??{},a.id),id+' '+a.id);assert.equal(copy.alternativeViewingNote({id},a),notes[id][a.id]);assert.doesNotMatch(notes[id][a.id],/核验|元数据|证据|覆盖|recordId|sourceKey|采集|AV|播放器缓冲|最高赞|全网/);n++;}assert.equal(n,87);assert.match(notes.recvxyHuKMLz7L['youtube-0aEgFTk7B9o'],/2Spade/);assert.match(notes.recvxyHuKMxwnW['youtube-0aEgFTk7B9o'],/Zedd/);assert.equal(copy.alternativeViewingNote({id:'rec28ldfRTrF2E'},{id:'youtube-bE25vNsyrtY',version:{match:'exact'}}),'');});
 test('meaningful version and playback differences survive product copy cleanup',()=>{const n=JSON.parse(fs.readFileSync(root+'/data/ui/alternative-notes.json','utf8'));const all=Object.values(n).flatMap(Object.values).join(' ');for(const x of ['j-hope','Ado','8 人阵容','7 人','演唱语种待确认','歌词是否','37:59–41:00','1:31:45–1:34:52','不会自动停止','缩短版'])assert.ok(all.includes(x),x);assert.equal(copy.castWarning('具名截图'),'');assert.equal(copy.castWarning('文字资料'),'');assert.equal(copy.castWarning('待交叉核实'),'出演待确认');assert.match(copy.mvVersionWarning('版本待确认'),/原有评分已保留/);assert.equal(copy.mvVersionWarning('官方来源已核验'),'');});

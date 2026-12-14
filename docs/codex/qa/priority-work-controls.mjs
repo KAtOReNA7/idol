@@ -1,4 +1,5 @@
-// Use a signed-in Codex IAB test tab. The checks open controls but do not submit a score or play media.
+// Historical v225 seven-member comparison. For routine checks choose an affected
+// work other than BILLIONAIRE per AGENTS.md. No score submission or media playback.
 import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
 const baseline = require('../evidence/20261122-v225/formal-billionaire-scores.json');

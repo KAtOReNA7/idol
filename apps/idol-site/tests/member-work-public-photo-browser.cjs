@@ -1,56 +1,90 @@
-// Read-only local browser regression. Supply an existing public catalog fixture;
-// this script neither creates private records nor changes the development server.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..');
+'use strict';
+// Read-only member page QA. Only public tuples and measured local originals are
+// exported to the Codex driver. A supplied fixture never grants editing access.
+const fs=require('node:fs');
+const path=require('node:path');
+const os=require('node:os');
+const {pathToFileURL}=require('node:url');
+const assert=require('node:assert/strict');
+const sharp=require('sharp');
+const {loopback,start,appResponse,showScriptErrors,requireAnonymous,save}=require('./browser/qa-host.cjs');
+const load=require('./helpers/public-artist-loader.cjs');
+const {memberWorkPhoto,memberWorks}=require('./helpers/image-dependency-loader.cjs').imageDependency('@/lib/idol/member-work-photo');
+const {artistRecognitionEditions}=load('lib/idol/artist-recognition-editions.ts');
+const {createRecognitionSelector}=load('lib/idol/recognition-edition-lookup.ts');
+const registry=require('../data/artist-timeline-registry.json');
 const groups=['xg','aespa','babymonster','hearts2hearts','itzy','katseye','kiiikiii','kissoflife','saymyname','stayc','illit','ive','madein','purplekiss','qwer','rescene','triples','loona','meovv','newjeans','adya','geenius','oddyouth','bewave','candyshop','youngposse'];
-async function main(){
- const playwright=require(process.env.PLAYWRIGHT_MODULE||'playwright');
- const fixturePath=process.env.PUBLIC_CATALOG_FIXTURE;if(!fixturePath)throw Error('PUBLIC_CATALOG_FIXTURE is required');
- const fixture=JSON.parse(fs.readFileSync(fixturePath)),base=process.env.IDOL_BASE_URL||'http://127.0.0.1:4246';
- if(!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw Error('This fixture check requires a local server');
- const out=path.resolve(process.env.QA_OUTPUT||'.member-work-public-photo-qa');fs.mkdirSync(out,{recursive:true});
- const registry=JSON.parse(fs.readFileSync(path.join(root,'data/artist-timeline-registry.json'))),portraits=JSON.parse(fs.readFileSync(path.join(root,'data/mv-public-media.json'))).portraits;
- const selectedGroups=process.env.QA_GROUPS?process.env.QA_GROUPS.split(','):groups;
- const result={base,scope:'Actual local artist components with a fixed public catalog fixture; no production save, owner access change or user IAB.',groups:selectedGroups,checks:[],issues:[],pageErrors:[],resourceFailures:[]};
- const browser=await playwright.chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
- try{
-  const context=await browser.newContext();
-  await context.route(base+'/api/**',route=>{
-   if(!['GET','HEAD'].includes(route.request().method())){result.issues.push('Unexpected API mutation: '+route.request().url());return route.abort();}
-   if(new URL(route.request().url()).pathname==='/api/catalog')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fixture)});
-   return route.continue();
-  });
-  const page=await context.newPage();page.on('pageerror',error=>result.pageErrors.push(error.message));page.on('response',response=>{if(response.status()>=400)result.resourceFailures.push({url:response.url(),status:response.status()});});
-  for(const slug of selectedGroups){
-   const entry=registry.find(row=>row.path==='/artists/'+slug);assert(entry,slug);
-   const member=fixture.members.find(m=>(m.groupIds.includes(entry.groupId)||m.formerGroupIds?.includes(entry.groupId))&&fixture.ratings.some(r=>r.memberIds.includes(m.id)));assert(member,slug+' related member');
-   const related=new Set(fixture.ratings.filter(r=>r.memberIds.includes(member.id)).flatMap(r=>r.workIds));
-   const expected=portraits.filter(p=>p.memberId===member.id&&related.has(p.workId)&&fixture.works.some(w=>w.id===p.workId&&!w.placeholder&&w.url?.includes(p.videoId)));
-   for(const width of [390,1440]){
-    const url=base+entry.path+'?section=members&member='+member.id;
-    try{
-     await page.setViewportSize({width,height:1000});await page.goto(url,{waitUntil:'networkidle',timeout:90000});
-     if(slug==='newjeans')await page.locator('.nj-existing-details summary').click();
-     const slots=page.locator('[data-member-work-identity="available"],[data-member-work-photo-button]');await slots.first().waitFor({timeout:30000});
-     const count=await slots.count();assert.equal(count,expected.length,slug+' every public member/work tuple must reach its existing control');
-     const namedSet=slots.filter({has:page.locator('[data-identity-crop]')});const frame=await namedSet.count()?namedSet.first():slots.first();await frame.scrollIntoViewIfNeeded();
-     if(await frame.locator('img').count())await frame.locator('img').evaluate(image=>image.decode());
-     const shown=await frame.evaluate(element=>{const image=element.querySelector('img'),svg=element.querySelector('svg[data-identity-crop]');return {label:element.getAttribute('aria-label'),sourceKind:element.getAttribute('data-identity-source'),className:element.className,src:image?.getAttribute('src'),image:image?{width:image.naturalWidth,height:image.naturalHeight}:null,crop:svg?.getAttribute('data-identity-crop'),frame:{width:element.getBoundingClientRect().width,height:element.getBoundingClientRect().height}};});
-     assert(shown.frame.width>0&&shown.frame.height>0);assert(shown.label?.includes('原图'));
-     const headings=await page.locator('h1,h2').allTextContents();assert(headings.some(text=>text.trim()),slug+' visible page identity');
-     await frame.locator('..').screenshot({path:path.join(out,slug+'-'+width+'.png')});
-     if(width===390){await frame.focus();await page.keyboard.press('Enter');}else await frame.click();
-     const dialog=page.getByRole('dialog');await dialog.waitFor();await dialog.locator('img').evaluate(image=>image.decode());
-     const original=await dialog.locator('img').getAttribute('src'),bound=expected.find(p=>p.src===original);assert(bound,slug+' full source must belong to the exact public tuple');
-     if(shown.src)assert.equal(original,shown.src);assert((await dialog.textContent()).includes(bound.label));
-     const natural=await dialog.locator('img').evaluate(image=>({width:image.naturalWidth,height:image.naturalHeight}));assert.deepEqual(natural,{width:bound.width,height:bound.height});
-     await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});assert(await frame.evaluate(element=>element===document.activeElement),'focus restored to original control');
-     const scroll=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert(scroll.scroll<=scroll.width+1,slug+' horizontal overflow');
-     assert(await page.locator('[data-member-work-trigger]').count()>0,slug+' work navigation retained');
-     result.checks.push({slug,width,url,memberId:member.id,headings,available:count,expected:expected.length,shown,original,natural,scroll});
-    }catch(error){result.issues.push({slug,width,url,error:error.stack});}
-   }
+const publicRoot=path.resolve(__dirname,'../public');
+
+async function targetsFor(slug,data){
+  const entry=registry.find(row=>row.slug===slug);
+  assert.ok(entry&&entry.path==='/artists/'+slug,slug);
+  const member=data.members.find(m=>(m.groupIds.includes(entry.groupId)||m.formerGroupIds?.includes(entry.groupId))&&
+    data.ratings.some(r=>r.memberIds.includes(m.id)));
+  assert.ok(member,slug+' 缺少关联成员');
+  const select=createRecognitionSelector(artistRecognitionEditions(slug));
+  const expected=[];
+  for(const {work} of memberWorks(data,member.id)){
+    const photo=memberWorkPhoto(work,member.id,null,false,select);
+    if(!photo?.publicImage)continue;
+    const {original,label,src,publicImage}=photo;
+    const local=original.startsWith('/artist/');
+    const item={workId:work.id,videoId:publicImage.videoId,song:work.song,label,src,local};
+    if(local){
+      const file=path.resolve(publicRoot,'.'+original);
+      assert.ok(file.startsWith(publicRoot+path.sep),'原图必须在已公开的素材目录内');
+      const {width,height}=await sharp(file).metadata();
+      if(original===publicImage.src)assert.deepEqual({width,height},{width:publicImage.width,height:publicImage.height});
+      Object.assign(item,{original,width,height});
+    }
+    expected.push(item);
   }
- }finally{await browser.close();fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify(result,null,2));console.log(JSON.stringify({checks:result.checks.length,issues:result.issues,pageErrors:result.pageErrors,resourceFailures:result.resourceFailures.length}));if(result.issues.length||result.pageErrors.length)process.exitCode=1;}
+  assert.ok(expected.some(item=>item.local),slug+' 没有本机原图可核对');
+  return {slug,memberId:member.id,path:entry.path+'?section=members&member='+encodeURIComponent(member.id),expected};
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+
+async function main(){
+  const base=loopback(process.argv[2]||process.env.IDOL_BASE_URL||'http://127.0.0.1:8873');
+  const directory=process.argv[3]||process.env.QA_OUTPUT;
+  const out=directory?path.resolve(directory):fs.mkdtempSync(path.join(os.tmpdir(),'idol-member-images-'));
+  const anonymous=await requireAnonymous(base);
+  const specified=process.env.PUBLIC_CATALOG_FIXTURE;
+  const data=specified?load('lib/idol/public-catalog.ts').projectPublicCatalog(JSON.parse(fs.readFileSync(specified,'utf8'))):anonymous;
+  if(specified){
+    // A fixture is only used to provide the public relationships and images.
+    for(const row of [...data.groups,...data.members,...data.works,...data.ratings]){
+      for(const key of ['note','memory','watched'])if(key in row)row[key]='';
+      for(const key of ['score','stageScore','stylingScore','favorite','average'])if(key in row)row[key]=null;
+      if('ratedCount' in row)row.ratedCount=0;
+    }
+    data.counts.ratedWorks=0;data.counts.scoreSum=0;
+  }
+  const selected=process.env.QA_GROUPS?process.env.QA_GROUPS.split(','):groups;
+  const targets=[];
+  for(const slug of selected)targets.push(await targetsFor(slug,data));
+  if(process.argv.includes('--prepare-only')){
+    save(path.join(out,'targets.json'),{origin:base,targets});
+    console.log('本机原图核验目标已准备，页面未打开。',targets.length);
+    return;
+  }
+  const resourceFailures=[];
+  const {origin}=await start({
+    async route(context){
+      const {url,reply}=context;
+      const {type,body,status}=await appResponse(base,context,{
+        catalog:specified?()=>data:undefined,
+        observer:showScriptErrors,
+      });
+      if(status>=400){
+        resourceFailures.push({path:url.pathname,status});
+        save(path.join(out,'resource-failures.json'),resourceFailures);
+      }
+      reply(body,type,status);
+    },
+  });
+  save(path.join(out,'targets.json'),{origin,targets});
+  save(path.join(out,'resource-failures.json'),resourceFailures);
+  const driver=pathToFileURL(path.join(__dirname,'browser/member-photo-controls.mjs')).href;
+  console.log('nodeRepl.write(await (await import('+JSON.stringify(driver)+')).run(iab,'+JSON.stringify(out)+'))');
+}
+if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});

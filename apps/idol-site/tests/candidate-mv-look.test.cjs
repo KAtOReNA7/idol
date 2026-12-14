@@ -1,9 +1,9 @@
-/* Actual UNIS/Kep1er compositions and gallery; synthetic identities, no private writes. */
+/* Actual artist compositions and gallery, with synthetic ratings and no private writes. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const harness=fs.readFileSync('tests/candidate-density.test.cjs','utf8').split("for(const [slug,count]")[0];
 const context={require,URL,URLSearchParams,AbortController,DOMException,setTimeout,clearTimeout};
 vm.runInNewContext(harness+';globalThis.renderCandidate=renderer;globalThis.makeScenario=scenario;',context);
-for(const slug of ['unis','kep1er','fromis9'])test(slug+' actual member composition retains approved primary, individual reference and legacy gallery',()=>{
+for(const slug of ['unis','kep1er'])test(slug+' actual member composition retains approved primary, individual reference and legacy gallery',()=>{
  const {c,data,last}=context.makeScenario(slug,2);data.mode='live';const r=data.ratings[0];
  r.photo={table:'ratings',recordId:r.id,fieldId:'photos',index:4,sourceKind:'mv_look_photo',approvedLookIdentity:{sameLook:true,memberId:last.id,workId:r.workIds[0],videoId:'abcdefghijk'}};
  r.referencePhoto={...r.photo,index:0,sourceKind:'mv_still',kind:'本 MV 截图'};
@@ -11,11 +11,65 @@ for(const slug of ['unis','kep1er','fromis9'])test(slug+' actual member composit
  assert.match(html,/class="ca-look mv-look-native"/);assert.match(html,/本MV同造型照片/);assert.doesNotMatch(html,/高清/);
  assert.match(html,/record=recDensityRating0&amp;index=4/);assert.doesNotMatch(html,/<img[^>]+table=ratings[^>]+index=0/);assert.match(html,/原MV截图/);
  assert.match(html,/data-member-work-trigger="recDensityZero"/);assert.match(html,/表现 0.0 · 造型 未评分/);assert.equal(JSON.stringify(data),before);
- if(slug!=='fromis9')assert.ok(html.includes(slug==='unis'?'unis-person-pass':'kep1er-person-coordinate'));
+ assert.ok(html.includes(slug==='unis'?'unis-person-pass':'kep1er-person-coordinate'));
  r.referencePhoto.kind='本 MV 合照拼图';assert.doesNotMatch(render(),/原MV截图/);
  r.referencePhoto.kind='本 MV 截图';r.referencePhoto.recordId='another';assert.doesNotMatch(render(),/原MV截图/);
  r.photo.approvedLookIdentity.memberId='another';assert.doesNotMatch(render(),/mv-look-native|record=recDensityRating0/);
  r.photo.sourceKind='mv_still';r.photo.kind='本 MV 截图';r.photo.nativeIdentity={memberId:last.id,workId:r.workIds[0]};
  const legacy=render();assert.match(legacy,/class="ca-look"/);assert.match(legacy,/record=recDensityRating0&amp;index=4/);assert.doesNotMatch(legacy,/mv-look-native|本MV同造型照片|原MV截图/);
  r.photo=null;const missing=render();assert.match(missing,/本 MV 个人造型图暂缺/);assert.doesNotMatch(missing,/mv-look-native|原MV截图/);
+});
+test('fromis_9 profile links to her own gallery with approved primary, individual reference and legacy looks',async()=>{
+ const {memberLookScenario}=require('./helpers/member-look-scenario.cjs');
+ const {render}=require('./helpers/member-photo-view.cjs');
+ const {parse}=require('next/dist/compiled/node-html-parser');
+ const {data,member,rating:r,page,returnTo}=memberLookScenario('fromis9');
+ const roster=require('../data/fromis9-public.json').members;
+ const person=roster.find(p=>p.id===member.id);
+ const profile=(await page()).querySelector('[data-member-module="identity"]');
+ assert.equal(profile.getAttribute('data-member-id'),person.id);
+ assert.equal(profile.querySelector('.f9-large-number').text,String(roster.indexOf(person)+1).padStart(2,'0'));
+ assert.equal(profile.querySelector('h1').text,person.cnName);
+ assert.equal(profile.querySelector('a[data-original-photo]').getAttribute('href'),person.image);
+ assert.equal(profile.querySelector('.photo-source-body a').getAttribute('href'),person.sourceUrl);
+ const link=profile.querySelectorAll('a').find(a=>a.text.includes('作品与评分'));
+ const url=new URL(link.getAttribute('href'),'https://example.invalid');
+ assert.equal(url.pathname,'/');
+ assert.deepEqual(Object.fromEntries(url.searchParams),{view:'members',member:member.id,returnTo});
+
+ const work=data.works[0];
+ r.referencePhoto=r.photo;
+ r.photo={table:'ratings',recordId:r.id,fieldId:'photos',index:4,sourceKind:'mv_look_photo',
+   approvedLookIdentity:{sameLook:true,memberId:member.id,workId:work.id,videoId:'TEST0000000'}};
+ const card=()=>{
+  const details=parse(render('MemberDetail',{data,member,artistReturn:url.searchParams.get('returnTo'),onWork(){},onBack(){},onSaved(){}}));
+  assert.equal(details.querySelector('[data-member-layout]').getAttribute('data-member-id'),person.id);
+  return details.querySelector('[data-browse-anchor="work-'+work.id+'"]');
+ };
+ const before=JSON.stringify(data),primary=card();
+ const expected='/api/media?table=ratings&record='+r.id+'&index=4';
+ assert.equal(primary.querySelector('.mv-identity-frame img').getAttribute('src'),expected);
+ assert.equal(primary.querySelectorAll('img').length,1);
+ assert.equal(primary.querySelector('figcaption').text,'本MV同造型照片');
+ assert.equal(primary.querySelector('.mv-photo-reference button').text,'原MV截图');
+ assert.doesNotMatch(primary.outerHTML,/高清|index=0/);
+ assert.equal(primary.querySelector('[data-member-work-trigger]').getAttribute('data-member-work-trigger'),work.id);
+ assert.deepEqual(primary.querySelectorAll('.member-work-card__score-value').map(n=>[n.text,n.getAttribute('data-unrated')]),[['0.0','false'],['待评','true']]);
+ assert.equal(JSON.stringify(data),before);
+ r.referencePhoto.kind='本 MV 合照拼图';
+ assert.doesNotMatch(card().outerHTML,/原MV截图/);
+ r.referencePhoto.kind='本 MV 截图';
+ r.referencePhoto.recordId='another';
+ assert.doesNotMatch(card().outerHTML,/原MV截图/);
+ r.referencePhoto.recordId=r.id;
+ r.photo.approvedLookIdentity.memberId='another';
+ assert.doesNotMatch(card().outerHTML,/本MV同造型照片|原MV截图|table=ratings/);
+ r.photo={...r.referencePhoto,index:4};
+ const legacy=card();
+ assert.equal(legacy.querySelector('.mv-identity-frame img').getAttribute('src'),expected);
+ assert.doesNotMatch(legacy.outerHTML,/本MV同造型照片|原MV截图/);
+ r.photo=null;
+ const missing=card();
+ assert.equal(missing.querySelector('[data-mv-identity="missing"] button[disabled]').text,'认人图待补');
+ assert.doesNotMatch(missing.outerHTML,/本MV同造型照片|原MV截图|<img/);
 });

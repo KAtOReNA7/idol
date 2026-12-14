@@ -86,9 +86,31 @@ test('absent history and pending data remain safe; no new focus record is create
 test('explicit navigation clears matching target even while restoration is pending',()=>{
  const h=harness();h.history.state={memberWorkFocus:{path:h.path,key:'recWork'},other:9};const m=h.mount(false);m.navigate();assert.equal(h.history.state.memberWorkFocus,undefined);assert.equal(h.history.state.other,9);m.cleanup();
 });
-test('all existing artist implementations and the new shared candidate use capture only for in-page navigation',()=>{
- const files=fs.readdirSync('components').filter(f=>f.endsWith('.tsx')&&fs.readFileSync('components/'+f,'utf8').includes('useArtistScroll('));assert.equal(files.length,14);assert.ok(files.includes('candidate-artist-experience.tsx'));
- for(const file of files){const s=fs.readFileSync('components/'+file,'utf8');assert.equal((s.match(/rememberScroll\(\)/g)||[]).length,1,file);assert.match(s,/function navigate\([^\n]+\{rememberScroll\(\);/,file);assert.match(s,/href=\{artistWorkUrl\(/,file)}
+test('artist navigation captures position before each in-page history write',()=>{
+ const files=fs.readdirSync('components').filter(f=>f.endsWith('.tsx')&&fs.readFileSync('components/'+f,'utf8').includes('useArtistScroll('));
+ const hosts=['adya','atheart','bewave','candyshop','expanded','geenius','hearts2hearts','hitgs','illit','itzy','ive','katseye','kiiikiii','kiof','lesserafim','nmixx','oddyouth','saymyname','spia','stayc','tracer','vcha','vvup','witchx','youngposse'];
+ for(const file of ['artist-sample.tsx','candidate-artist-experience.tsx',...hosts.map(slug=>slug+'-artist.tsx')])assert.ok(files.includes(file),file);
+ for(const file of files){
+  const source=fs.readFileSync('components/'+file,'utf8');
+  const tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+  const remember=source.match(/(\w+)\s*=\s*useArtistScroll\(/)[1];
+  const writes=[],captures=new Map();
+  function inspect(node){
+   if(ts.isCallExpression(node)){
+    const fn=ts.findAncestor(node,ts.isFunctionLike),callee=node.expression.getText(tree);
+    if(callee===remember)captures.set(fn,[...captures.get(fn)??[],node.pos]);
+    if(/^(?:window\.)?history(?:\.(?:pushState|replaceState)|\[.*pushState.*\])$/.test(callee))writes.push({fn,pos:node.pos});
+   }
+   ts.forEachChild(node,inspect);
+  }
+  inspect(tree);
+  assert.ok(writes.length,file);
+  for(const {fn,pos} of writes){
+   const prior=captures.get(fn)?.filter(offset=>offset<pos);
+   assert.equal(prior?.length,1,file+' must remember scroll once before changing history');
+  }
+  assert.match(source,/href=\{artistWorkUrl\(/,file);
+ }
 });
 
 test('timeline return ownership releases on user takeover and explicit tabs save latest scroll',()=>{

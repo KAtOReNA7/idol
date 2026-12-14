@@ -2,7 +2,15 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 function load(file){const e={};vm.runInNewContext('(function(require,exports){'+ts.transpileModule(fs.readFileSync('lib/idol/'+file+'.ts','utf8'),{compilerOptions:{module:1,target:9}}).outputText+'})',{URL,URLSearchParams,Set,Map})(name=>require('./helpers/timeline-dependency-loader.cjs').timelineDependency(name)??load(name.replace('./','')),e);return e;}
 const api=load('personal-record-search'),page=fs.readFileSync('app/page.tsx','utf8');
 const fragment=page.slice(page.indexOf(' const recordSearchActive='),page.indexOf(' const generations='));
-const renderFragment=new Function('data','route','recordQuery','recordLimit','useMemo','indexPersonalRecords','matchPersonalRecords','materializePersonalRecordMatches',fragment+';return {recordSearchActive,recordIndex,recordResults,visibleRecordResults};');
+const renderFragment=new Function('data','route','recordQuery','recordLimit','useMemo','indexPersonalRecords','matchPersonalRecords','materializePersonalRecordMatches','recordScope','notebookScope',fragment+';return {recordSearchActive,recordIndex,recordResults,visibleRecordResults};');
+test('a previous notebook query never indexes the new notebook, even on the first render',()=>{
+ const result=renderFragment(fixture(),{nav:'records'},'needle',48,fn=>fn(),d=>{
+  assert.equal(d,null);
+  return api.indexPersonalRecords(d);
+ },api.matchPersonalRecords,api.materializePersonalRecordMatches,'previous','current');
+ assert.equal(result.recordSearchActive,false);
+ assert.equal(result.visibleRecordResults.length,0);
+});
 const fixture=()=>({groups:[],members:[],ratings:[],works:Array.from({length:30},(_,i)=>({id:'w'+i,song:'Public title',groupIds:[],note:'needle '+i}))});
 function harness(){let memos=[],slot=0,builds=0;return {get builds(){return builds;},render(data,route,query='',limit=24){slot=0;return renderFragment(data,route,query,limit,(fn,deps)=>{const n=slot++,old=memos[n];if(old&&deps.every((d,i)=>Object.is(d,old.deps[i])))return old.value;const value=fn();memos[n]={deps,value};return value;},d=>{if(d)builds++;return api.indexPersonalRecords(d);},api.matchPersonalRecords,api.materializePersonalRecordMatches);}};}
 test('unrelated routes, invalid detail targets and empty queries never read private text',()=>{const data=fixture();for(const w of data.works)Object.defineProperty(w,'note',{get(){throw Error('unexpected private-index read');}});const h=harness();for(const route of [{nav:'home'},{nav:'works'},{nav:'members'},{nav:'groups'},{nav:'records',work:'missing'},{nav:'records',member:'missing'},{nav:'records',groupId:'missing'}])assert.equal(h.render(data,route,'needle').recordResults.length,0);for(const query of ['', '  \n '])assert.equal(h.render(data,{nav:'records'},query).recordResults.length,0);assert.equal(h.builds,0);});

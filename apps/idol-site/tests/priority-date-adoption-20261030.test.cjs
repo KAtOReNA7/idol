@@ -1,4 +1,5 @@
 'use strict';
+const {beforeMemberScoreBinding}=require('./helpers/before-member-score-binding.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const load=require('./helpers/public-artist-loader.cjs');
@@ -55,7 +56,7 @@ test('dates retain exact approved precision and every existing relationship iden
   'data/snapshot.json':'dedbfb37f19a55d9cc1916ddb0a0ae21e537843343956731fe4089ade6606547',
   'lib/idol/native-save.ts':'6952167d3f95970ffe6371af32993edd01c65227276d9b25b4f08656e1a7fef9',
   'lib/idol/save.ts':'497adc25957399615f0fe9fdcb5b2ef052097220e044e5ac8526ac8e73756887',
- }))assert.equal(hash(fs.readFileSync(path.join(root,file))),sha,'unchanged personal fields, IDs, relations and owner write checks '+file);
+ }))assert.equal(hash(beforeMemberScoreBinding(file,fs.readFileSync(path.join(root,file)))),sha,'unchanged personal fields, IDs, relations and owner write checks '+file);
 });
 
 test('actual shared rendering displays each promoted fact once with month precision and keeps unresolved facts on separate reporting cards',()=>{

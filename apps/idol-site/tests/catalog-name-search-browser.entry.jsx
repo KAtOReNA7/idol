@@ -1,37 +1,110 @@
-// Synthetic catalog only. Exercise the real App, React memo invalidation and
-// browser history without credentials, production reads or writes.
-import React from 'react';
-import {createRoot} from 'react-dom/client';
-import App from '../app/page';
-const checks=[],requests=[];
+// The same public display projection is used in both name and note searches.
+import {
+  assert,button,focusCard,groups as groupCards,input,mockCatalog,mount,navigate,
+  recordField,requests,runFixture,select,until,
+} from './browser/catalog-fixture';
 const group=(id,name,company)=>({id,name,currentName:'',generation:'第四代',company,country:'',note:'privategroupneedle',debut:'2000-01-01',memberIds:[],workIds:[],average:9,ratedCount:2});
 const groups=[group('recSyntheticLe','LE SSERAFIM','SOURCE MUSIC'),{...group('recSyntheticIdle','(G)I-DLE','CUBE'),currentName:'i-dle'}];
 const works=Array.from({length:30},(_,i)=>({id:'recSyntheticW'+i,name:'Synthetic work '+i,song:'Eve-Psyche '+i,officialTitle:'Synthetic Official Video',groupIds:[groups[0].id],url:'',score:i===1?9:null,stageScore:null,note:'privateworkneedle',watched:i===1?'已观看':'未观看',videoType:'MV',version:'Studio Version',releaseDate:'2000-01-01',ratingIds:[],source:'',verification:'',channel:'',stage:null,stageResearch:{status:'pending',reason:'synthetic',checkedAt:null}}));
 const members=Array.from({length:30},(_,i)=>({id:'recSyntheticM'+i,name:'Synthetic member '+i,stageName:'KIM CHAE-WON '+i,cnName:'金采源 '+i,groupIds:[groups[0].id],photo:null,favorite:i===0?0:null,note:'privatememberneedle',profile:'',status:'',country:'',role:'',officialUrl:'',birthDate:''}));
-const catalog={mode:'snapshot',capturedAt:'2000-01-01',loadedAt:'2000-01-01',warning:null,groups,members,works,ratings:[],counts:{groups:2,members:30,works:30,ratings:0,ratedWorks:1,scoreSum:9}};
+const catalog={mode:'live',capturedAt:'2000-01-01',loadedAt:'2000-01-01',warning:null,groups,members,works,ratings:[],counts:{groups:2,members:30,works:30,ratings:0,ratedWorks:1,scoreSum:9}};
 let response=catalog;
-window.fetch=async(input,options={})=>{requests.push(String(input));if(options.method&&options.method!=='GET')throw Error('Fixture forbids writes');const url=String(input);const body=url.startsWith('/api/catalog')?response:url==='/api/status'?{source:'feishu'}:null;if(!body)throw Error('Blocked request');return new Response(JSON.stringify(body),{headers:{'content-type':'application/json'}});};
-window.confirm=()=>false;window.alert=()=>{};
-const delay=()=>new Promise(resolve=>setTimeout(resolve,50));
-async function until(fn){for(let i=0;i<100;i++){if(fn())return;await delay();}throw Error('Timed out');}
-const assert=(ok,label)=>{if(!ok)throw Error(label);checks.push(label);};
-const button=text=>[...document.querySelectorAll('button')].find(node=>node.getAttribute('aria-label')===text||node.textContent.trim()===text);
-const search=()=>document.querySelector('input[aria-label="搜索"]');
-async function input(node,value){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(node,value);node.dispatchEvent(new Event('input',{bubbles:true}));await delay();}
-async function select(label,value){const node=document.querySelector(`select[aria-label="${label}"]`);Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(node,value);node.dispatchEvent(new Event('change',{bubbles:true}));await delay();}
-const cards=()=>document.querySelectorAll('.work-grid .work-card');
-async function run(){
- history.replaceState(null,'','/?view=works');createRoot(document.querySelector('#fixture')).render(<App/>);await until(()=>cards().length===24);
- const initial=requests.length;await input(search(),'ＥＶＥＰＳＹＣＨＥ lesserafim');assert(cards().length===24,'NFKC and compact work/group names return 24-row first page');assert(document.querySelector('.result-line').textContent.includes('30 支作品'),'full result count remains 30');assert(requests.length===initial,'typing only searches current catalog, no fetch');assert(history.state.idolBrowse.lists.works.search==='ＥＶＥＰＳＹＣＨＥ lesserafim','history preserves the typed public query unchanged');
- button('再看 24 条').click();await until(()=>cards().length===30);const target=cards()[25];target.scrollIntoView();target.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));target.focus();window.dispatchEvent(new Event('scroll'));await delay();const key=target.dataset.browseAnchor,y=scrollY;target.click();await until(()=>button('返回 作品库'));button('返回 作品库').click();await until(()=>cards().length===30);await delay();assert(document.activeElement?.dataset.browseAnchor===key,'work Back restores exact card focus');assert(Math.abs(scrollY-y)<4,'work Back restores scroll');assert(search().value==='ＥＶＥＰＳＹＣＨＥ lesserafim','work Back retains query and expanded pagination');
- await input(search(),'---');assert(cards().length===0,'punctuation-only work search has no results');await input(search(),'💗');assert(cards().length===0,'emoji-only work search has no results');await input(search(),'privateworkneedle');assert(cards().length===0,'public work search excludes saved notes');await input(search(),'evepsyche');assert(cards().length===24,'changed query resets to 24');
- await select('按观看状态筛选','watched');assert(cards().length===1,'watch filter still intersects query');await select('作品排序','score-desc');assert(cards()[0].textContent.includes('9.0'),'score sorting still uses MV score');button('重置筛选').click();await until(()=>cards().length===24);
- button('成员档案').click();await until(()=>document.querySelectorAll('.member-tile').length===24);await input(search(),'金采源 chaewon lesserafim');assert(document.querySelectorAll('.member-tile').length===24,'member Chinese display name, separated stage name and group use multiword AND');button('再看 24 条').click();await until(()=>document.querySelectorAll('.member-tile').length===30);assert(true,'member pagination retains all 30 matches');await input(search(),'privatememberneedle');assert(document.querySelectorAll('.member-tile').length===0,'public member search excludes saved notes');await input(search(),'💗');assert(document.querySelectorAll('.member-tile').length===0,'emoji-only member search has no results');
- button('团体索引').click();await until(()=>document.querySelector('input[aria-label="搜索团体或公司"]'));const groupInput=()=>document.querySelector('input[aria-label="搜索团体或公司"]');await input(groupInput(),'ＧＩＤＬＥ cube');assert(document.querySelectorAll('.group-index-card').length===1,'group historical name tolerates punctuation and full width');assert(document.querySelector('.group-index-card h2').textContent==='(G)I-DLE','display name is unchanged');await input(groupInput(),'idle');assert(document.querySelectorAll('.group-index-card').length===1,'existing current name remains searchable');await input(groupInput(),'lesserafim source');assert(document.querySelectorAll('.group-index-card').length===1,'group/company multiword AND remains intact');const groupTarget=document.querySelector('.group-index-card');groupTarget.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));groupTarget.focus();groupTarget.click();await until(()=>button('返回 团体索引'));button('返回 团体索引').click();await until(()=>groupInput());await delay();assert(document.activeElement?.dataset.browseAnchor==='group-recSyntheticLe','group Back restores exact card focus');await input(groupInput(),'---');assert(document.querySelectorAll('.group-index-card').length===0,'punctuation-only group search has no results');button('清除团体搜索').click();await delay();assert(document.querySelectorAll('.group-index-card').length===2&&document.activeElement===groupInput(),'group clear restores all records and input focus');
- response=structuredClone(catalog);response.groups[0].name='Renamed Group';response.works[0].song='New-Title';response.works[0].score=0;response.works[0].watched='已观看';response.members[0].cnName='新名字';button('更新内容').click();await until(()=>document.querySelector('.group-index-card h2')?.textContent==='Renamed Group');await input(groupInput(),'renamedgroup');assert(document.querySelectorAll('.group-index-card').length===1,'catalog refresh rebuilds group-name index');
- button('成员档案').click();await until(()=>search());await input(search(),'新名字 renamedgroup');assert(document.querySelectorAll('.member-tile').length===1,'catalog refresh rebuilds member Chinese and linked group names');
- button('作品库').click();await until(()=>search());await input(search(),'newtitle renamedgroup');assert(cards().length===1&&cards()[0].textContent.includes('0.0'),'catalog refresh rebuilds work names and shows new zero score');await select('按观看队列筛选','tonight');assert(cards().length===0,'refreshed score/watch state leaves the pending queue');
- button('搜我的记录').click();await until(()=>document.querySelector('input[aria-label="搜索我的已保存记录"]'));await input(document.querySelector('input[type=search]'),'privateworkneedle');await until(()=>document.querySelectorAll('article').length===24);assert(!JSON.stringify(history.state).includes('privateworkneedle')&&!location.href.includes('privateworkneedle'),'independent private query stays out of history and URL');
- document.querySelector('#results').textContent=JSON.stringify({status:'passed',checks,requests});
-}
-run().catch(error=>{document.querySelector('#results').textContent=JSON.stringify({status:'failed',checks,error:error.message});});
+
+mockCatalog(()=>response);
+const cards=()=>document.querySelectorAll('main [data-lb-work-id] button[data-browse-anchor]');
+const workSearch=()=>document.querySelector('main .lb-filters input[data-library-focus="search"]');
+const memberSearch=()=>document.querySelector('main input[aria-label="搜索"]');
+const groupSearch=()=>document.querySelector('main input[aria-label="搜索团体或公司"]');
+const memberCards=()=>document.querySelectorAll('main .member-tile');
+const workQuery='ＥＶＥＰＳＹＣＨＥ lesserafim';
+
+runFixture(async()=>{
+  history.replaceState(null,'','/?view=works');
+  mount();
+  await until(()=>cards().length===24,'作品库首页');
+  const initial=requests.length;
+  await input(workSearch(),workQuery);
+  assert(cards().length===24,'全角作品名与团名组合搜索，第一页 24 项');
+  assert(document.querySelector('.lb-results-summary').textContent.includes('共 30 项'),'共匹配 30 项');
+  assert(requests.length===initial,'公开名称检索无需额外请求');
+  assert(history.state.idolBrowse.lists.works.search===workQuery,'公开搜索原词留在浏览历史');
+  button('下一页').click();
+  await until(()=>cards().length===6,'作品库第二页');
+  const target=cards()[1],{key,y}=await focusCard(target);
+  target.click();
+  await until(()=>button('返回 作品'),'进入作品详情');
+  button('返回 作品').click();
+  await until(()=>cards().length===6&&document.activeElement?.dataset.browseAnchor===key,'恢复第二页和原作品按钮焦点');
+  assert(history.state.idolBrowse.lists.works.page===2&&workSearch().value===workQuery,'返回保留页码和搜索词');
+  assert(Math.abs(scrollY-y)<4,'返回恢复作品位置');
+
+  for(const query of ['---','💗','privateworkneedle']){
+    await input(workSearch(),query);
+    assert(cards().length===0,'作品名称搜索排除标点、表情或点评 · '+query);
+  }
+  await input(workSearch(),'evepsyche');
+  assert(cards().length===24&&history.state.idolBrowse.lists.works.page===1,'变更查询回到第一页');
+  await select('观看状态','watched');
+  assert(cards().length===1,'观看状态与关键词同时生效');
+  await select('作品排序','score-desc');
+  assert(cards()[0].textContent.includes('9.0'),'按 MV 分数排序');
+  button('重置全部条件').click();
+  await until(()=>cards().length===24&&!workSearch().value,'重置全部条件');
+
+  await navigate('成员');
+  await until(()=>memberCards().length===24,'成员目录');
+  await input(memberSearch(),'金采源 chaewon lesserafim');
+  assert(memberCards().length===24,'成员中文名、分隔艺名和团名组合检索');
+  button('再看 24 条').click();
+  await until(()=>memberCards().length===30,'展开全部 30 名成员');
+  for(const query of ['privatememberneedle','💗']){
+    await input(memberSearch(),query);
+    assert(memberCards().length===0,'成员名称检索排除备注或表情 · '+query);
+  }
+  await navigate('团体');
+  await until(groupSearch,'团体搜索');
+  await input(groupSearch(),'ＧＩＤＬＥ cube');
+  assert(groupCards().length===1&&groupCards()[0].querySelector('h3').textContent==='(G)I-DLE','历史团名匹配全角和标点，保留显示名称');
+  await input(groupSearch(),'idle');
+  assert(groupCards().length===1,'现名可检索');
+  await input(groupSearch(),'lesserafim source');
+  assert(groupCards().length===1,'团名与公司组合检索');
+  const groupTarget=groupCards()[0];
+  await focusCard(groupTarget);
+  groupTarget.click();
+  await until(()=>button('返回 团体'),'团体详情');
+  button('返回 团体').click();
+  await until(()=>groupSearch()&&document.activeElement?.dataset.browseAnchor==='group-recSyntheticLe','团体详情返回后恢复原卡片焦点');
+  assert(groupSearch().value==='lesserafim source','团体详情返回后保留关键词');
+  await input(groupSearch(),'---');
+  assert(groupCards().length===0,'纯标点不匹配团体');
+  button('清除团体搜索').click();
+  await until(()=>groupCards().length===2&&document.activeElement===groupSearch(),'清空后恢复全部团体及输入焦点');
+
+  response=structuredClone(catalog);
+  response.groups[0].name='Renamed Group';
+  response.works[0].song='New-Title';
+  response.works[0].score=0;
+  response.works[0].watched='已观看';
+  response.members[0].cnName='新名字';
+  button('更新内容').click();
+  await until(()=>[...groupCards()].some(card=>card.querySelector('h3').textContent==='Renamed Group'),'重新载入团名');
+  await input(groupSearch(),'renamedgroup');
+  assert(groupCards().length===1,'更新后重建团名索引');
+  await navigate('成员');
+  await until(memberSearch,'更新后的成员目录');
+  await input(memberSearch(),'新名字 renamedgroup');
+  assert(memberCards().length===1,'更新后重建成员及关联团名索引');
+  await navigate('作品');
+  await until(workSearch,'更新后的作品库');
+  await input(workSearch(),'newtitle renamedgroup');
+  assert(cards().length===1&&cards()[0].textContent.includes('0.0'),'更新后使用新作品名和真实零分');
+  await select('观看队列','tonight');
+  assert(cards().length===0,'已看且评分为零的作品移出待看');
+  await navigate('搜索记录');
+  await until(recordField,'访客公开记录搜索');
+  await input(recordField(),'privateworkneedle');
+  await until(()=>document.querySelectorAll('main article').length===24,'作品点评检索结果');
+  assert(!JSON.stringify(history.state).includes('privateworkneedle')&&!location.href.includes('privateworkneedle'),'记录搜索词不进入历史或网址');
+  assert(requests.every(({url,method})=>url.startsWith('/api/catalog?')&&method==='GET'),'访客只读取合成公开目录');
+});

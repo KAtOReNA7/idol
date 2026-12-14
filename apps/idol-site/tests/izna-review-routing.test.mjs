@@ -40,12 +40,12 @@ test('record mapping preserves exact query and returnTo, supports copy/new-tab, 
 test('real native MV and stage links retain exact slots and safe return context after review mapping',async()=>{
   const design=JSON.parse(fs.readFileSync(path.join(root,'data/izna-editorial.json')));
   const compiled=await build({stdin:{contents:"export {routeUrl} from './lib/idol/journey';export {safeArtistReturn} from './lib/idol/artist-navigation';",resolveDir:root,loader:'ts'},absWorkingDir:root,bundle:true,write:false,platform:'node',format:'cjs',logLevel:'silent'});
-  const module={exports:{}};vm.runInNewContext(compiled.outputFiles[0].text,{module,exports:module.exports,URL,URLSearchParams});
+  const compiledModule={exports:{}};vm.runInNewContext(compiled.outputFiles[0].text,{module: compiledModule,exports:compiledModule.exports,URL,URLSearchParams});
   for(const slot of ['MV','STAGE']){
     const video=design.works.find(row=>row.id==='rec28ldfRTrNwO'&&row.type===slot);
     const request={action:'open-rating',groupId:design.group.id,workId:video.id,videoId:video.videoId,videoType:video.videoType,slotType:slot,returnTo:'#/works?kind='+slot+'&detail='+video.key};
     const binding={kind:'video',groupId:design.group.id,workId:video.id,videoId:video.videoId,videoType:video.videoType,slotType:slot,sourceKey:video.videoId,parentWorkIds:[video.id],clip:null,scoreBindingVerified:true,evidence:'test:exact-existing-identity'};
-    const services={...module.exports,bindings:[binding]};
+    const services={...compiledModule.exports,bindings:[binding]};
     const href=nativeHref(design,request,services);assert.ok(href);
     const mapped=new URL(reviewRecordHref(href,origin+ARTIST_PATH),origin);
     assert.equal(mapped.pathname,RECORDS_PATH);assert.equal(mapped.searchParams.get('work'),video.id);
@@ -106,10 +106,10 @@ test('the real shared App navigation hook keeps records.html on initialization, 
   const restore=installRecordHistory(browser.history,browser.location);
   let slots=[],index=0,effects=[];
   const React={useState(initial){const i=index++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return[slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];},useRef(value){const i=index++;return slots[i]??(slots[i]={current:value});},useCallback:fn=>fn,useEffect:fn=>effects.push(fn),useLayoutEffect:()=>{}};
-  const module={exports:{}};
-  const context={module,exports:module.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
+  const compiledModule={exports:{}};
+  const context={module: compiledModule,exports:compiledModule.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
   vm.runInNewContext(compiled.outputFiles[0].text,context);
-  const mount=()=>{slots=[];index=0;effects=[];const value=module.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
+  const mount=()=>{slots=[];index=0;effects=[];const value=compiledModule.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
   const journey=mount();
   assert.equal(browser.location.pathname,RECORDS_PATH);
   assert.equal(browser.history.state.reviewScroll,210);

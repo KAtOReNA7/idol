@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 // Component and hook contract checks; actual browser geometry is checked separately.
 const test = require('node:test');
 const assert = require('node:assert/strict');

@@ -19,7 +19,7 @@ test('native ifeye retains all fourteen old image files, even when a legacy mani
  assert.deepEqual(auditUnusedIfeyeOriginalBuildAssets(root),[]);
  // Isolate the unrelated YOUNG POSSE audit; never relax its production pins.
  const result=await build({entryPoints:['scripts/audit-unused-display-assets.mjs'],bundle:true,platform:'node',format:'cjs',write:false,define:{'import.meta.url':JSON.stringify(new URL('../scripts/audit-unused-display-assets.mjs',import.meta.url).href)},plugins:[{name:'unrelated-audit-fixture',setup(b){b.onResolve({filter:/audit-youngposse-retained-originals/},()=>({path:'stub',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export const youngposseAuditTexts=()=>((_file,text)=>text)',loader:'js'}));}}],logLevel:'silent'});
- const module={exports:{}};vm.runInThisContext('(function(require,module,exports){'+result.outputFiles[0].text+'\n})')(require,module,module.exports);
- assert.deepEqual(module.exports.auditUnusedDisplayAssets(root,{version:1,groups:{ifeye:inventory},files}),[]);
+ const compiledModule={exports:{}};vm.runInThisContext('(function(require,module,exports){'+result.outputFiles[0].text+'\n})')(require,compiledModule,compiledModule.exports);
+ assert.deepEqual(compiledModule.exports.auditUnusedDisplayAssets(root,{version:1,groups:{ifeye:inventory},files}),[]);
  for(const name of Object.keys(inventory))assert.equal(fs.readFileSync(path.join(root,'dist/client',prefix,name),'utf8'),'retained');
 });

@@ -10,17 +10,19 @@ test('absence requires the exact work and current video; animation labels and mi
  assert.equal(mvMemberAbsence({id:'recMissing',url:'',videoType:'动画',photo:null,ratingIds:[]}),null);
 });
 test('score guard uses resolved works and cannot be disabled by a client appearance claim',async()=>{
- const r=rows.entries[0],work={id:r.workId,url:'https://www.youtube.com/watch?v='+r.videoId};let calls=0;const read=async()=>{calls++;return work;};
- for(const values of [{score:5},{stylingScore:4},{score:null},{score:5,memberAppears:true}])await assert.rejects(assertMemberScoreAllowed(values,[r.workId],read),e=>e.code==='MV_HAS_NO_MEMBERS');
- assert.equal(calls,4);await assertMemberScoreAllowed({note:'synthetic'},[r.workId],()=>{throw Error('unneeded read')});
- await assertMemberScoreAllowed({score:5},['recMissing'],async()=>({id:'recMissing',url:'https://www.youtube.com/watch?v=abcdefghijk'}));
+ const r=rows.entries[0],work={id:r.workId,url:'https://www.youtube.com/watch?v='+r.videoId,memberId:'recMember'};let calls=0;const read=async()=>{calls++;return work;};
+ const links={workIds:[r.workId],memberIds:[work.memberId]};
+ for(const values of [{score:5},{stylingScore:4},{score:null},{score:5,memberAppears:true}])await assert.rejects(assertMemberScoreAllowed(values,links,read),e=>e.code==='MV_HAS_NO_MEMBERS');
+ assert.equal(calls,4);await assertMemberScoreAllowed({note:'synthetic'},links,()=>{throw Error('unneeded read')});
+ await assertMemberScoreAllowed({score:5},{...links,workIds:['recMissing']},async()=>({id:'recMissing',url:'https://www.youtube.com/watch?v=abcdefghijk',memberId:work.memberId}));
 });
 const file=path.join(root,'tests/native-storage.test.cjs'),prefix=fs.readFileSync(file,'utf8').split("test('native save changes")[0],mod=new Module(file,module);mod.filename=file;mod.paths=Module._nodeModulePaths(path.dirname(file));mod._compile(prefix+'\nmodule.exports=harness;',file);const harness=mod.exports;
 test('native save blocks no-member scores before a journal/write while preserving existing ratings and MV scoring',async()=>{
  const h=harness();await h.init();const r=rows.entries[0],F=h.load('lib/idol/fields.ts').F;
  const workRaw={[F.works.url]:'https://www.youtube.com/watch?v='+r.videoId,[F.works.score]:7},workRev=await h.load('lib/idol/native-save.ts').nativeRevision('snap','works',r.workId,1,workRaw);
  h.sql.prepare('INSERT INTO idol_native_records(key,snapshot_id,table_key,record_id,fields_json,revision,version,updated_at) VALUES (?,?,?,?,?,?,?,?)').run('snap:works:'+r.workId,'snap','works',r.workId,JSON.stringify(workRaw),workRev,1,1);
- const ratingFields=[{field_id:F.ratings.score,field_name:'表现分',type:1},{field_id:F.ratings.stylingScore,field_name:'造型分',type:2},{field_id:F.ratings.works,field_name:'作品',type:18}],raw={[F.ratings.works]:[r.workId],[F.ratings.score]:'8',[F.ratings.stylingScore]:9},rev=await h.load('lib/idol/native-save.ts').nativeRevision('snap','ratings','recSyntheticRating',1,raw);
+ h.sql.prepare('INSERT INTO idol_native_records(key,snapshot_id,table_key,record_id,fields_json,revision,version,updated_at) VALUES (?,?,?,?,?,?,?,?)').run('snap:members:recMember','snap','members','recMember','{}','synthetic',1,1);
+ const ratingFields=[{field_id:F.ratings.score,field_name:'表现分',type:1},{field_id:F.ratings.stylingScore,field_name:'造型分',type:2},{field_id:F.ratings.works,field_name:'作品',type:18},{field_id:F.ratings.members,field_name:'成员',type:18}],raw={[F.ratings.works]:[r.workId],[F.ratings.members]:['recMember'],[F.ratings.score]:'8',[F.ratings.stylingScore]:9},rev=await h.load('lib/idol/native-save.ts').nativeRevision('snap','ratings','recSyntheticRating',1,raw);
  h.sql.prepare('INSERT INTO idol_native_fields VALUES (?,?,?,?)').run('snap:ratings','snap','ratings',JSON.stringify(ratingFields));
  h.sql.prepare('INSERT INTO idol_native_records(key,snapshot_id,table_key,record_id,fields_json,revision,version,updated_at) VALUES (?,?,?,?,?,?,?,?)').run('snap:ratings:recSyntheticRating','snap','ratings','recSyntheticRating',JSON.stringify(raw),rev,1,1);
  await assert.rejects(h.save('owner',{table:'ratings',recordId:'recSyntheticRating',revision:rev,operationId:crypto.randomUUID(),values:{score:4}}),e=>e.code==='MV_HAS_NO_MEMBERS');

@@ -20,7 +20,11 @@ test('third historical batch admits exactly 17 reviewed photographs with 1 HD an
  for(const c of extra)assert.doesNotMatch(c.memberName,/[（(]/);
 });
 test('all 190 candidates remain hash-unique and all 173 published operation hashes remain immutable',()=>{
- const legacy=JSON.parse(fs.readFileSync('data/photo-import-candidates.json')),all=[...legacy.candidates,...registry.filter(c=>!['mv-look.20261018.nightmiyeon1','mv-look.20261019.soldelta4'].includes(c.candidateVersion))],{stable}=load('lib/idol/hash.ts');
+ // This receipt ends at the last reviewed entry. Later append-only batches have their own checks.
+ const legacy=JSON.parse(fs.readFileSync('data/photo-import-candidates.json'));
+ const end=registry.indexOf(extra.at(-1));
+ assert.ok(end>=0);
+ const all=[...legacy.candidates,...registry.slice(0,end+1)],{stable}=load('lib/idol/hash.ts');
  assert.equal(all.length,190);assert.equal(new Set(all.map(c=>c.id)).size,190);assert.equal(new Set(all.map(c=>c.sha256)).size,190);
  for(const expected of JSON.parse(fs.readFileSync('tests/fixtures/photo-import-published-173-hashes.json'))){const c=all.find(c=>c.id===expected.id);assert.ok(c);assert.equal(sha(stable({batch:c.candidateVersion??legacy.version,candidate:c})),expected.hash);}
  const src=fs.readFileSync('lib/idol/photo-append-candidates.ts','utf8');const marker=',\n  {\n    "ratingId": "'+extra[0].ratingId+'",\n    "workId": "'+extra[0].workId+'",';const pos=src.lastIndexOf(marker);assert.ok(pos>0);assert.equal(sha(src.slice(0,pos)+'\n];\n'),fixture.oldRegistrySourceSHA256);

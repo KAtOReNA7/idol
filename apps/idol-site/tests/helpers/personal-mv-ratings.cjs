@@ -13,10 +13,26 @@ const source=[
  "export {createArchive,stepArchive} from './lib/idol/archive-transfer';","export {backupManifest} from './lib/idol/archive-backup';",
  "export {hash} from './lib/idol/hash';","export {prepareCatalog,summarizeMembers} from './lib/idol/personal-insights';"
 ].join('\n');
-const bundle=esbuild.buildSync({stdin:{contents:source,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',
- external:['react','react/*','react-dom','react-dom/*','cloudflare:workers','server-only','@/app/chatgpt-auth'],
- loader:{'.css':'empty'},logLevel:'silent'}).outputFiles[0].text;
-function harness(){
+// The loopback score fixture needs only the storage operations. Do not build
+// the catalog fallback, HTTP handlers, auth or backup code for that process.
+const scoreSource=[
+ "export {savePersonalMvRating,personalMvRatingsForOwner} from './lib/idol/personal-mv-ratings';",
+ "export {ownControl} from './lib/idol/native-storage';",
+ "export {F} from './lib/idol/fields';",
+].join('\n');
+const bundles=new Map();
+function compile(scoreOnly){
+ if(!bundles.has(scoreOnly)){
+  const build=esbuild.buildSync({stdin:{contents:scoreOnly?scoreSource:source,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',
+   external:['react','react/*','react-dom','react-dom/*','cloudflare:workers','server-only','@/app/chatgpt-auth'],
+   loader:{'.css':'empty'},logLevel:'silent',metafile:scoreOnly});
+  if(scoreOnly&&Object.keys(build.metafile.inputs).some(name=>/^(?:app\/|data\/snapshot|lib\/idol\/(?:http|catalog|snapshot-fallback)\.)/.test(name)))throw Error('Unexpected dependency in isolated score fixture');
+  bundles.set(scoreOnly,build.outputFiles[0].text);
+ }
+ return bundles.get(scoreOnly);
+}
+function harness({scoreOnly=false}={}){
+ const bundle=compile(scoreOnly);
  const sql=new DatabaseSync(':memory:');
  for(const file of fs.readdirSync('drizzle').filter(name=>name.endsWith('.sql')).sort())sql.exec(fs.readFileSync(path.join('drizzle',file),'utf8'));
  const model={user:null,beforeBatch:null,failSecond:false,loseReply:false};
@@ -48,6 +64,7 @@ function harness(){
  for(const name of ['works','ratings','members','groups'])sql.prepare('INSERT INTO idol_native_fields VALUES(?,?,?,?)').run('test-snapshot:'+name,'test-snapshot',name,'[]');
  function seed(table,id,fields){sql.prepare('INSERT INTO idol_native_records(key,snapshot_id,table_key,record_id,fields_json,revision,version,updated_at) VALUES(?,?,?,?,?,?,1,0)')
   .run('test-snapshot:'+table+':'+id,'test-snapshot',table,id,JSON.stringify(fields),id+'Rev');}
+ if(scoreOnly)return {api,sql,model,seed};
  const work={id:'recWork',url:'https://youtu.be/abcdefghijk',groupIds:['recGroup'],song:'Song'};
  const member={id:'recMember',groupIds:[],formerGroupIds:['recGroup']};
  const catalog={works:[work],members:[member],groups:[],ratings:[]};

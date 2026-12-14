@@ -36,9 +36,9 @@ const catalog = {...fixture, works:[
   {...fixture.works[1], id:'recForeign', song:'其他团作品', groupIds:['recForeignGroup']},
 ]};
 
-function mount(initialFailure, {owner=false, catalogGate}={}) {
+function mount(initialFailure, {owner=false, catalogGate, access}={}) {
   let failure = initialFailure;
-  const requests = [];
+  const requests = [], decoded = [];
   const window = {location:new URL('https://site.invalid/artists/udtt?section=works')};
   const unexpected = () => { throw Error('failed internal transport'); };
   const ports = {
@@ -66,9 +66,14 @@ function mount(initialFailure, {owner=false, catalogGate}={}) {
   async function fetch(url) {
     requests.push(url);
     if (url.startsWith('/api/catalog?')) {
+      const role=access;
       await catalogGate;
       if (failure === 'catalog') unexpected();
-      return Response.json(failure === 'identity' ? {...catalog, groups:[]} : catalog);
+      const response = Response.json(failure === 'identity' ? {...catalog, groups:[]} : catalog,
+        {headers:role ? {'X-Catalog-Access':role} : {}});
+      const read=response.json.bind(response);
+      response.json=()=>{decoded.push(role);return read();};
+      return response;
     }
     assert.equal(url, owner?'/api/manage/editorial-assets/viewer':'/api/editorial-assets/viewer');
     if (failure === 'viewer') unexpected();
@@ -84,8 +89,48 @@ function mount(initialFailure, {owner=false, catalogGate}={}) {
     return tree;
   }
   render();
-  return {render, requests, recover() {failure = null;}, unmount() {runner.unmount();}};
+  return {render,requests,decoded,
+    changeRole(next,nextAccess,gate){owner=next;access=nextAccess;catalogGate=gate;return render();},
+    recover(){failure=null;},unmount(){runner.unmount();}};
 }
+
+for(const owner of [false,true]){
+  test('UDTT rejects mismatched '+(owner?'public':'owner')+' data before parsing or creating work links',async()=>{
+    const page=mount(null,{owner,access:owner?'public':'owner'});
+    try{
+      await tick();
+      const tree=page.render();
+      assert.deepEqual(page.decoded,[]);
+      assert.match(text(find(tree,n=>n.props.role==='status')),/登录状态已变化/);
+      assert.deepEqual(all(tree,n=>n.type==='a').map(text),['浏览作品库']);
+    }finally{page.unmount();}
+  });
+}
+
+test('UDTT drops the image failure list and native host on role change, ignoring a superseded load',async()=>{
+  const page=mount('viewer',{owner:true,access:'owner'});
+  const pending=Promise.withResolvers();
+  try{
+    await tick();
+    const before=page.render();
+    const hostKey=tree=>find(tree,n=>n.type==='div'&&n.props.ref).key;
+    assert.deepEqual(all(before,n=>n.type==='a').map(text),['REALLY REALLY','浏览作品库']);
+    page.recover();
+    const during=page.changeRole(false,'public',pending.promise);
+    assert.notEqual(hostKey(before),hostKey(during));
+    assert.equal(text(find(during,n=>n.props.role==='status')),'正在读取 UDTT 资料…');
+    assert.equal(all(during,n=>n.type==='a').length,0);
+    await tick();
+    const again=page.changeRole(true,'owner');
+    assert.equal(all(again,n=>n.type==='a').length,0);
+    await tick();
+    pending.resolve();
+    await tick();
+    const result=page.render();
+    assert.equal(text(find(result,n=>n.props.role==='status')),'UDTT · 资料已载入');
+    assert.equal(all(result,n=>n.type==='a').length,0);
+  }finally{pending.resolve();page.unmount();}
+});
 
 for(const owner of [false,true]){
   test('UDTT starts the '+(owner?'owner':'public')+' photo index while the catalog is pending',async()=>{
@@ -127,6 +172,7 @@ for (const [stage, message, hasWork] of [
       assert.equal(text(introduction), '团体介绍' + require('../data/artist-home-introductions.json').udtt.text);
       const links = all(tree, node => node.type === 'a');
       assert.deepEqual(links.map(link => text(link)), hasWork ? ['REALLY REALLY', '浏览作品库'] : ['浏览作品库']);
+      assert.equal(links.at(-1).props.href,'/?view=works');
       if (hasWork) {
         const url = new URL(links[0].props.href, 'https://site.invalid');
         assert.equal(url.searchParams.get('work'), fixture.works[1].id);

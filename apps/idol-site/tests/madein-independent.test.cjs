@@ -40,8 +40,8 @@ function renderer(data, url = '/artists/madein', options = {}, pageContent = con
       return require(name);
     },out);return out;
   }
-  const module=load('components/candidate/madein-design.tsx');
-  return {html:renderToStaticMarkup(React.createElement(module.default,{content:pageContent})),module,elements,navigations,load,history,stateWrites};
+  const pageModule=load('components/candidate/madein-design.tsx');
+  return {html:renderToStaticMarkup(React.createElement(pageModule.default,{content:pageContent})),module: pageModule,elements,navigations,load,history,stateWrites};
 }
 const urls = html => [...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
 const memberIds = html => [...html.matchAll(/data-artist-member-trigger="([^"]+)"/g)].map(m=>m[1]);

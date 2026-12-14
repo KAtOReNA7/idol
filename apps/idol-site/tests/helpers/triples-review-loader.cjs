@@ -5,8 +5,8 @@ exports.load = function load(relative) {
   if (cache.has(relative)) return cache.get(relative);
   const result = esbuild.buildSync({entryPoints: [path.join(root, relative)], absWorkingDir: root, bundle: true, write: false, platform: 'node', format: 'cjs', logLevel: 'silent', external: ['react', 'react-dom', 'react-dom/server'], loader: {'.css': 'empty'}});
   const filename = path.join(root, 'tests', '.triples-review-test-module.cjs');
-  const module = new Module(filename); module.filename = filename; module.paths = Module._nodeModulePaths(path.dirname(filename)); module._compile(result.outputFiles[0].text, filename);
-  cache.set(relative, module.exports); return module.exports;
+  const reviewModule = new Module(filename); reviewModule.filename = filename; reviewModule.paths = Module._nodeModulePaths(path.dirname(filename)); reviewModule._compile(result.outputFiles[0].text, filename);
+  cache.set(relative, reviewModule.exports); return reviewModule.exports;
 };
 exports.syntheticCatalog = function syntheticCatalog() {
   const identities = JSON.parse(fs.readFileSync(path.join(root, 'data/public-artist-identity-map.json'))).groups.triples;

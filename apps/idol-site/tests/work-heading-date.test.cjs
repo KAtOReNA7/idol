@@ -47,7 +47,13 @@ test('stage deep links show their recorded version and omit unknown or absent st
       React.createElement(api.WorkDetail, {work, data, initialView: 'stage', onBack: noop, onMember: noop, onVersion: noop, onSaved: noop})));
     const page = parse(html);
     assert.equal(page.querySelector('#stage-tab').getAttribute('aria-selected'), 'true');
-    return page.querySelector('.music-work-title > p').text;
+    const version = page.querySelector('.music-work-title > p');
+    if (!work.stage) {
+      assert.equal(version,null);
+      assert.equal(page.querySelector('.video-caption'),null);
+      return page.querySelector('.stage-empty h2').text;
+    }
+    return version.text;
   }
   assert.equal(render('recvxyHuKMFzlZ'), '舞台表演 · 视频发布于 2025-02-07');
   assert.equal(render('recvxDMFHNyJoh'), '音乐节目舞台 · 视频发布于 2026-01-22');

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- Node CSS contract tests. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),postcss=require('postcss');
 function rule(file,selector){let found;postcss.parse(fs.readFileSync(file,'utf8')).walkRules(r=>{if(r.selector===selector)found=r;});assert.ok(found,selector);return found;}
 const values=r=>Object.fromEntries(r.nodes.filter(n=>n.type==='decl').map(n=>[n.prop,n.value]));
@@ -11,10 +10,15 @@ test('i-dle mobile missing cast photo hides only the adjacent redundant label',(
  assert.ok(source.includes("'图片暂时无法加载'"));assert.ok(source.includes("'暂无 MV 截图'"));
  const hidden=[];postcss.parse(fs.readFileSync(file,'utf8')).walkRules(r=>{if(r.nodes.some(d=>d.prop==='display'&&d.value==='none')&&r.selector.includes('image-label'))hidden.push(r.selector)});assert.deepEqual(hidden,[prefix+'+.image-label']);
 });
-test('MEOVV missing MV look overrides disabled opacity and tall ratio only for disabled buttons',()=>{
+test('MEOVV keeps legacy disabled overrides and current square images in four or two columns',()=>{
  const file='app/artists/meovv/meovv-artist.css',prefix='.meovv-editorial .mv-look-photo:disabled';
  assert.deepEqual(values(rule(file,prefix)),{opacity:'1','aspect-ratio':'auto'});
  assert.deepEqual(values(rule(file,prefix+'>.mv-empty-image')),{height:'auto','min-height':'120px',color:'var(--mv-ink)'});
- const source=fs.readFileSync('components/candidate/meovv-design.tsx','utf8');assert.match(source,/className="mv-look-photo" disabled=\{!item.photo\}/);assert.ok(source.includes('empty="本 MV 个人造型图暂缺"'));
+ const current='components/candidate/meovv-figma-design.css';
+ assert.deepEqual(values(rule(current,'.mf-look-photo')),{width:'100%',padding:'0',display:'block','aspect-ratio':'1'});
+ assert.deepEqual(values(rule(current,'.mf-look-photo img')),{width:'100%',height:'100%','object-fit':'contain'});
+ const grids=[];
+ postcss.parse(fs.readFileSync(current,'utf8')).walkRules('.mf-looks',r=>grids.push([r.parent.params,values(r)['grid-template-columns']]));
+ assert.deepEqual(grids,[[undefined,'repeat(4,minmax(0,1fr))'],['(max-width:800px)','repeat(2,minmax(0,1fr))']]);
  const base=rule('components/candidate-artist-base.css',':where(.candidate-artist) .ca-look');assert.equal(values(base)['aspect-ratio'],'4/5');
 });

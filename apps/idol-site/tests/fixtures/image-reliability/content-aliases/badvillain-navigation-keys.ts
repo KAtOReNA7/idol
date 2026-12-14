@@ -1,2 +1,3 @@
 // Exact synthetic navigation input, scoped to artist-navigation.ts.
-export default {releases:[] as {id:string}[],media:[] as {id:string}[]};
+const badvillainNavigationKeysFixture = {releases:[] as {id:string}[],media:[] as {id:string}[]};
+export default badvillainNavigationKeysFixture;

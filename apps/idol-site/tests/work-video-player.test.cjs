@@ -11,39 +11,92 @@ vm.runInNewContext('(function(exports,require){'+code+'})')(exportsObject,requir
 const {WorkVideoPlayer}=exportsObject;
 const source={workId:'recDemoWork',view:'mv',url:'https://www.youtube.com/watch?v=DemoVideo01',videoId:'DemoVideo01',embedUrl:'https://www.youtube.com/embed/DemoVideo01?autoplay=1',title:'合成作品'};
 const render=props=>renderToStaticMarkup(React.createElement(WorkVideoPlayer,{...source,...props}));
-test('reviewed letterbox crops stay inside the image on both previews and preserve each full original', async t=>{
+test('crops match all four approved edges on both previews, keeping the original image intact',async t=>{
  const {parse}=require('next/dist/compiled/node-html-parser');
  const {imageDependency}=require('./helpers/image-dependency-loader.cjs');
  const {ReliableImage}=imageDependency('./reliable-image');
- const {publicCoverZoom}=require('./helpers/public-artist-loader.cjs')('lib/idol/mv-public-covers.ts');
+ const {publicCoverViewBox}=require('./helpers/public-artist-loader.cjs')('lib/idol/mv-public-covers.ts');
  const covers=require('../data/runtime/mv-public-covers.json');
  const sharp=require('sharp');
- let cropped=0;
+ let cropped=0,asymmetric=0;
  for(const cover of covers){
-  const zoom=publicCoverZoom(cover.src);
+  const box=publicCoverViewBox(cover.src);
   const photo=original=>parse(renderToStaticMarkup(React.createElement(ReliableImage,{src:cover.src,alt:cover.label,original}))).querySelector('img');
   const preview=photo(false),original=photo(true);
-  const player=parse(render({posterSrc:cover.src,posterLabel:cover.label,posterZoom:zoom,posterFit:'cover'})).querySelector('img');
+  const player=parse(render({posterSrc:cover.src,posterLabel:cover.label,posterViewBox:box,posterFit:box?'contain':'cover'})).querySelector('img');
   for(const image of [preview,player,original]){
    assert.equal(image.getAttribute('src'),cover.src);
    assert.doesNotMatch(image.getAttribute('style')??'',/transform\s*:/,cover.videoId);
   }
   assert.doesNotMatch(original.getAttribute('style')??'',/object-view-box/,cover.videoId);
-  assert.equal(preview.hasAttribute('data-video-cover-cropped'),zoom>1,cover.videoId);
-  if(zoom===1){
+  assert.equal(preview.hasAttribute('data-video-cover-cropped'),!!cover.sourceCrop,cover.videoId);
+  if(!cover.sourceCrop){
+   assert.equal(box,undefined,cover.videoId);
    assert.doesNotMatch(player.getAttribute('style')??'',/object-view-box/,cover.videoId);
    continue;
   }
-  const inset=(1-1/zoom)*50;
-  for(const image of [preview,player])assert.ok(image.getAttribute('style').includes(`object-view-box:inset(${inset}%)`),cover.videoId);
+  const {x,y,width,height}=cover.sourceCrop;
+  const edges=[y,cover.width-x-width,cover.height-y-height,x];
+  if(edges[0]!==edges[2]||edges[1]!==edges[3])asymmetric++;
+  for(const image of [preview,player]){
+   const written=image.getAttribute('style').match(/object-view-box:inset\(([^)]+)\)/)?.[1];
+   assert.ok(written,cover.videoId);
+   const values=written.split(' ');
+   assert.equal(values.length,4,cover.videoId);
+   for(const [index,value] of values.entries()){
+    assert.match(value,/^\d+(\.\d+)?%$/);
+    const pixels=parseFloat(value)*(index%2?cover.width:cover.height)/100;
+    assert.ok(Math.abs(pixels-edges[index])<.001,cover.videoId+' edge '+index);
+   }
+  }
+  assert.match(preview.getAttribute('style'),/object-fit:cover/);
+  assert.match(player.getAttribute('style'),/object-fit:contain/);
   const source=sharp('public'+cover.src),meta=await source.metadata();
   assert.deepEqual([meta.width,meta.height],[cover.width,cover.height],cover.videoId);
-  // Exercise an actual decode, including the stripped original JPEG border.
   assert.equal((await source.resize(1,1).removeAlpha().raw().toBuffer()).length,3,cover.videoId);
   cropped++;
  }
- assert.ok(cropped>0&&cropped<covers.length);
- t.diagnostic(`${covers.length} sources, ${cropped} reviewed crops, ${covers.length-cropped} full-frame covers`);
+ assert.deepEqual([covers.length,cropped,asymmetric],[628,39,18]);
+ t.diagnostic(covers.length+' sources, '+cropped+' crops, '+asymmetric+' with unequal opposite edges');
+});
+test('unreviewed paths and invalid source rectangles cannot turn into a thumbnail crop',()=>{
+ const {publicCoverViewBox,publicVideoCover}=require('./helpers/public-artist-loader.cjs')('lib/idol/mv-public-covers.ts');
+ const cover=publicVideoCover('fE2h3lGlOsk');
+ const delivery=require('../data/production-asset-delivery.json');
+ const box=publicCoverViewBox(cover.src);
+ assert.ok(box);
+ assert.equal(publicCoverViewBox(cover.src+'?retry=2'),box);
+ assert.equal(publicCoverViewBox(delivery.baseUrl+cover.src),box);
+ for(const other of [null,undefined,'','?path='+cover.src,'/unreviewed'+cover.src,'https://unrelated.example'+cover.src,'//other.example'+cover.src,cover.src+'.webp','https://raw.githubusercontent.com/other/project/main/public'+cover.src]){
+  assert.equal(publicCoverViewBox(other),undefined,other);
+ }
+ const initial=cover.sourceCrop;
+ try{
+  for(const changed of [{x:-1},{y:-1},{width:0},{height:0},{width:cover.width+1},{height:cover.height},{x:1.3},{height:NaN},{width:Infinity}]){
+   cover.sourceCrop={...initial,...changed};
+   assert.equal(publicCoverViewBox(cover.src),undefined);
+  }
+ }finally{cover.sourceCrop=initial;}
+});
+test('the larger poster is restricted to the same four MV detail pages and never inherits the older crop',async()=>{
+ const {approvedVideoPoster}=require('./helpers/public-artist-loader.cjs')('lib/idol/approved-video-poster.ts');
+ const all=require('../data/runtime/mv-public-covers.json');
+ const high=require('../data/mv-detail-covers.json');
+ assert.deepEqual(high.map(x=>x.videoId).sort(),['T6YVgEpRU6Q','pTycfmVzdl8','xYXqVV4biGY','zkvIzKwzYNc']);
+ for(const r of high){
+  const original=all.find(x=>x.workId===r.workId&&x.videoId===r.videoId);
+  const card=approvedVideoPoster(r.workId,r.videoId,'mv','card');
+  const detail=approvedVideoPoster(r.workId,r.videoId,'mv');
+  assert.equal(card.src,original.src);assert.ok(card.viewBox);
+  assert.equal(detail.src,r.src);assert.equal(detail.fit,'contain');assert.equal(detail.viewBox,undefined);
+  assert.equal(r.src,'/artist/mv-identity-20261025/hd-covers-20261214/'+r.videoId+'.jpg');
+  const img=require('sharp')('public'+r.src),{format,width,height}=await img.metadata();
+  assert.deepEqual([format,width,height],['jpeg',1280,720]);
+  assert.ok((await img.resize(16,9).raw().toBuffer()).length>0);
+  for(const [work,video,view] of [['wrong',r.videoId,'mv'],[r.workId,'bad-video','mv'],[r.workId,r.videoId,'stage']]){
+   assert.notEqual(approvedVideoPoster(work,video,view)?.src,r.src);
+  }
+ }
 });
 test('MV renders a cover and explicit play control without an iframe',()=>{const html=render();assert.doesNotMatch(html,/<iframe/);assert.match(html,/合成作品 视频封面/);assert.match(html,/播放视频/);assert.doesNotMatch(html,/youtube\.com\/embed\//);});
 test('stage clip is also dormant until user activation',()=>{const html=render({view:'stage',embedUrl:source.embedUrl+'&start=20&end=40'});assert.doesNotMatch(html,/<iframe|start=20/);assert.match(html,/播放舞台视频/);});
@@ -137,10 +190,12 @@ test('the full AtHeart MV opens only its official cross-origin X post and can re
   lang:'zh-cn',theme:'dark',width:'550px',origin:'https://stage.example',
  });
  assert.equal(frame.props.srcDoc,undefined);assert.equal(frame.props.allowFullScreen,true);
+ assert.match(node(active,'div','video-stage').props.style.height,/520px/);
  assert.equal(node(active,'button','video-play'),undefined);assert.equal(node(active,'script'),undefined);
- frame.props.onError({currentTarget:h.frame()});
+ frame.props.onErrorCapture({currentTarget:h.frame()});
  const failed=h.render();
  assert.ok(node(failed,'p','video-cover-fallback'));assert.equal(node(failed,'iframe'),undefined);
+ assert.equal(node(failed,'div','video-stage').props.style?.height,undefined,'a missing iframe must not reserve a 520–660 px post');
  node(failed,'button','video-reload').props.onClick();
  const retry=node(h.render(),'iframe');
  assert.equal(retry.props.src,frame.props.src);assert.notEqual(retry.key,frame.key);assert.equal(h.opens(),0);
@@ -221,6 +276,36 @@ test('reloading an active MV or ranged stage remounts only its exact embed after
   assert.equal(next.props.src,embedUrl);
   assert.equal(next.props.title,initial.props.title);
   assert.equal(session.opens(),0);
+ }
+});
+test('a focused failed player hands off to its own retry and back without moving the page',()=>{
+ for(const provider of ['iframe','rutube']){
+  for(const moved of [false,true]){
+   const embedUrl=provider==='rutube'?'https://rutube.ru/play/embed/test':source.embedUrl;
+   const h=sessionHarness({embedUrl});
+   node(h.render(),'button','video-play').props.onClick();
+   const active=h.render(),old=h.frame(),iframe=node(active,'iframe');
+   const doc={activeElement:moved?{}:old};
+   old.ownerDocument=doc;
+   const retry={ownerDocument:doc,focus(options){assert.equal(options.preventScroll,true);doc.activeElement=this;}};
+   const reload=node(active,'button','video-reload');
+   assert.ok(reload.props.ref);
+   reload.props.ref.current=retry;
+   const previous=doc.activeElement;
+   if(provider==='rutube')h.message({type:'player:error'});
+   else iframe.props.onErrorCapture({currentTarget:old});
+   const failed=h.render();
+   assert.equal(node(failed,'iframe'),undefined);
+   assert.equal(doc.activeElement,moved?previous:retry);
+   node(failed,'button','video-reload').props.onClick();
+   const next=h.render(),replacement=h.frame();
+   assert.notEqual(replacement,old);
+   assert.equal(node(next,'iframe').props.src,embedUrl);
+   assert.equal(replacement.focusCount,moved?0:1);
+   iframe.props.onErrorCapture({currentTarget:old});
+   assert.ok(node(h.render(),'iframe'));
+   h.unmount();
+  }
  }
 });
 test('native retry button is keyboard-activatable without custom key interception',()=>{
@@ -327,7 +412,7 @@ test('failed attempts retry the same selected source without opening another pla
   assert.equal(node(initial,'iframe'),undefined);
   node(initial,'button','video-play').props.onClick();
   const first=node(h.render(),'iframe');
-  first.props.onError({currentTarget:h.frame()});
+  first.props.onErrorCapture({currentTarget:h.frame()});
   const failure=h.render();
   assert.equal(node(failure,'iframe'),undefined);
   assert.equal(node(failure,'p').props.role,'status');
@@ -422,7 +507,7 @@ test('provider and native errors replace the wait notice and keep the same-sourc
   for(const nativeError of [false,true]){
    const h=startSession();
    if(afterHint){h.advance(8000);assert.ok(waiting(h.render()));}
-   if(nativeError)node(h.render(),'iframe').props.onError({currentTarget:h.frame()});
+   if(nativeError)node(h.render(),'iframe').props.onErrorCapture({currentTarget:h.frame()});
    else h.message({type:'player:error'});
    const tree=h.render();
    assert.equal(node(tree,'iframe'),undefined);
@@ -447,7 +532,7 @@ test('late messages, errors and timers from a replaced frame cannot affect its r
  assert.notEqual(replacement.key,oldElement.key);
  assert.notStrictEqual(newFrame,oldFrame);
  oldTimer();oldListener({origin:'https://rutube.ru',source:oldFrame.contentWindow,data:{type:'player:error'}});
- oldElement.props.onError({currentTarget:oldFrame});
+ oldElement.props.onErrorCapture({currentTarget:oldFrame});
  h.message({type:'player:playStart'},'https://rutube.ru',oldFrame.contentWindow);
  h.message(currentTime(.2),'https://rutube.ru',oldFrame.contentWindow);
  h.message(currentTime(.25));

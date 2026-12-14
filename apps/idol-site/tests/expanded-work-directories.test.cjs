@@ -66,6 +66,11 @@ for (const spec of groups) {
       assert.deepEqual(Object.keys(w).sort(),['id','name','song','officialTitle','videoType','version','releaseDate','videoId','stage'].sort());
     }
     for(const doc of [await cold(all),await ready(all)]){
+      assert.equal(doc.querySelector('.nx-brand').getAttribute('href'),'/');
+      for(const nav of ['.nx-directory-site-wide','.nx-directory-site-menu']){
+        assert.deepEqual(doc.querySelectorAll(nav+' a').map(link=>link.getAttribute('href')),
+          ['/','/?view=works','/?view=members','/?view=groups','/?view=insights']);
+      }
       assert.equal(doc.querySelector('main h1').text,(spec.slug==='xg'?'XG':'aespa')+' 作品与舞台');
       assert.equal(doc.querySelector('[aria-label="团体内容"] [aria-current=page]').getAttribute('href'),base);
       assert.equal(doc.querySelector('.nx-hero,.nx-social,.nx-directory-score,.nx-directory-queues,[role=status]'),null);

@@ -13,7 +13,11 @@ test('one source-named showcase photograph has exact immutable card-only admissi
  const p={...c};delete p.evidenceId;assert.equal(c.evidenceId,sha(JSON.stringify(Object.fromEntries(Object.keys(p).sort().map(k=>[k,p[k]])))));
 });
 test('all 191 candidates are hash-unique and all 190 prior operation hashes and registry text are unchanged',()=>{
- const legacy=JSON.parse(fs.readFileSync('data/photo-import-candidates.json')),all=[...legacy.candidates,...registry.filter(c=>c.candidateVersion!=='mv-look.20261019.soldelta4')],{stable}=load('lib/idol/hash.ts');
+ // This receipt ends at the last reviewed entry. Later append-only batches have their own checks.
+ const legacy=JSON.parse(fs.readFileSync('data/photo-import-candidates.json'));
+ const end=registry.indexOf(extra.at(-1));
+ assert.ok(end>=0);
+ const all=[...legacy.candidates,...registry.slice(0,end+1)],{stable}=load('lib/idol/hash.ts');
  assert.equal(all.length,191);assert.equal(new Set(all.map(c=>c.id)).size,191);assert.equal(new Set(all.map(c=>c.sha256)).size,191);
  const hashes=JSON.parse(fs.readFileSync('tests/fixtures/photo-import-published-190-hashes.json'));assert.equal(hashes.length,190);
  for(const expected of hashes){const c=all.find(c=>c.id===expected.id);assert.ok(c);assert.equal(sha(stable({batch:c.candidateVersion??legacy.version,candidate:c})),expected.hash);}

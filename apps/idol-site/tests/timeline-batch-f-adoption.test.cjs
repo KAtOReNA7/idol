@@ -7,7 +7,8 @@ const supplement=require('../HANDOFF/batch-f/root-supplement-ledger.json');
 const manifest=require('../HANDOFF/batch-f/original-manifest.json');
 const expected=require('./fixtures/timeline/batch-f-expected-events.json');
 const registry=require('../data/artist-timeline-registry.json');
-const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
+const readBytes=require('./helpers/priority-date-baseline.cjs').beforePriorityRead(p=>fs.readFileSync(path.join(root,p)));
+const read=p=>JSON.parse(readBytes(p));
 const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const digest=v=>hash(JSON.stringify(stable(v)));
@@ -20,7 +21,7 @@ const reviewedOctober25=require('../../../docs/codex/evidence/20261025-data-comp
 const historicalInput=new Map(events);for(const c of Object.values(reviewedOctober25))historicalInput.set(c.eventId,c.before);
 const categoryCorrections=require('../evidence/category-resolution-20261027/timeline-corrections.json');
 const historicalEvents=validateCorrectionChain({corrections:[correction,require('../evidence/approved-visual-repairs/badvillain-overstep-correction.json'),require('../evidence/approved-visual-repairs/madein-rise-correction.json')],events:historicalInput,ledger,
- readBytes:p=>fs.readFileSync(path.join(root,p)),snapshot:read('data/snapshot.json')});
+ readBytes,snapshot:read('data/snapshot.json')});
 
 test('Batch F eventId overlay preserves all 154 noops and exactly adopts 97 updates plus 345 inserts',()=>{
  assert.equal(ledger.baseCommit,'f2797657a5dc0f62eac609d83d9eccc85a1a5bd5');

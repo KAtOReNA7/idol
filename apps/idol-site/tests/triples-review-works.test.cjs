@@ -8,7 +8,16 @@ const root = path.resolve(__dirname, '..');
 // Works both in the standalone overlay and after copying it into the host tree.
 const base = process.env.TRIPLES_REVIEW_BASE || (fs.existsSync(path.join(root, 'node_modules/esbuild')) ? root : path.resolve(root, '../idol-day19-restored'));
 const esbuild = require(path.join(base, 'node_modules/esbuild'));
-const source = process.env.TRIPLES_REVIEW_SOURCE || path.resolve(root, '../astra-triples-v2-intake/merged-preview');
+function reviewSource(override, fallback = path.resolve(root, '../astra-triples-v2-intake/merged-preview')) {
+  const directory = override ?? fallback;
+  const adapter = path.join(directory, 'triples-visual.js');
+  const fixture = path.join(directory, 'triples-public-fixture.json');
+  // A requested source must be checked even if its directory is missing.
+  const skip = override === undefined && !fs.existsSync(adapter) &&
+    'Set TRIPLES_REVIEW_SOURCE to the original merged-preview folder containing triples-visual.js and triples-public-fixture.json';
+  return {adapter, fixture, skip};
+}
+const source = reviewSource(process.env.TRIPLES_REVIEW_SOURCE);
 const loaded = esbuild.build({
   entryPoints: [path.join(__dirname, 'fixtures/triples-review-works-harness.tsx')],
   bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic',
@@ -150,12 +159,39 @@ test('unsafe external URLs produce no source link or fabricated media action', a
   assert(!html.includes('javascript:'));
 });
 
-test('source adapter places its rail on the feature and source public titles remain compatible', {skip: !fs.existsSync(path.join(source, 'triples-visual.js'))}, async () => {
+test('the local review uses its own release rail and has no fixture or direct network dependency', async () => {
   const h = await loaded;
-  const adapter = fs.readFileSync(path.join(source, 'triples-visual.js'), 'utf8');
+  const {parse} = require('next/dist/compiled/node-html-parser');
+  const feature = h.triplesReviewReleases.find(row => row.key === 'assemble24');
+  const members = feature.participantIds.map((id, i) => member(id, i + 1));
+  const route = h.readTriplesReviewRoute('/design-review/triples-v2?section=works');
+  const catalogue = parse(h.renderCatalogue(route, members));
+  assert.equal(catalogue.querySelectorAll('.sequence-rail').length, 1);
+  assert.ok(catalogue.querySelector('.works-feature-copy .sequence-rail'));
+  const detail = parse(h.renderDetail(feature, {members}));
+  assert.ok(detail.querySelector('.detail-identity'));
+  assert.equal(detail.querySelector('.detail-identity .sequence-rail'), null);
+  const component = fs.readFileSync(path.join(root, 'components/design-review/triples-visual-works.tsx'), 'utf8');
+  assert(!/dangerouslySetInnerHTML|TripleSViews|triples-public-fixture|fetch\s*\(/.test(component));
+});
+
+test('only a missing default review source can skip the independent adapter check', () => {
+  const missing = path.join(__filename, 'missing');
+  const optional = reviewSource(undefined, missing);
+  assert.match(optional.skip, /TRIPLES_REVIEW_SOURCE.*triples-visual\.js.*triples-public-fixture\.json/);
+  const requested = reviewSource(missing);
+  assert.equal(requested.skip, false);
+  assert.equal(requested.adapter, optional.adapter);
+  assert.equal(requested.fixture, optional.fixture);
+  assert.throws(() => fs.readFileSync(requested.adapter), /triples-visual\.js/);
+});
+
+test('source adapter places its rail on the feature and source public titles remain compatible', {skip: source.skip}, async () => {
+  const h = await loaded;
+  const adapter = fs.readFileSync(source.adapter, 'utf8');
   assert(adapter.includes("rail(feature.querySelector('.works-feature-copy')"));
   assert(!adapter.includes("rail(detail.querySelector('.detail-identity')"));
-  const fixture = JSON.parse(fs.readFileSync(path.join(source, 'triples-public-fixture.json'), 'utf8'));
+  const fixture = JSON.parse(fs.readFileSync(source.fixture, 'utf8'));
   for (const item of h.triplesReviewVideos) assert.equal(fixture.musicVideos.find(row => row.key === item.key)?.title, item.title);
   const component = fs.readFileSync(path.join(root, 'components/design-review/triples-visual-works.tsx'), 'utf8');
   assert(!/dangerouslySetInnerHTML|TripleSViews|triples-public-fixture|fetch\(/.test(component));

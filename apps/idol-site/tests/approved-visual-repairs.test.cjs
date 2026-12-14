@@ -38,5 +38,11 @@ test('MADEIN exact existing RISE carrier becomes visible once with digital relea
  const beforeIds=doc.events.filter(e=>e.id!==id).map(e=>e.id);assert.equal(new Set(beforeIds).size,beforeIds.length);
  const evidence=JSON.parse(fs.readFileSync(rise.sources.at(-1).evidenceRef));assert.equal(evidence.format,'digital EP');assert.equal(evidence.previewVerification.httpStatus,200);assert.equal(evidence.tracks.length,4);
  const registry=JSON.parse(fs.readFileSync('data/artist-timeline-registry.json')),events=registry.flatMap(g=>JSON.parse(fs.readFileSync(`data/artist-timelines/${g.slug}.json`)).events);
- assert.equal(events.length,623);assert.equal(events.filter(e=>e.reviewStatus==='ready').length,609);assert.equal(events.filter(e=>e.reviewStatus==='hold').length,14);
+ assert.equal(registry.length,51);
+ assert.equal(new Set(events.map(event=>event.id)).size,events.length);
+ assert.equal(events.length,625);
+ assert.equal(events.filter(e=>e.reviewStatus==='ready').length,623);
+ assert.deepEqual(events.filter(e=>e.reviewStatus==='hold').map(e=>e.id).sort(),[
+  'e-atheart-aurora-second-hiatus-announcement','e-udtt-jessica-provisional-join-candidate',
+ ]);
 });

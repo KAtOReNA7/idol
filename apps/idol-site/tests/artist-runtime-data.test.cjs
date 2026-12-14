@@ -64,7 +64,13 @@ const careerSources={
 };
 const evidencePath=name=>'research/member-careers/data/'+name;
 const sha256=file=>require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-test('career guard projections equal original expressions and generation preserves evidence bytes',async()=>{
+function generateTemporaryRuntime(t,generate){
+ const outputRoot=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'idol-runtime-check-'));
+ t.after(()=>fs.rmSync(outputRoot,{recursive:true,force:true}));
+ generate({outputRoot});
+ return outputRoot;
+}
+test('career guard projections equal original expressions and generation preserves evidence bytes',async t=>{
  const {generate,projections}=await import('../scripts/build-artist-runtime-data.mjs');
  const originals=Object.fromEntries(Object.entries(careerSources).map(([name,[file,expectedHash]])=>{
   assert.equal(sha256(evidencePath(file)),expectedHash,file);
@@ -75,7 +81,12 @@ test('career guard projections equal original expressions and generation preserv
   'trusted-hashes.json':Object.fromEntries(originals['trusted-hashes.json'].records.map(c=>[c.id,c.adoptedClaimHash])),
   'accepted-claims.json':originals['accepted-claims.json'].memberClaims.filter(c=>c.kind==='member_patch'&&['accepted','accepted_with_revision'].includes(c.decision)),
  };
- generate();generate({check:true});
+ const outputRoot=generateTemporaryRuntime(t,generate);
+ generate({check:true,outputRoot});
+ for(const name of Object.keys(projections)){
+  const current=fs.readFileSync(path.join('data','runtime',name));
+  assert.ok(fs.readFileSync(path.join(outputRoot,name)).equals(current),name);
+ }
  for(const [name,[file,expectedHash]]of Object.entries(careerSources)){
   assert.deepEqual(projections['member-careers/'+name](originals[name]),expected[name]);
   assert.deepEqual(read('runtime/member-careers/'+name),expected[name]);
@@ -92,20 +103,17 @@ test('career projections preserve unsorted duplicate source IDs, last hash wins,
  const claims=project('accepted-claims')({memberClaims:[first,{id:'rejected',kind:'member_patch',decision:'rejected'},{id:'overlay',kind:'display_overlay',decision:'accepted'},last,first]});
  assert.deepEqual(claims,[first,last,first]);assert.equal(claims[0],first);assert.equal(claims[1],last);
 });
-test('career projection check rejects stale bytes without silently regenerating and build retains mandatory check',async()=>{
+test('career projection check rejects stale bytes without silently regenerating and build retains mandatory check',async t=>{
  const {generate}=await import('../scripts/build-artist-runtime-data.mjs');
- const directory=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'idol-runtime-check-'));
- try{
-  generate({outputRoot:directory});
-  for(const name of Object.keys(careerSources)){
-   const file=path.join(directory,'member-careers',name),original=fs.readFileSync(file);
-   fs.writeFileSync(file,'[]\n');
-   assert.throws(()=>generate({check:true,outputRoot:directory}),/Stale runtime data/);
-   assert.equal(fs.readFileSync(file,'utf8'),'[]\n');
-   fs.writeFileSync(file,original);
-  }
-  generate({check:true,outputRoot:directory});
- }finally{fs.rmSync(directory,{recursive:true,force:true});}
+ const outputRoot=generateTemporaryRuntime(t,generate);
+ for(const name of Object.keys(careerSources)){
+  const file=path.join(outputRoot,'member-careers',name),original=fs.readFileSync(file);
+  fs.writeFileSync(file,'[]\n');
+  assert.throws(()=>generate({check:true,outputRoot}),/Stale runtime data/);
+  assert.equal(fs.readFileSync(file,'utf8'),'[]\n');
+  fs.writeFileSync(file,original);
+ }
+ generate({check:true,outputRoot});
  assert.match(JSON.parse(fs.readFileSync('package.json')).scripts.build,/^node scripts\/build-artist-runtime-data\.mjs --check && /);
 });
 test('full career evidence is absent from application imports and guard projections stay outside client graphs',()=>{

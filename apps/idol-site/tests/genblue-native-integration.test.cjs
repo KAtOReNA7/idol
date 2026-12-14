@@ -18,6 +18,22 @@ test('all six stable member IDs and eight exact video bindings match the existin
   assert.equal(JSON.stringify(actual),before);
 });
 
+test('watch actions can shrink below 320px inside the padded MV and stage panel',()=>{
+  const css=require('postcss').parse(fs.readFileSync('components/genblue/bluecut.css','utf8'));
+  function property(selector,key){
+    let value;
+    css.walkRules(rule=>{
+      if(rule.selectors.includes(selector))rule.walkDecls(key,decl=>{value=decl.value.replace(/\s+/g,'');});
+    });
+    return value;
+  }
+  for(const selector of ['.gb-video-panel','.gb-video-panel .gb-record']){
+    assert.equal(property(selector,'grid-template-columns'),'minmax(0,1fr)');
+  }
+  assert.equal(property('.gb-video-panel .gb-button','width'),'min(320px,100%)');
+  assert.equal(property('.gb-video-panel .gb-button','box-sizing'),'border-box');
+});
+
 test('MV cast uses singleton records or exact named evidence; stage never borrows the MV cast',()=>{
   const knownCounts={rec28ldfRTrCU6:6,rec28ldfRTrCYg:6,rec28ldfRTrQJ1:6,recvxIZLjZmGMf:6};
   for(const media of archive.media){const members=api.genblueMediaMembers(actual,media);assert.equal(members.length,media.kind==='mv'?knownCounts[media.workId]:0);for(const member of members)assert.ok(api.memberWorks(actual,member.id).some(item=>item.work.id===media.workId)||api.genblueMediaEvidence(media)?.memberIds.includes(member.id));}
@@ -40,12 +56,150 @@ test('member, release, media and record return routes preserve finite identity a
   for(const url of ['https://evil.example/','//evil.example/','/artists/wooah','/artists/genblue?section=members&member=recUnknown','/artists/genblue?section=works&format=stage&media='+archive.media[0].key])assert.equal(api.readGenblueRoute(url).valid,false);
 });
 
+const routes=['/artists/genblue','/artists/genblue?section=members','/artists/genblue?section=works','/artists/genblue?section=updates',...archive.members.map(m=>api.genblueMemberHref(m.id)),...archive.releases.map(r=>api.genblueReleaseHref(r.key)),...archive.media.map(m=>api.genblueMediaHref(m))];
 test('real React renders homepage, directories, six member pages, eight releases, eight videos and timeline with synthetic read state',()=>{
-  const routes=['/artists/genblue','/artists/genblue?section=members','/artists/genblue?section=works','/artists/genblue?section=updates',...archive.members.map(m=>api.genblueMemberHref(m.id)),...archive.releases.map(r=>api.genblueReleaseHref(r.key)),...archive.media.map(m=>api.genblueMediaHref(m))];
   for(const route of routes){const html=renderToStaticMarkup(React.createElement(api.ArtistTimelineHostProvider,{value:{catalog:synthetic,loading:false,serverRoute:route}},React.createElement(api.Page)));assert.match(html,/data-genblue-native="bluecut"/);assert.doesNotMatch(html,/这个链接暂不可用|未找到这个/);if(route==='/artists/genblue')for(const m of archive.members)assert.ok(html.includes(m.cnName));}
   assert.equal(routes.length,26);
 });
 
+function genblueDom(t){
+  const {parseHTML}=require('linkedom');
+  const {window}=parseHTML('<html><body><div id="root"></div></body></html>');
+  const {document}=window;
+  const env={
+    window,document,Element:window.Element,HTMLElement:window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true,
+    location:new URL(api.GENBLUE_PATH,'https://site.invalid'),history:{state:null,replaceState(state){this.state=state;}},
+    addEventListener:window.addEventListener.bind(window),removeEventListener:window.removeEventListener.bind(window),
+    requestAnimationFrame:callback=>setTimeout(callback,1),cancelAnimationFrame:clearTimeout,
+    fetch:()=>assert.fail('The injected catalog must not make requests'),
+  };
+  const saved=Object.fromEntries(Object.keys(env).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+  Object.assign(globalThis,env);
+  t.after(()=>{
+    for(const [key,descriptor] of Object.entries(saved)){
+      if(descriptor)Object.defineProperty(globalThis,key,descriptor);
+      else delete globalThis[key];
+    }
+  });
+  const {createRoot}=require('react-dom/client');
+  const container=document.getElementById('root');
+  // LinkeDOM fires focus events but has no native document.activeElement.
+  let focused;
+  Object.defineProperty(document,'activeElement',{get:()=>focused?.isConnected?focused:document.body});
+  function focus(target){
+    target.addEventListener('focus',()=>{focused=target;});
+    target.focus();
+    assert.equal(document.activeElement,target);
+  }
+  return {window,document,container,createRoot,focus};
+}
+
+test('native navigation, focus and photos survive catalog errors and recovery across every GENBLUE page',async t=>{
+  const {window,document,container,createRoot,focus}=genblueDom(t);
+  const {createElement:h,act}=React;
+  for(const url of routes){
+    location.href=new URL(url,location).href;
+    history.state=null;
+    const root=createRoot(container);
+    const show=value=>act(async()=>root.render(h(api.ArtistTimelineHostProvider,{value:{catalog:null,...value}},h(api.Page))));
+    try{
+      await show({loading:true});
+      const menu=container.querySelector('.gb-brand');
+      const target=container.querySelector('.gb-member-card,.gb-video-row,.gb-event-media,.gb-back')??menu;
+      focus(target);
+      const images=Array.from(container.querySelectorAll('img'));
+      const failed=container.querySelector('.gb-member-card img');
+      if(failed){
+        failed.getBoundingClientRect=()=>({width:300,height:400});
+        await act(async()=>failed.dispatchEvent(new window.Event('error')));
+        assert.ok(target.querySelector('[data-image-status="error"]'));
+      }
+      const retry=container.querySelector('.ri-retry');
+      if(failed)assert.ok(retry);
+      const unchanged=()=>{
+        assert.ok(menu.isConnected,url+' removed navigation');
+        assert.ok(document.activeElement===target,url+' lost focus');
+        assert.ok(images.every(image=>image===failed||image.isConnected),url+' recreated existing images');
+        if(failed){
+          assert.ok(retry.isConnected,url+' lost the image retry');
+          assert.ok(!target.querySelector('img'),url+' retried without permission');
+        }
+      };
+      await show({error:'合成读取失败'});
+      assert.ok(container.querySelector('.gb-read-error'));
+      unchanged();
+      await show({loading:true});
+      unchanged();
+      await show({catalog:synthetic});
+      assert.equal(container.querySelector('.gb-read-error'),null);
+      unchanged();
+      if(failed){
+        await act(async()=>retry.click());
+        const replacement=target.querySelector('img');
+        assert.ok(replacement!==failed);
+        assert.equal(replacement.getAttribute('src'),failed.getAttribute('src'));
+        await act(async()=>replacement.dispatchEvent(new window.Event('load')));
+        assert.equal(container.querySelector('.ri-retry'),null);
+        assert.equal(document.activeElement,target);
+      }
+    }finally{
+      await act(async()=>root.unmount());
+    }
+  }
+});
+
+test('a standalone GENBLUE page retries a failed catalog read without retrying unrelated photos or reusing stale records',async t=>{
+  const {window,document,container,createRoot,focus}=genblueDom(t);
+  const {createElement:h,act}=React;
+  const requests=[];
+  globalThis.fetch=(url,{signal})=>{
+    const {promise,resolve}=Promise.withResolvers();
+    requests.push({url,signal,resolve});
+    return promise;
+  };
+  const root=createRoot(container);
+  const show=value=>act(async()=>root.render(h(api.ArtistTimelineHostProvider,{value},h(api.Page))));
+  const media=archive.media[0];
+  location.href=new URL(api.genblueMediaHref(media),location).href;
+  try{
+    await show({});
+    assert.equal(requests.length,1);
+    assert.equal(requests[0].url,'/api/catalog?artist=genblue&shape=display-v1');
+    const cover=container.querySelector('.gb-release-row img');
+    const link=cover.closest('a');
+    focus(link);
+    cover.getBoundingClientRect=()=>({width:240,height:240});
+    await act(async()=>cover.dispatchEvent(new window.Event('error')));
+    const retry=container.querySelector('.ri-retry');
+    assert.ok(retry);
+    await act(async()=>requests[0].resolve(new Response(null,{status:503})));
+    const readAgain=container.querySelector('.gb-read-error button');
+    assert.ok(readAgain);
+    await act(async()=>readAgain.click());
+    assert.equal(requests.length,2);
+    assert.equal(container.querySelector('.gb-read-error'),null);
+    assert.match(container.querySelector('.gb-record').textContent,/正在读取/);
+    await act(async()=>requests[1].resolve(Response.json(synthetic)));
+    const record=container.querySelector('[data-film-primary="onsite"]');
+    assert.equal(record.getAttribute('href'),api.genblueRecordHref(synthetic,media,api.genblueMediaHref(media)));
+    assert.ok(document.activeElement===link);
+    assert.ok(retry.isConnected);
+    assert.equal(link.querySelector('img'),null);
+    await show({catalog:null,loading:true});
+    assert.equal(requests.length,2);
+    await show({});
+    assert.equal(requests.length,3);
+    assert.equal(container.querySelector('[data-film-primary="onsite"]'),null);
+    assert.match(container.querySelector('.gb-record').textContent,/正在读取/);
+    await show({catalog:null,error:'合成读取失败'});
+    assert.equal(requests[2].signal.aborted,true);
+    await act(async()=>requests[2].resolve(Response.json(synthetic)));
+    assert.equal(container.querySelector('[data-film-primary="onsite"]'),null);
+    assert.ok(retry.isConnected);
+  }finally{
+    await act(async()=>root.unmount());
+  }
+});
 
 test('night market MV evidence adds bidirectional browsing without inventing personal ratings or stage images',()=>{
   const media=archive.media.find(m=>m.videoId==='o5EdYwk8k9o');

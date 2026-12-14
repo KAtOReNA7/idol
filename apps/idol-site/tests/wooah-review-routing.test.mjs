@@ -70,10 +70,10 @@ test('the real shared App navigation hook keeps records.html on initialization, 
   const restore=installRecordHistory(browser.history,browser.location);
   let slots=[],index=0,effects=[];
   const React={useState(initial){const i=index++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return[slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];},useRef(value){const i=index++;return slots[i]??(slots[i]={current:value});},useCallback:fn=>fn,useEffect:fn=>effects.push(fn),useLayoutEffect:()=>{}};
-  const module={exports:{}};
-  const context={module,exports:module.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
+  const compiledModule={exports:{}};
+  const context={module: compiledModule,exports:compiledModule.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
   vm.runInNewContext(compiled.outputFiles[0].text,context);
-  const mount=()=>{slots=[];index=0;effects=[];const value=module.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
+  const mount=()=>{slots=[];index=0;effects=[];const value=compiledModule.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
   const journey=mount();
   assert.equal(browser.location.pathname,RECORDS_PATH);
   assert.equal(browser.history.state.reviewScroll,210);

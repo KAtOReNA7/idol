@@ -16,7 +16,7 @@ test('all 27 verified assets retain exact bytes; display photos resolve to real 
  for(const url of [content.hero.image,...Object.values(content.portraits).map(m=>m.image)]){assert.notEqual(original(url),url);assert.ok(assets.some(a=>a.url===original(url)&&a.variant==='original'));assert.match(original(url),/-original\.(jpg|png)$/);}
  assert.equal(original('/artist/vvup/batch-b-20261016-webp-v1/group-display.webp'),'/artist/vvup/batch-b-20261016-webp-v1/group-display.webp');
 });
-test('the 18 live image bytes and both reconstructed historical sources match their retained release',()=>{
+test('the 18 live image bytes, release component and data match the retained release',()=>{
  const manifest=read('scripts/youngposse-original-retention-manifest.json');
  for(const [file,pin] of Object.entries(manifest.runtimeGuards)){const bytes=retainedSourceBytes(file);assert.equal(bytes.length,pin.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),pin.sha256);}
  for(const pin of manifest.retainedImages){const bytes=fs.readFileSync(new URL('../public'+pin.path,import.meta.url));assert.equal(bytes.length,pin.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),pin.sha256);}

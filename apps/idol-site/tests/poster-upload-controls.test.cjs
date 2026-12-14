@@ -9,10 +9,11 @@ const response=(data,status=200)=>({ok:status<400,status,headers:{get:()=> 'appl
 function harness(){const states=[],refs=[],effects=[],requests=[],queue=[],revoked=[];let index=0,root,rendered,objectId=0,unmounted=false;
  const jsx=(type,props,key)=>({type,props:props||{},key});
  const React={useState(initial){const i=index++;if(!states[i])states[i]={value:typeof initial==='function'?initial():initial};return [states[i].value,v=>{assert.equal(unmounted,false,'no late state update');states[i].value=typeof v==='function'?v(states[i].value):v}]},useRef(v){const i=index++;return refs[i]??(refs[i]={current:v})},useEffect(fn,deps){const i=index++,old=effects[i];if(!old||deps.some((d,n)=>d!==old.deps[n]))effects[i]={deps,fn,dirty:true,cleanup:old?.cleanup};}};
+ React.useEffectEvent=callback=>callback;
  const fetch=async(url,opts={})=>{requests.push({url,...opts});assert.ok(queue.length,'missing synthetic response '+url);const item=queue.shift();return typeof item==='function'?item(url,opts):item};
  class LocalURL extends URL{static createObjectURL(){return 'blob:synthetic-'+(++objectId)}static revokeObjectURL(url){revoked.push(url)}}
  const out={},js=ts.transpileModule(fs.readFileSync('app/manage/posters/page.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
- vm.runInNewContext('(function(require,exports){'+js+'})',{fetch,crypto:globalThis.crypto,Uint8Array,AbortController,URL:LocalURL,Image:class{naturalWidth=20;naturalHeight=10;async decode(){}},window:{location:{origin:'https://stage.test'},addEventListener(){},removeEventListener(){}},setTimeout:()=>1,clearTimeout(){},encodeURIComponent})(n=>n==='react'?React:n==='react/jsx-runtime'?{jsx,jsxs:jsx,Fragment:'fragment'}:n==='lucide-react'?new Proxy({},{get:(_,k)=>k}):n.endsWith('.css')?{}:n==='@/components/photo-lightbox'?{PhotoLightbox:()=>null}:(()=>{throw Error(n)})(),out);
+ vm.runInNewContext('(function(require,exports){'+js+'})',{fetch,crypto:globalThis.crypto,Uint8Array,AbortController,URL:LocalURL,Image:class{naturalWidth=20;naturalHeight=10;async decode(){}},window:{location:{origin:'https://stage.test'},addEventListener(){},removeEventListener(){}},setTimeout:()=>1,clearTimeout(){},encodeURIComponent})(n=>n==='react'?React:n==='react/jsx-runtime'?{jsx,jsxs:jsx,Fragment:'fragment'}:n==='lucide-react'?new Proxy({},{get:(_,k)=>k}):n.endsWith('.css')?{}:n==='../import-header'?require('./helpers/public-artist-loader.cjs')('app/manage/import-header.tsx'):n==='@/components/photo-lightbox'?{PhotoLightbox:()=>null}:(()=>{throw Error(n)})(),out);
  root=out.default;
  function render(){if(unmounted)return;index=0;rendered=root();for(const n of walk(rendered))if(n.type==='input'&&n.props.ref)n.props.ref.current={value:''};for(const e of effects)if(e?.dirty){e.dirty=false;e.cleanup?.();e.cleanup=e.fn();}}
  async function settle(){for(let i=0;i<8;i++){render();await new Promise(setImmediate);}render();}
@@ -39,6 +40,55 @@ test('two selected originals upload strictly serially with a GET between PUTs; f
  for(const fail of [false,true]){const h=harness();await h.start(manifest([base,b]));await h.choose([file,fileB]);assert.match(h.allText,/已选择 2 张/);h.queue.push(response(manifest([base,b])));if(fail)h.queue.push(response({...base,status:'unknown'}));else h.queue.push(response({...base,status:'verified'}),response(manifest([{...base,status:'verified'},b])),response({...b,status:'verified'}),response(manifest([{...base,status:'verified'},{...b,status:'verified'}])));h.click('加入已选封面');await h.settle();assert.deepEqual(h.requests.map(r=>r.method||'GET'),fail?['GET','GET','PUT']:['GET','GET','PUT','GET','PUT','GET']);if(fail){assert.match(h.allText,/已选择 2 张/);assert.doesNotMatch(h.allText,/本次已核验加入/);}else assert.match(h.allText,/本次已核验加入 2 张/);}
 });
 test('explicit remaining quota gate stops before writing and changed manifest identity cannot reuse selection',async()=>{for(const next of [manifest([base],{budget:{...manifest().budget,accountRemainingBytes:0}}),manifest([base],{manifestVersion:'changed'})]){const h=harness();await h.start();await h.choose();h.queue.push(response(next));h.click('加入已选封面');await h.settle();assert.equal(h.requests.filter(r=>r.method==='PUT').length,0);assert.equal(h.button('加入已选封面').props.disabled,true);}});
+test('a manual check cannot reuse a selected poster for a changed work, video, image or version',async()=>{
+ for(const change of [{workId:'recOther'},{videoId:'aaaaaaaaaaa'},{width:99},{height:99},{mime:'image/png'},
+   {sha256:'a'.repeat(64)},{byteLength:bytes.length+1},{version:'test-v2'}]){
+  const h=harness();await h.start();await h.choose();
+  const next=change.version??version;
+  const candidate={...base,...change,uploadUrl:'/api/manage/posters?candidate=posterA&version='+next};
+  h.queue.push(response(manifest([candidate],{manifestVersion:next})));
+  h.click('核对当前状态');await h.settle();
+  assert.equal(h.button('加入已选封面').props.disabled,true);
+  assert.equal(h.find(node=>node.type==='img'),undefined);
+  assert.deepEqual(h.revoked,['blob:synthetic-1']);
+  assert.match(h.allText,/已选择 0 张/);
+  assert.doesNotMatch(h.allText,/已保留本地选择|已重新核对当前状态/);
+  assert.equal(h.requests.filter(r=>r.method==='PUT').length,0);
+  h.unmount();assert.equal(h.revoked.length,1);
+ }
+});
+test('an acknowledgement or readback from another video never confirms this poster',async()=>{
+ for(const step of ['acknowledgement','readback']){
+  for(const change of [{workId:'recOther'},{videoId:'aaaaaaaaaaa'},{width:99},{height:99},{mime:'image/png'}]){
+   const h=harness();await h.start();await h.choose();
+   const verified={...base,status:'verified'},other={...verified,...change};
+   h.queue.push(response(manifest()),response(step==='acknowledgement'?other:verified),
+    response(manifest([step==='readback'?other:verified])));
+   h.click('加入已选封面');await h.settle();
+   assert.equal(h.requests.filter(r=>r.method==='PUT').length,1);
+   assert.equal(h.requests.length,step==='acknowledgement'?3:4);
+   assert.match(h.allText,/还未全部完成/);
+   assert.doesNotMatch(h.allText,/本次已核验加入/);
+   assert.equal(h.button('加入已选封面').props.disabled,true);
+  }
+ }
+});
+test('a changed target releases just that selection and permits another explicit selection',async()=>{
+ const bytesB=Buffer.from('second-synthetic-poster');
+ const fileB={...file,size:bytesB.length,arrayBuffer:async()=>Uint8Array.from(bytesB).buffer};
+ const b={...base,candidateId:'posterB',sha256:crypto.createHash('sha256').update(bytesB).digest('hex'),
+   byteLength:bytesB.length,uploadUrl:'/api/manage/posters?candidate=posterB&version='+version};
+ const h=harness();await h.start(manifest([base,b]));await h.choose([file,fileB]);
+ const next={...base,videoId:'aaaaaaaaaaa'};
+ h.queue.push(response(manifest([next,b])));
+ h.click('核对当前状态');await h.settle();
+ assert.match(h.allText,/已选择 1 张/);
+ assert.deepEqual(h.revoked,['blob:synthetic-1']);
+ assert.equal(h.find(node=>node.type==='img').props.src,'blob:synthetic-2');
+ await h.choose();
+ assert.match(h.allText,/已选择 2 张/);
+ h.unmount();assert.deepEqual(h.revoked,['blob:synthetic-1','blob:synthetic-2','blob:synthetic-3']);
+});
 test('null, arrays and primitive JSON responses fail closed on initial reads and upload acknowledgements',async()=>{
  for(const body of [null,[],[base],'verified',42,true]){
   const read=harness();await read.start(body);assert.match(read.allText,/响应格式未确认/);assert.equal(read.button('加入已选封面').props.disabled,true);

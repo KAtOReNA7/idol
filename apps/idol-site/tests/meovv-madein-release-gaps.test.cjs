@@ -40,11 +40,10 @@ function renderer(data, url = '/artists/madein', options = {}) {
       return require(name);
     },out);return out;
   }
-  const module=load('components/candidate/madein-design.tsx');
-  return {html:renderToStaticMarkup(React.createElement(module.default,{content})),module,elements,navigations,load,history,stateWrites};
+  const design=load('components/candidate/madein-design.tsx');
+  return {html:renderToStaticMarkup(React.createElement(design.default,{content})),module:design,elements,navigations,load,history,stateWrites};
 }
 const urls = html => [...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
-const memberIds = html => [...html.matchAll(/data-artist-member-trigger="([^"]+)"/g)].map(m=>m[1]);
 function freeze(value){if(value&&typeof value==='object'){Object.freeze(value);Object.values(value).forEach(freeze);}return value;}
 
 const crypto=require('node:crypto');
@@ -79,13 +78,31 @@ test('MADEIN alternative-only cards show real metadata and view-only links witho
  }
  assert.match(html,/Today&#x27;s Sunshine/);assert.match(html,/보가츠/);assert.equal(JSON.stringify(data),before);
 });
-test('MADEIN class structure stays unchanged and unknown dates do not crash',()=>{
+test('MADEIN preserves the original layout plus native photo focus, and both lists tolerate unknown dates',async()=>{
  const source=fs.readFileSync('components/candidate/madein-design.tsx','utf8');
- assert.deepEqual(source.match(/className=(?:"[^"]*"|\{[^}]*\})/g),read(evidence+'madein-class-baseline.json'));
+ const classes=read(evidence+'madein-class-baseline.json');
+ assert.equal(classes[2],'className="photo"');
+ classes[2]="className={'photo'+(nativeLook?' mv-look-native':'')}";
+ assert.deepEqual(source.match(/className=(?:"[^"]*"|\{[^}]*\})/g),classes);
  const comparator=source.match(/const rows=artistWorkRows\(works,route.queue,route.search\)\.sort\((.*?)\);return/)[1];
  const sort=vm.runInNewContext('('+comparator+')');
  const rows=[{id:'b',releaseDate:null},{id:'a'},{id:'c',releaseDate:'2025'}];
  assert.doesNotThrow(()=>rows.sort(sort));assert.deepEqual(rows.map(r=>r.id),['a','b','c']);assert.equal(rows[0].releaseDate,undefined);assert.equal(rows[1].releaseDate,null);
+ // The public page now uses SevenArtist; exercise the same missing-date
+ // conditions on its actual card targets, keeping other groups out of the list.
+ const {registry,artistCatalog,renderArtist}=require('./fixtures/current-artist-pages.cjs');
+ const {parse}=require('next/dist/compiled/node-html-parser');
+ const group=registry.find(row=>row.slug==='madein'),catalog=artistCatalog(group);
+ const own=catalog.works.filter(work=>work.groupIds.includes(group.groupId)&&work.url);
+ assert.equal(own.length,8);
+ own[0].releaseDate=null;
+ delete own[1].releaseDate;
+ const before=structuredClone(catalog);
+ const page=parse(await renderArtist(group,{section:'works'},catalog));
+ const targets=page.querySelectorAll('main a[href^="/?view=works"]').map(link=>new URL(link.getAttribute('href'),'https://example.org').searchParams)
+   .filter(params=>params.get('video')!=='stage').map(params=>params.get('work'));
+ assert.deepEqual(targets.sort(),own.map(work=>work.id).sort());
+ assert.deepEqual(catalog,before);
 });
 
 test('shared artist collection treats absent dates as empty without changing dated order or identities',()=>{

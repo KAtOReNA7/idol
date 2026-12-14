@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),crypto=require('node:crypto');
 function load(file){const out={};vm.runInNewContext('(function(exports){'+ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText+'})',{URL})(out);return out;}
 const registry=load('lib/idol/photo-append-candidates.ts').appendPhotoCandidates,extra=registry.filter(c=>c.candidateVersion==='mv-look.20261018.solr4'),expected=JSON.parse(fs.readFileSync('tests/fixtures/photo-import-sol-r4-30.json')),proof=load('lib/idol/photo-source-proof.ts');
-const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),plain=x=>JSON.parse(JSON.stringify(x));
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 test('solr4 admits exactly thirty independent selected cards with fixed bytes, identity and proof bindings',()=>{
  assert.equal(extra.length,30);assert.equal(new Set(extra.map(c=>c.sha256)).size,30);assert.equal(extra.reduce((n,c)=>n+c.byteLength,0),4466269);
  for(const [i,c]of extra.entries()){

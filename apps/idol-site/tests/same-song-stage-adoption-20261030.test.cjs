@@ -1,8 +1,9 @@
 'use strict';
+const {beforeMemberScoreBinding}=require('./helpers/before-member-score-binding.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),{createHash}=require('node:crypto');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const load=require('./helpers/public-artist-loader.cjs');
-const {beforeSameSongAdoption,coreTargetIds,targetIds,replacementIds,receipt,hash}=require('./helpers/same-song-adoption-baseline.cjs');
+const {beforeSameSongAdoption,coreTargetIds,targetIds,replacementIds,receipt}=require('./helpers/same-song-adoption-baseline.cjs');
 const source=load('lib/idol/stage-source.ts'),{projectPublicCatalog}=load('lib/idol/public-catalog.ts'),{StageSameSongFallback}=load('components/stage-same-song-fallback.tsx');
 const {beforeGnarly}=require('./helpers/gnarly-adoption-baseline.cjs');
 const root=path.resolve(__dirname,'..'),repo=path.resolve(root,'../..'),videos=beforeGnarly('stageVideos',require('../data/stage-videos.json')),statuses=beforeGnarly('stageStatuses',require('../data/stages/status.json'));
@@ -74,7 +75,7 @@ test('actual adoption preserves all snapshot identities, personal fields and own
   const prior=cp.execFileSync('git',['show',`${receipt.baselineCommit}:apps/idol-site/${relative}`],{cwd:repo,maxBuffer:32*1024*1024});assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,relative))),JSON.parse(prior),relative+' stable IDs, original images, relations and saved fields');
  }
  for(const relative of ['lib/idol/native-save.ts','lib/idol/save.ts','lib/idol/public-access.ts']){
-  const prior=cp.execFileSync('git',['show',`${receipt.baselineCommit}:apps/idol-site/${relative}`],{cwd:repo});assert.equal(sha(fs.readFileSync(path.join(root,relative))),sha(prior),relative+' owner authorization and save behavior');
+  const prior=cp.execFileSync('git',['show',`${receipt.baselineCommit}:apps/idol-site/${relative}`],{cwd:repo});assert.equal(sha(beforeMemberScoreBinding(relative,fs.readFileSync(path.join(root,relative)))),sha(prior),relative+' owner authorization and save behavior');
  }
  assert.equal(inventory.length,614);assert.equal(new Set(inventory.map(w=>w.recordId)).size,614);
 });
@@ -85,7 +86,30 @@ test('every actual adopted source survives anonymous projection and renders its 
   const work={id,groupIds:byId.get(id).groupIds,stage,score:0,stageScore:0,note:'PRIVATE_NOTE',watched:'已观看',ratingIds:['recPRIVATE_RELATION']},before=structuredClone(work);
   const view=projectPublicCatalog({works:[work],members:[],ratings:[],groups:[],counts:{}}).works[0];assert.deepEqual(work,before);assert.equal(source.stageSourceKey(view.stage),source.stageSourceKey(stage));assert.ok(source.stageHasValidBinding(view.stage));assert.doesNotMatch(JSON.stringify(view.stage),/PRIVATE/);assert.equal(view.note,work.note);assert.deepEqual(view.ratingIds,work.ratingIds);
   const html=renderToStaticMarkup(React.createElement(StageSameSongFallback,{stage:view.stage}));assert.doesNotMatch(html,/<form|<input|PRIVATE/);
-  if(stage.sameSongFallback){assert.deepEqual(view.stage.sameSongFallback.evidence,{note:'',urls:[]});assert.match(html,/同曲后备/);assert.match(html,/当前评分仅对应这支视频/);for(const difference of stage.sameSongFallback.differences)assert.ok(html.includes(difference.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')));if(stage.completeness==='excerpt')assert.match(html,/节选/);if(stage.sameSongFallback.version==='different')assert.match(html,/不同版本/);if(stage.sameSongFallback.version==='unconfirmed'){assert.equal(view.stage.sameSongFallback.version,'unconfirmed');assert.match(html,/版本未核/);assert.match(html,/具体录音版本未核/);assert.match(html,/是否使用同一录音尚未核实/);assert.doesNotMatch(html,/不同版本|精确匹配/);}}
+  if(stage.sameSongFallback){
+   assert.deepEqual(view.stage.sameSongFallback.evidence,{note:'',urls:[]});
+   assert.deepEqual(view.stage.sameSongFallback.differences,stage.sameSongFallback.differences);
+   assert.match(html,/同曲后备/);
+   assert.match(html,/当前评分仅对应这支视频/);
+   if(id==='recvxyOz5XmMQe'&&stage.videoId==='IOKMx1jeCjY'){
+    assert.match(html,/英文版 MV 使用 ZEPETO 动画.*ITZY 真人表演的韩语原版全曲/);
+   }else if(id==='recvxyOz5XKzE5'&&stage.videoId==='NnTEZCxhxF4'){
+    assert.match(html,/UNFORGIVEN.*韩语原版完整表演.*不含日语版中 Ado 的客串/);
+   }else{
+    for(const difference of stage.sameSongFallback.differences){
+     assert.ok(html.includes(difference.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')));
+    }
+   }
+   if(stage.completeness==='excerpt')assert.match(html,/节选/);
+   if(stage.sameSongFallback.version==='different')assert.match(html,/不同版本/);
+   if(stage.sameSongFallback.version==='unconfirmed'){
+    assert.equal(view.stage.sameSongFallback.version,'unconfirmed');
+    assert.match(html,/版本未核/);
+    assert.match(html,/具体录音版本未核/);
+    assert.match(html,/是否使用同一录音尚未核实/);
+    assert.doesNotMatch(html,/不同版本|精确匹配/);
+   }
+  }
   else assert.equal(html,'');
   assert.equal(source.stageHasValidBinding({...view.stage,scoreBinding:{...view.stage.scoreBinding,sourceKey:'changed-source-key'}}),false);
  }

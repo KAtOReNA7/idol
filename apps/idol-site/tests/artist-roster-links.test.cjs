@@ -31,13 +31,13 @@ function navigation(initialPath) {
   };
   const events = [];
   const win = {scrollY: 840, scrollTo({top}) { this.scrollY = top; }, dispatchEvent(event) { events.push(event.type); }};
-  const module = {exports: {}};
-  vm.runInNewContext(bundle, {module, exports: module.exports, require, URL, Event, window: win, location, history});
+  const compiledModule = {exports: {}};
+  vm.runInNewContext(bundle, {module: compiledModule, exports: compiledModule.exports, require, URL, Event, window: win, location, history});
   function click(href, options = {}) {
     return {button: 0, currentTarget: {href: new URL(href, location).href, target: ''},
       preventDefault() { this.defaultPrevented = true; }, ...options};
   }
-  return {...module.exports, location, history, entries, click, events, win};
+  return {...compiledModule.exports, location, history, entries, click, events, win};
 }
 
 test('all ten artist directories expose each visible member as an exact, focusable link before and after catalog loading', async () => {

@@ -8,7 +8,7 @@ import {buildSync} from 'esbuild';
 import vm from 'node:vm';
 import {readReviewUrl} from '../lib/idol/udtt-native/model.mjs';
 const require=createRequire(import.meta.url),root=path.resolve('.');
-function load(file){const result=buildSync({entryPoints:[file],bundle:true,write:false,platform:'node',format:'cjs',logLevel:'silent'}),module={exports:{}};vm.runInThisContext('(function(require,module,exports){'+result.outputFiles[0].text+'\n})')(require,module,module.exports);return module.exports;}
+function load(file){const result=buildSync({entryPoints:[file],bundle:true,write:false,platform:'node',format:'cjs',logLevel:'silent'}),compiled={exports:{}};vm.runInThisContext('(function(require,module,exports){'+result.outputFiles[0].text+'\n})')(require,compiled,compiled.exports);return compiled.exports;}
 const posters=JSON.parse(fs.readFileSync('data/newjeans-video-posters.json'));
 const {approvedVideoPoster}=load('lib/idol/approved-video-poster.ts');
 test('17 additional NewJeans previews retain publisher bytes and exact work/video/view identity',()=>{
@@ -18,10 +18,16 @@ test('17 additional NewJeans previews retain publisher bytes and exact work/vide
   const bytes=fs.readFileSync(path.join(root,'public',p.src));
   assert.equal(bytes.length,p.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),p.sha256);
   assert.deepEqual(p.intrinsicSize,{width:1280,height:720});
-  assert.equal(approvedVideoPoster(p.workId,p.videoId,'mv')?.src,p.src);
+  // The archived publisher originals stay byte-exact. The public card now
+  // uses the reviewed cover of this same upload for all seventeen works.
+  const current=approvedVideoPoster(p.workId,p.videoId,'mv');
+  assert.equal(current?.src,'/artist/mv-identity-20261025/covers/'+p.videoId+'.jpg');
+  assert.equal(current.label,'对应视频封面');
+  assert.equal(current.fit,'cover');
+  assert.ok(fs.statSync(path.join(root,'public',current.src)).size>0);
   assert.equal(approvedVideoPoster(p.workId,'wrong-video','mv'),null);
-  assert.notEqual(approvedVideoPoster('another-work',p.videoId,'mv')?.src,p.src);
-  assert.notEqual(approvedVideoPoster(p.workId,p.videoId,'stage')?.src,p.src);
+  assert.equal(approvedVideoPoster('another-work',p.videoId,'mv'),null);
+  assert.equal(approvedVideoPoster(p.workId,p.videoId,'stage'),null);
  }
 });
 test('UDTT supports canonical, directory and index entry URLs without accepting foreign or sibling paths',()=>{

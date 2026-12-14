@@ -25,7 +25,7 @@ async function editorScenario(table, scenario) {
   const filename = path.join(testDirectory, 'editor-flow.test.cjs');
   let source = fs.readFileSync(filename, 'utf8').split('(async()=>{')[0];
   source = replaceRequired(source, 'let saveFailure=null;', 'let saveFailure=null;let saveGate=null;let recordPending=null;');
-  source = replaceRequired(source, "revision:'a'.repeat(64),watchedOptions:", "revision:'a'.repeat(64),pendingSave:recordPending===u.searchParams.get('table'),watchedOptions:");
+  source = replaceRequired(source, "revision:'a'.repeat(64),watchedOptions:", "revision:'a'.repeat(64),pendingSave:recordPending===u.searchParams.get('table')?{operationId:'00000000-0000-4000-8000-000000000000',status:'uncertain'}:null,watchedOptions:");
   source = replaceRequired(source, "if(url==='/api/save'){", "if(url==='/api/save'){if(saveGate)await saveGate;");
   source += `
 (async () => {

@@ -1,10 +1,72 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {webcrypto} from 'node:crypto';
-import {prepareNativePortrait,withNativePortrait,validatePrivateViewer,createPrivateHelpers,createPrivateImageQueue,nativePortraitSourceAllowed} from '../lib/idol/design-review/sol15-runtime/private-images.mjs';
+import {prepareNativePortrait,preparePublicNativePortrait,withNativePortrait,validatePrivateViewer,createPrivateHelpers,createPrivateImageQueue,nativePortraitSourceAllowed} from '../lib/idol/design-review/sol15-runtime/private-images.mjs';
 import {fixture} from './helpers/udtt-private-fixture.mjs';import {artist,render} from '../lib/idol/design-review/sol15-runtime/groups/udtt/index.js';
 const id='recvxAPQCF66Sl',sha='b80720a772b8000518fad7d71e0b3c5867a8dbef7b4c2219dcaf2ec58dba8ca9',url='/api/media?table=members&record='+id+'&index=0',bytes=process.env.UDTT_NATIVE_ORIGINAL?fs.readFileSync(process.env.UDTT_NATIVE_ORIGINAL):null,requiresOriginal={skip:bytes?false:'Set UDTT_NATIVE_ORIGINAL to the independently verified original'};
 const catalog=()=>({scope:{type:'artist',groupId:'rec28ldfRTiDPs'},groups:[{id:'rec28ldfRTiDPs'}],members:[{id,groupIds:['rec28ldfRTiDPs'],photo:{table:'members',recordId:id,fieldId:'fldTMEUgHF',index:0}}]});
 function env(body=bytes,o={}){const timers=new Map(),calls=[],revoked=[],created=[];let seq=0;const scheduler={location:{origin:'https://same.test'},crypto:webcrypto,performance:{now:()=>0},setTimeout(fn){timers.set(++seq,fn);return seq;},clearTimeout(n){timers.delete(n);},URL:{createObjectURL(blob){created.push(blob);return 'blob:https://same.test/verified';},revokeObjectURL(x){revoked.push(x);}},async fetch(u,opts){calls.push({u,opts});const r=new Response(body,{status:o.status??200,headers:{'content-type':o.mime??'image/jpeg'}});Object.defineProperty(r,'url',{value:o.url??'https://same.test'+url});Object.defineProperty(r,'redirected',{value:!!o.redirected});return r;}};return {scheduler,timers,calls,revoked,created};}
 const prepare=e=>prepareNativePortrait({catalog:catalog(),scheduler:e.scheduler});
+// These rejection paths exercise the actual admission checks without an
+// original. All original-dependent cases below retain their separate gate.
+test('public portrait requests reject foreign identity, field and binding before any read',async()=>{
+ const change=[
+  c=>{c.scope.groupId='other';},
+  c=>{c.members[0].id='other';},
+  c=>{c.members[0].photo.recordId='other';},
+  c=>{c.members[0].photo.fieldId='fldTMEUgHF';},
+  c=>{c.members[0].photo.index=1;},
+  c=>{delete c.members[0].photo.publicBinding;},
+  c=>{c.members[0].photo.publicBinding='other';},
+ ];
+ for(const mutate of change){
+  const c=catalog(),e=env(null);
+  Object.assign(c.members[0].photo,{fieldId:'',publicBinding:'member-primary-v1'});
+  mutate(c);
+  await assert.rejects(preparePublicNativePortrait({catalog:c,scheduler:e.scheduler}),/原生照片未通过核验/);
+  assert.equal(e.calls.length,0);
+  assert.equal(e.created.length,0);
+ }
+});
+test('both portrait bindings reject status, redirect, foreign URL, query and MIME before reading bytes',async()=>{
+ for(const publicView of [false,true])for(const response of [
+  {status:401},{redirected:true},{url:'https://other.invalid'+url},
+  {url:'https://same.test'+url+'&other=1'},{mime:'text/html'},
+ ]){
+  const c=catalog(),e=env('invalid response',response);
+  if(publicView)Object.assign(c.members[0].photo,{fieldId:'',publicBinding:'member-primary-v1'});
+  const fetch=e.scheduler.fetch;
+  let cancelled=0;
+  e.scheduler.fetch=async(...args)=>{
+   const result=await fetch(...args);
+   const cancel=result.body.cancel.bind(result.body);
+   result.body.cancel=()=>{cancelled++;return cancel();};
+   result.body.getReader=()=>assert.fail('Rejected response body was read');
+   return result;
+  };
+  const read=publicView?preparePublicNativePortrait:prepareNativePortrait;
+  await assert.rejects(read({catalog:c,scheduler:e.scheduler}),/原生照片未通过核验/);
+  assert.equal(cancelled,1);
+  assert.deepEqual(e.calls.map(call=>call.u),[url]);
+  assert.equal(e.calls[0].opts.credentials,'same-origin');
+  assert.equal(e.calls[0].opts.redirect,'error');
+  assert.equal(e.calls[0].opts.cache,'no-store');
+  assert.equal(e.created.length,0);
+  assert.equal(e.timers.size,0);
+ }
+});
+test('short, oversized and same-length invalid payloads never receive a native image URL',async()=>{
+ for(const length of [22100,22102,22101]){
+  const e=env(Buffer.alloc(length));
+  const digests=[];
+  e.scheduler.crypto={subtle:{digest(algorithm,data){
+   digests.push([algorithm,data.length]);
+   return webcrypto.subtle.digest(algorithm,data);
+  }}};
+  await assert.rejects(prepare(e),/原生照片未通过核验/);
+  assert.deepEqual(digests,length===22101?[['SHA-256',22101]]:[]);
+  assert.equal(e.created.length,0);
+  assert.equal(e.timers.size,0);
+ }
+});
 test('artist remount waits for a pending native read and abandons cancelled waiters',async()=>{
  const e=env();let requests=0,release;
  e.scheduler.fetch=()=>{requests++;return new Promise((_,reject)=>{release=reject;});};

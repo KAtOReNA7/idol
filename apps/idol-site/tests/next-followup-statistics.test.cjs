@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
+const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),{createHash}=require('node:crypto');
 const {beforePriorityStatistics,beforePriorityGuard,beforeApprovedMemberLayoutGuard}=require('./helpers/priority-statistics-baseline.cjs');
 const data=beforePriorityStatistics(require('../data/group-statistics-completion-evidence.json'));
 const {beforeNextFollowupStatistics,receipt}=require('./helpers/next-followup-statistics.cjs');

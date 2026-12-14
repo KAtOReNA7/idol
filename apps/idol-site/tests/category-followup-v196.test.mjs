@@ -125,10 +125,11 @@ test('Stranger rejects only member score writes and keeps existing records and u
  mod.filename=path.resolve('tests/category-followup-policy.cjs');mod.paths=Module._nodeModulePaths(path.resolve('tests'));
  mod.require=name=>name==='cloudflare:workers'?{env:{}}:require(name);mod._compile(out.outputFiles[0].text,mod.filename);
  const {assertMemberScoreAllowed}=mod.exports,work=workFor(tuples[2]),before=structuredClone(work);
+ const links=id=>({workIds:[id],memberIds:['recMember']});
  for(const values of [{score:5},{stylingScore:4},{score:null},{score:5,memberAppears:true}]){
-  await assert.rejects(assertMemberScoreAllowed(values,[work.id],async()=>work),e=>e.code==='MV_HAS_NO_MEMBERS');
+  await assert.rejects(assertMemberScoreAllowed(values,links(work.id),async()=>({...work,memberId:'recMember'})),e=>e.code==='MV_HAS_NO_MEMBERS');
  }
- await assertMemberScoreAllowed({note:'existing-note-edit'},[work.id],()=>{throw new Error('no score lookup needed');});
- for(const tuple of [tuples[0],tuples[1],tuples[3]])await assertMemberScoreAllowed({score:5},[tuple[0]],async()=>workFor(tuple));
+ await assertMemberScoreAllowed({note:'existing-note-edit'},links(work.id),()=>{throw new Error('no score lookup needed');});
+ for(const tuple of [tuples[0],tuples[1],tuples[3]])await assertMemberScoreAllowed({score:5},links(tuple[0]),async()=>({...workFor(tuple),memberId:'recMember'}));
  assert.deepEqual(work,before);
 });

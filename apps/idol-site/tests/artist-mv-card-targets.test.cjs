@@ -249,7 +249,10 @@ for(const slug of ['izna','ifeye']){
     const ports={
       react:React,'react/jsx-runtime':jsxRuntime,'./identity.css':{},
       '@/components/artist-timeline-host':{useArtistTimelineHostOptions:()=>options},
-      '@/lib/idol/catalog-read-deadline':{},'@/lib/idol/artist-navigation':{safeArtistReturn},
+      '@/components/public-access':{useCanEdit:()=>false},
+      '../lib/idol/catalog-read-deadline':load('lib/idol/catalog-read-deadline.ts'),
+      '../lib/idol/catalog-shape':load('lib/idol/catalog-shape.ts'),
+      '@/lib/idol/artist-navigation':{safeArtistReturn},
       '@/lib/idol/journey':{routeUrl},'@/lib/idol/artist-mv-link':{artistMvHref},
       ['@/lib/idol/'+slug+'-native']:native,
       ['@/lib/idol/'+slug+'-runtime/host.mjs']:{['mount'+cap+'Editorial']:({native:services})=>{
@@ -257,11 +260,15 @@ for(const slug of ['izna','ifeye']){
         return {ready:Promise.resolve(),root:mountedRoot,updateCatalog(_accounts,next){updates++;refresh(next);},destroy(){destroys++;}};
       }},
     };
-    const source=fs.readFileSync('components/'+slug+'/editorial.tsx','utf8');
-    const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
-    const exports={};vm.runInNewContext('(function(require,exports){'+compiled+'})')(
-      name=>{assert.ok(name in ports,name);return ports[name];},exports);
-    const runner=new Runner(exports.default);
+    function compile(file){
+      const source=fs.readFileSync(file,'utf8');
+      const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
+      const exports={};vm.runInNewContext('(function(require,exports){'+compiled+'})')(
+        name=>{assert.ok(name in ports,name);return ports[name];},exports);
+      return exports;
+    }
+    ports['@/components/use-artist-page-catalog']=compile('components/use-artist-page-catalog.ts');
+    const runner=new Runner(compile('components/'+slug+'/editorial.tsx').default);
     const tree=runner.render({});
     find(tree,node=>node.type==='div'&&node.props.ref).props.ref.current={};
     await tick();

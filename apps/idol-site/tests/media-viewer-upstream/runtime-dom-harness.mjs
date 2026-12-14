@@ -10,7 +10,11 @@ export class Element extends EventTarget{
   get id(){return this.getAttribute('id');}set id(value){this.setAttribute('id',value);}
   get innerHTML(){return this.markup;}set innerHTML(value){this.replaceChildren();this.markup=String(value);}
   matches(selector){return selector.split(',').some(part=>{part=part.trim();const tag=/^[a-z]+/i.exec(part)?.[0];if(tag&&tag.toUpperCase()!==this.tagName)return false;for(const match of part.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g))if(!this.hasAttribute(match[1])||(match[2]!==undefined&&this.getAttribute(match[1])!==match[2]))return false;return part==='*'||Boolean(tag)||part.startsWith('[');});}
-  closest(selector){for(let node=this;node;node=node.parentNode)if(node.matches(selector))return node;return null;}
+  closest(selector){
+    if(this.matches(selector))return this;
+    for(let node=this.parentNode;node;node=node.parentNode)if(node.matches(selector))return node;
+    return null;
+  }
   querySelectorAll(selector){return this.children.flatMap(node=>[...(node.matches(selector)?[node]:[]),...node.querySelectorAll(selector)]);}
   querySelector(selector){return this.querySelectorAll(selector)[0]??null;}
   append(...nodes){for(const node of nodes){node.remove();node.parentNode=this;this.children.push(node);}}

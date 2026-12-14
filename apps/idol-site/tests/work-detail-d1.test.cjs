@@ -311,6 +311,8 @@ for (const [title, id] of records) {
     };
     await settleReads();
     const original = input(h, 'MV 分数');
+    const mvVideoId = h.player().props.videoId;
+    assert.match(mvVideoId, /^[a-zA-Z0-9_-]{11}$/);
     assert.ok(original, h.txt(h.editor()));
     assert.equal(original.props.value, 8);
     change(input(h, 'MV 分数'), '0');
@@ -341,6 +343,10 @@ for (const [title, id] of records) {
     await h.settle();
     assert.equal(posts(h).length, 2);
     assert.equal(posts(h)[0].body, posts(h)[1].body);
+    assert.equal(JSON.parse(posts(h)[1].body).mvVideoId, mvVideoId);
+    assert.equal(h.editor().props['data-dirty'], undefined);
+    assert.equal(h.editor().props['data-navigation-blocked'], undefined);
+    assert.match(h.txt(h.editor()), /已保存/);
     const savedWork = await (await read('works', id)).json();
     assert.equal(savedWork.values.score, 0);
     assert.equal(savedWork.values.stageScore, 9.1);
@@ -368,6 +374,11 @@ for (const [title, id] of records) {
     assert.match(String(performance().props.value), /^0(?:\.0)?$/);
     await h.find(h.member(), n => n.type === 'button' && h.txt(n).includes('保存此条记录')).props.onClick();
     await h.settle();
+    const memberRequest = JSON.parse(posts(h).at(-1).body);
+    assert.equal(memberRequest.recordId, ratingId);
+    assert.equal(memberRequest.mvVideoId, mvVideoId);
+    assert.equal(h.member().props['data-dirty'], undefined);
+    assert.match(h.txt(h.member()), /已保存/);
     const savedRating = await (await read('ratings', ratingId)).json();
     assert.equal(savedRating.values.score, 0);
     assert.equal(savedRating.values.stylingScore, null);

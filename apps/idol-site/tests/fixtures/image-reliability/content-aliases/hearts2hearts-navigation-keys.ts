@@ -1,2 +1,3 @@
 // Exact synthetic navigation input, scoped to artist-navigation.ts.
-export default {release:[] as string[]};
+const hearts2heartsNavigationKeysFixture = {release:[] as string[]};
+export default hearts2heartsNavigationKeysFixture;

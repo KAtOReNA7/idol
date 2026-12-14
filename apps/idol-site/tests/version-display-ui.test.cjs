@@ -1,6 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- Node CommonJS test harness dependencies.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),ts=require('typescript');
-const root=path.resolve(__dirname,'..');
 // Exercise the actual WorkDetail/Editor hook-model used by the existing draft tests.
 function harness(){
  const prefix=fs.readFileSync(path.join(__dirname,'editor-flow.test.cjs'),'utf8').split('(async()=>{')[0];
@@ -26,7 +24,9 @@ const versionButtons=(h)=>buttons(h,navigation(h));
 
 test('MV tags append without duplicating existing metadata and relation buttons have exact category/labels and existing work IDs',async()=>{
  const h=harness();addDisplay(h);await h.settle();
- const tags=h.find(h.tree(),n=>n.props.className==='tags');assert.deepEqual(Array.from(h.walk(tags)).filter(({node})=>node.type==='span').map(({node})=>h.txt(node)),['MV','original','日语','混音']);
+ const header=h.find(h.tree(),n=>n.props.className==='music-work-title');
+ assert.match(h.txt(header),/MV · original/);
+ const tags=h.find(h.tree(),n=>n.props.className==='tags');assert.deepEqual(Array.from(h.walk(tags)).filter(({node})=>node.type==='span').map(({node})=>h.txt(node)),['日语','混音']);
  const nav=navigation(h);assert.equal(nav.type,'nav');assert.equal(nav.props['aria-label'],'作品版本与关联');
  const groups=h.walk(nav).map(x=>x.node).filter(n=>n.props.className==='work-version-category').map(n=>h.txt(n));
  assert.deepEqual(Array.from(groups),['其他版本','混音关联','系列影像','其他版本 / 系列影像']);
@@ -44,7 +44,7 @@ test('no display or empty links adds no navigation; stage shows neither derived 
  const h=harness();await h.settle();assert.equal(navigation(h),undefined);
  h.wp.work={...h.wp.work,versionDisplay:{tags:['日语'],links:[]}};await h.settle();assert.equal(navigation(h),undefined);assert.match(h.txt(h.find(h.tree(),n=>n.props.className==='tags')),/日语/);
  addDisplay(h);await h.settle();const before=h.find(h.tree(),n=>n.props.workId===h.wp.work.id&&n.props.view==='mv');const mvProps={...before.props};
- h.find(h.tree(),n=>n.props.id==='stage-tab').props.onClick();await h.settle();assert.equal(navigation(h),undefined);assert.doesNotMatch(h.txt(h.find(h.tree(),n=>n.props.className==='tags')),/日语|混音/);
+ h.find(h.tree(),n=>n.props.id==='stage-tab').props.onClick();await h.settle();assert.equal(navigation(h),undefined);assert.equal(h.find(h.tree(),n=>n.props.className==='tags'),undefined);
  const stage=h.find(h.tree(),n=>n.props.workId===h.wp.work.id&&n.props.view==='stage');assert.equal(stage.props.url,h.wp.work.stage.url);assert.equal(stage.props.videoId,h.wp.work.stage.videoId);
  h.find(h.tree(),n=>n.props.id==='mv-tab').props.onClick();await h.settle();assert.equal(JSON.stringify(h.find(h.tree(),n=>n.props.workId===h.wp.work.id&&n.props.view==='mv').props),JSON.stringify(mvProps));assert.ok(navigation(h));
 });

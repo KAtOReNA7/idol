@@ -1,1 +1,2 @@
-export default {groupId:"rec28ldfRTiCzI",members:[],works:[]};
+const madeinEditorialEvidenceFixture = {groupId:"rec28ldfRTiCzI",members:[],works:[]};
+export default madeinEditorialEvidenceFixture;

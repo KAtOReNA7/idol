@@ -1,4 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
+const {beforeMemberScoreBinding}=require('./helpers/before-member-score-binding.cjs');
 const load=require('./helpers/public-artist-loader.cjs');
 const policy=require('../../../docs/codex/evidence/20261101-closeout/closure.json');
 const receipt=require('../../../docs/codex/evidence/20261101-closeout/public-adoption.json');
@@ -15,7 +16,7 @@ test('closed zero policy preserves observed unknowns and actual date semantics a
  assert.equal(stats.groupInformationModel('triples').sales.observedValue,2118570);
 });
 test('only exact appended promotional rows changed; originals, private fields, stats and 527 stage bindings unchanged',()=>{
- for(const [name,c] of Object.entries(receipt.collections)){
+ for(const name of Object.keys(receipt.collections)){
   const now=require('../data/'+name);assert.equal(now.records.length,108);assert.equal(beforeCloseoutPublic(name,now).records.length,107);
   const bad=structuredClone(now);bad.records[0].note+='tamper';assert.throws(()=>beforeCloseoutPublic(name,bad),/complete reviewed closeout/);
  }
@@ -23,7 +24,7 @@ test('only exact appended promotional rows changed; originals, private fields, s
  for(const [name,sha] of Object.entries(receipt.protectedFiles)){
   let bytes=fs.readFileSync(path.join(__dirname,'..',name));
   if(name==='data/stage-videos.json')bytes=Buffer.from(JSON.stringify(require('./helpers/gnarly-adoption-baseline.cjs').beforeGnarly('stageVideos',JSON.parse(bytes)),null,2)+'\n');
-  assert.equal(hash(bytes),sha,name);
+  assert.equal(hash(beforeMemberScoreBinding(name,bytes)),sha,name);
  }
  for(const p of receipt.addedRecognition.portraits)assert.equal(hash(fs.readFileSync(path.join(__dirname,'../public',p.src))),p.sha256);
  beforeCloseoutGuard(require('../scripts/udtt-private-build-assets-manifest.json'));

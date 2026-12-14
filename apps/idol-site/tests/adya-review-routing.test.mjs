@@ -38,10 +38,10 @@ test('record mapping preserves exact query and returnTo, supports copy/new-tab, 
 
 test('native work and release return URLs retain exact identity through the review boundary',async()=>{
   const compiled=await build({stdin:{contents:"export {artistWorkUrl} from './lib/idol/artist-preview';export {safeArtistReturn} from './lib/idol/artist-navigation';",resolveDir:root,loader:'ts'},absWorkingDir:root,bundle:true,write:false,platform:'node',format:'cjs',logLevel:'silent'});
-  const module={exports:{}};vm.runInNewContext(compiled.outputFiles[0].text,{module,exports:module.exports,URL,URLSearchParams});
+  const compiledModule={exports:{}};vm.runInNewContext(compiled.outputFiles[0].text,{module: compiledModule,exports:compiledModule.exports,URL,URLSearchParams});
   const back='/artists/adya?section=works&q=GO&release=adya';
-  assert.equal(module.exports.safeArtistReturn(back),back);
-  for(const stage of [false,true]){const href=module.exports.artistWorkUrl({id:'rec28ldfRTrH9V'},stage,back);const mapped=new URL(reviewRecordHref(href,origin+ARTIST_PATH),origin);assert.equal(mapped.pathname,RECORDS_PATH);assert.equal(mapped.searchParams.get('work'),'rec28ldfRTrH9V');assert.equal(mapped.searchParams.get('video')??'mv',stage?'stage':'mv');assert.equal(mapped.searchParams.get('returnTo'),back);}
+  assert.equal(compiledModule.exports.safeArtistReturn(back),back);
+  for(const stage of [false,true]){const href=compiledModule.exports.artistWorkUrl({id:'rec28ldfRTrH9V'},stage,back);const mapped=new URL(reviewRecordHref(href,origin+ARTIST_PATH),origin);assert.equal(mapped.pathname,RECORDS_PATH);assert.equal(mapped.searchParams.get('work'),'rec28ldfRTrH9V');assert.equal(mapped.searchParams.get('video')??'mv',stage?'stage':'mv');assert.equal(mapped.searchParams.get('returnTo'),back);}
 });
 
 test('actual anchor hrefs are rewritten on mount and later React commits, without event interception', () => {
@@ -95,10 +95,10 @@ test('the real shared App navigation hook keeps records.html on initialization, 
   const restore=installRecordHistory(browser.history,browser.location);
   let slots=[],index=0,effects=[];
   const React={useState(initial){const i=index++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return[slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];},useRef(value){const i=index++;return slots[i]??(slots[i]={current:value});},useCallback:fn=>fn,useEffect:fn=>effects.push(fn),useLayoutEffect:()=>{}};
-  const module={exports:{}};
-  const context={module,exports:module.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
+  const compiledModule={exports:{}};
+  const context={module: compiledModule,exports:compiledModule.exports,require:name=>{assert.equal(name,'react');return React;},...browser,window:{location:browser.location,scrollY:0},document:{querySelector:()=>null},performance:{getEntriesByType:()=>[]},URL,URLSearchParams,Date,Math,crypto:globalThis.crypto,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
   vm.runInNewContext(compiled.outputFiles[0].text,context);
-  const mount=()=>{slots=[];index=0;effects=[];const value=module.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
+  const mount=()=>{slots=[];index=0;effects=[];const value=compiledModule.exports.useBrowseJourney(false);effects.forEach(fn=>fn());return value;};
   const journey=mount();
   assert.equal(browser.location.pathname,RECORDS_PATH);
   assert.equal(browser.history.state.reviewScroll,210);

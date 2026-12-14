@@ -1,10 +1,8 @@
 // This helper executes the real, public candidate registry; it never supplies fake routes.
-/* eslint-disable @typescript-eslint/no-require-imports -- This Node CommonJS test helper uses require to load test dependencies. */
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
-/* eslint-enable @typescript-eslint/no-require-imports */
 const root = path.resolve(__dirname, '..');
 const filename = path.join(root, 'lib/idol/candidate/registry.ts');
 const candidateRegistry = {};

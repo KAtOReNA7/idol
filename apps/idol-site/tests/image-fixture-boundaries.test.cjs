@@ -1,6 +1,39 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert/strict');const path=require('node:path');
 const {root,aliases,checkInputs,manifest}=require('./fixtures/image-reliability/aliases.cjs');
+const {explicitTestAliases,assertExplicitTestInputs}=require('./fixtures/timeline-host/explicit-test-aliases.cjs');
+for(const [name,plugin,validate] of [
+ ['image',aliases,checkInputs],
+ ['timeline',explicitTestAliases,assertExplicitTestInputs],
+]){
+ test(name+' limits the synthetic portrait preview index to the public MV reader',()=>{
+  const handlers=[],observed=[];
+  plugin(observed).setup({onResolve({filter},callback){handlers.push({filter,callback});}});
+  const resolve=(request,importer)=>handlers.filter(({filter})=>filter.test(request))
+    .map(({callback})=>callback({path:request,importer:path.join(root,importer)})).find(Boolean);
+  const request='../../data/mv-portrait-previews.json',reader='lib/idol/mv-public-media.ts';
+  const target=path.resolve(__dirname,'fixtures/timeline-host/content-aliases/mv-portrait-previews.ts');
+  assert.deepEqual(resolve(request,reader),{path:target});
+  assert.deepEqual(require(target).default,{});
+  assert.equal(resolve(request,'lib/idol/other.ts'),undefined);
+  assert.equal(resolve('../../data/private-photos.json',reader),undefined);
+  assert.equal(observed.length,1);
+  assert.throws(()=>validate({inputs:{'data/mv-portrait-previews.json':{}}},observed),/actual data imported/);
+ });
+ test(name+' isolates high-resolution posters only for the approved player data reader',()=>{
+  const handlers=[],observed=[];
+  plugin(observed).setup({onResolve({filter},callback){handlers.push({filter,callback});}});
+  const request='../../data/mv-detail-covers.json';
+  const resolve=importer=>handlers.filter(({filter})=>filter.test(request))
+    .map(({callback})=>callback({path:request,importer:path.join(root,importer)})).find(Boolean);
+  const target=path.resolve(__dirname,'fixtures/timeline-host/content-aliases/mv-detail-covers.ts');
+  assert.deepEqual(resolve('lib/idol/approved-video-poster.ts'),{path:target});
+  assert.deepEqual(require(target).default,[]);
+  assert.equal(resolve('lib/idol/another-reader.ts'),undefined);
+  assert.equal(observed.length,1);
+  assert.throws(()=>validate({inputs:{'data/mv-detail-covers.json':{}}},observed),/actual data imported/);
+ });
+}
 function resolver(){const handlers=[];aliases().setup({onResolve(options,callback){handlers.push({filter:options.filter,callback});}});return args=>{for(const handler of handlers)if(handler.filter.test(args.path)){const result=handler.callback(args);if(result)return result;}return undefined;};}
 test('runtime inputs are exact declared test-only replacements, not wildcard data imports',()=>{
  const resolve=resolver();

@@ -1,4 +1,4 @@
-const {harness,Runner,find,assert}=require('./helpers/read-recovery-harness.cjs');
+const {find,assert}=require('./helpers/read-recovery-harness.cjs');
 const test=require('node:test'),fs=require('node:fs'),ts=require('typescript');
 const {photoHarness}=require('./helpers/image-hooks-harness.cjs');
 test('both PhotoView image branches default to lazy/auto and opt in to eager/high without URL changes',()=>{

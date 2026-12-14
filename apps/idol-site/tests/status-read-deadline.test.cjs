@@ -6,7 +6,7 @@ const compile=s=>ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.Com
 function harness(){
  let value=false,writes=0,cleanup,now=0,next=0;const requests=[],timers=new Map(),exports={};
  const globals={AbortController,DOMException,setTimeout:(f,ms)=>{timers.set(++next,{f,ms,due:now+ms});return next},clearTimeout:id=>timers.delete(id)};
- vm.runInNewContext(compile(fs.readFileSync('lib/idol/catalog-read-deadline.ts','utf8')),{exports,...globals});
+ vm.runInNewContext(compile(fs.readFileSync('lib/idol/catalog-read-deadline.ts','utf8')),{exports,require:require('./helpers/catalog-read-dependency.cjs'),...globals});
  vm.runInNewContext(compile(response+'\n'+effect),{canEdit:true,...globals,catalogReadWithDeadline:exports.catalogReadWithDeadline,useEffect:f=>{cleanup=f()},setCanManage:v=>{value=v;writes++},fetch:(url,options)=>{const d=deferred();requests.push({...d,url,options});return d.promise;}});
  return {requests,timers,value:()=>value,writes:()=>writes,unmount:()=>cleanup(),reply(data){requests[0].resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>data})},async advance(ms){now+=ms;for(const [id,t] of timers)if(t.due<=now){timers.delete(id);t.f()}await tick()}};
 }

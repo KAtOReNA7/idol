@@ -1,68 +1,11 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 // Synthetic SSR, navigation and byte-integrity checks. Browser geometry is not claimed.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const crypto = require('node:crypto');
-const {createRequire} = require('node:module');
-const root = path.resolve(process.env.DESIGN_REVIEW_SOURCE_ROOT || path.resolve(__dirname, '..'));
-const overlay = path.resolve(process.env.DESIGN_REVIEW_OVERLAY_ROOT || root);
-const req = createRequire(path.join(root, 'package.json'));
-const ts = req('typescript');
-const React = req('react');
-const {renderToStaticMarkup} = req('react-dom/server');
-const file = relative => fs.existsSync(path.join(overlay, relative)) ? path.join(overlay, relative) : path.join(root, relative);
-const read = relative => fs.readFileSync(file(relative), 'utf8');
-const json = relative => JSON.parse(read(relative));
-const hash = filename => crypto.createHash('sha256').update(fs.readFileSync(filename)).digest('hex');
-const fixture = json('tests/fixtures/candidate37.synthetic.json');
-const identities = [['recvxyICzHSB1r','YUJIN','崔有真'],['recvxyICzHvcNv','XIAOTING','沈小婷'],['recvxyICzHCOwh','CHAEHYUN','金采炫'],['recvxyICzHkiWq','DAYEON','金多娟'],['recvxyICzHOon2','HIKARU','江崎光'],['recvxyICzHvPnL','HUENING BAHIYYIH','休宁巴伊叶'],['rec28ldbniBgam','MASHIRO','坂本舞白'],['rec28ldbniBgvC','YESEO','姜睿序'],['recvxyICzHHBnl','YOUNGEUN','徐永恩']];
-function scene(group) {
-  const content = json(`data/${group}-artist.json`);
-  const member = fixture.members.find(row => row.groupIds.includes(content.groupId));
-  const seed = fixture.works.find(row => row.groupIds.includes(content.groupId));
-  const names = ['玹洙','娜娜','洁莉','琴子','允夏','艾莉西亚','允娥','瑞院'];
-  const members = group === 'unis'
-    ? Object.entries(content.portraits).map(([id, image], i) => ({...member, id, stageName: image.stageName, cnName: names[i], groupIds: [content.groupId], photo: null}))
-    : identities.map(([id,stageName,cnName], i) => ({...member,id,stageName,cnName,groupIds:i<6?[content.groupId]:i<8?['rec28ldfRTiCzI']:[],formerGroupIds:i<6?[]:[content.groupId],photo:null,profile:'',officialUrl:'',birthDate:'',status:''}));
-  const inventory = json('data/stages/inventory.json'), stages = json('data/stage-videos.json');
-  const works = inventory.works.filter(row => row.groupIds.includes(content.groupId)).map(row => ({...seed,id:row.recordId,name:row.name,song:row.song,groupIds:row.groupIds,url:row.mv.url,videoType:row.mv.videoType,releaseDate:row.mv.releaseDate||'',stage:stages[row.recordId]||null,score:null,stageScore:null,watched:'',stageSupplement:null}));
-  return {...fixture, mode:'live', groups:[...fixture.groups.filter(row => row.id===content.groupId),{...fixture.groups[0],id:'rec28ldfRTiCzI',name:'MADEIN'}],members,works,ratings:[]};
-}
-function renderer(group, data, url=`/design-review/${group}`, state={}) {
-  const cache = new Map(), navigation=[];
-  const options = {catalog:data, input:json(`data/artist-timelines/${group}.json`), serverRoute:url, styleReady:true, ...state};
-  const mockReact = {...React,useEffect:()=>{},useLayoutEffect:()=>{},...(state.captureTree?{useState:initial=>[typeof initial==='function'?initial():initial,()=>{}],useMemo:fn=>fn(),useSyncExternalStore:(subscribe,snapshot,server)=>server()}: {})};
-  const window = {history:{state:{},pushState:(_state,_title,destination)=>navigation.push(destination),replaceState:(_state,_title,destination)=>navigation.push(destination)},dispatchEvent:()=>{},scrollTo:()=>{}};
-  function load(relative) {
-    relative=path.normalize(relative);
-    if(relative.endsWith('.css'))return {};
-    if(relative.endsWith('.json'))return {default:json(relative)};
-    if(cache.has(relative))return cache.get(relative);
-    const exports={};cache.set(relative,exports);
-    const code=ts.transpileModule(read(relative),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-    vm.runInNewContext('(function(require,exports){'+code+'\n})',{URL,URLSearchParams,Date,AbortController,DOMException,Event,window,document:{getElementById:()=>({scrollIntoView:()=>{}})},setTimeout,clearTimeout,setInterval,clearInterval},{filename:relative})(name=>{
-      if(name==='react')return mockReact;
-      if(name==='@/components/use-artist-scroll'||name==='./use-artist-scroll')return {useArtistScroll:()=>()=>{}};
-      if(name==='@/components/artist-timeline-host')return {...load('components/artist-timeline-host.tsx'),useArtistTimelineHostOptions:()=>options};
-      if(name.startsWith('@/')||name.startsWith('.')){
-        const target=name.startsWith('@/')?name.slice(2):path.join(path.dirname(relative),name);
-        const match=['','.ts','.tsx','.mjs'].map(ext=>target+ext).find(candidate=>fs.existsSync(file(candidate))&&fs.statSync(file(candidate)).isFile());
-        if(!match)throw Error(`Missing ${name} from ${relative}`);
-        return load(match);
-      }
-      return req(name);
-    },exports);
-    return exports;
-  }
-  const component=()=>load(`components/design-review/${group}-design-review.tsx`).default;
-  return {load,navigation,tree:()=>component()({content:json(`data/${group}-artist.json`)}),render:()=>renderToStaticMarkup(React.createElement(load('components/artist-timeline-host.tsx').ArtistTimelineHostProvider,{value:options},React.createElement(component(),{content:json(`data/${group}-artist.json`)})))};
-}
-function links(html){return [...html.matchAll(/href="([^"]+)"/g)].map(match=>new URL(match[1].replaceAll('&amp;','&'),'https://test.invalid'));}
-function nodes(tree,predicate){if(!tree)return [];if(Array.isArray(tree))return tree.flatMap(value=>nodes(value,predicate));if(typeof tree!=='object')return [];return [...(predicate(tree)?[tree]:[]),...nodes(tree.props?.children,predicate)];}
-function label(node){if(Array.isArray(node))return node.map(label).join('');if(typeof node==='string'||typeof node==='number')return String(node);return node&&typeof node==='object'?label(node.props?.children):'';}
+const {root,overlay,req,ts,React,renderToStaticMarkup,file,read,json,hash,scene,renderer,links,nodes,label,assertCatalogRead}
+  =require('./helpers/design-review-renderer.cjs');
 
 for(const group of ['unis','kep1er']) {
   test(`${group}: home uses live identities and original images without mutations`,()=>{
@@ -130,11 +73,9 @@ test('UNIS all releases open inside preview and editor returns remain allowliste
   assert.equal(safe('/design-review/unis'),null);
   assert.equal(safe('/design-review/kep1er'),null);
 });
-test('shared runtime has no writes or old component imports; official routes opt into canonical paths',()=>{
+test('shared runtime has no writes or old component imports; official routes opt into canonical paths',async()=>{
   for(const group of ['unis','kep1er']){
-    const source=read(`components/design-review/${group}-design-review.tsx`);
-    assert.doesNotMatch(source,/method:\s*['"](?:POST|PATCH|PUT|DELETE)|localStorage|sessionStorage|CandidateArtistExperience/);
-    assert.match(source,new RegExp(`/api/catalog\\?artist=${group}&shape=display-v1`));
+    await assertCatalogRead(group);
     const page=read(`app/artists/${group}/page.tsx`);
     assert.match(page,new RegExp(`components/design-review/${group}-design-review`));
     assert.ok(page.includes(`basePath="/artists/${group}"`));

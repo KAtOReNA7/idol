@@ -1,11 +1,46 @@
 const {harness,Runner,find,all,text,tick,assert}=require('./helpers/read-recovery-harness.cjs');const test=require('node:test');
 const {photoHarness}=require('./helpers/image-hooks-harness.cjs');
+test('a nested render that throws cannot redirect later hooks to the wrong test instance',()=>{
+ const {React}=require('./helpers/read-recovery-harness.cjs');
+ const child=new Runner(()=>{React.useState('child');throw Error('nested failure');});
+ const parent=new Runner(()=>{
+   React.useState('before');
+   assert.throws(()=>child.render(),/nested failure/);
+   return React.useState('after')[0];
+ });
+ assert.equal(parent.render(),'after');
+ assert.deepEqual(parent.hooks.map(h=>h.value),['before','after']);
+ assert.deepEqual(child.hooks.map(h=>h.value),['child']);
+});
 const props={table:'ratings',id:'recSynthetic',mode:'live',onSaved(){throw Error('Unexpected save callback')}};
 async function open(h,overrides={}){const r=new Runner(h.exports.Editor);r.render({...props,...overrides});if(overrides.table!=='works')find(r.tree,n=>n.type==='button').props.onClick();r.render();await tick();r.render();return r;}
 const retry=r=>find(r.tree,n=>n.type==='button'&&text(n)==='重新载入');
 const spin=r=>find(r.tree,n=>n.type==='LoaderCircle'&&n.props.className==='spin');
 const field=(r,label)=>find(r.tree,n=>n.props['aria-label']===label);
 function readCallback(r){return r.hooks.find(h=>typeof h?.value==='function'&&String(h.value).includes('/api/records?')).value;}
+test('malformed records never become editable or lock the editor and a clean reread recovers',async t=>{
+ const h=harness(),r=await open(h);
+ t.after(()=>r.unmount());
+ const values={score:0,stylingScore:null,memory:'',note:''};
+ const detail={table:props.table,recordId:props.id,revision:'a'.repeat(64),values,watchedOptions:[]};
+ for(const invalid of [
+  {revision:''},{revision:'b'.repeat(63)},{revision:'G'.repeat(64)},
+  {recordId:undefined},{recordId:'recOther'},{table:undefined},{table:'works'},
+  {values:{...values,memory:undefined}},{pendingSave:{}},{pendingSave:'pending'},
+  {pendingSave:{status:'uncertain',operationId:'invalid'}},{pendingSave:{status:'unknown',operationId:crypto.randomUUID()}},
+ ]){
+  h.requests.at(-1).resolve(Response.json({...detail,...invalid}));await tick();r.render();
+  assert.equal(field(r,'表现分'),undefined,JSON.stringify(invalid));
+  assert.equal(r.tree.props['data-navigation-blocked'],undefined);
+  assert.match(text(r.tree),/未能完整读取/);
+  retry(r).props.onClick();r.render();
+ }
+ h.requests.at(-1).resolve(Response.json(detail));await tick();r.render();
+ assert.equal(field(r,'表现分').props.value,0);
+ assert.equal(field(r,'表现分').props.disabled,false);
+ assert.ok(h.requests.every(q=>q.url===h.requests[0].url));
+ assert.equal(h.timers.size,0);
+});
 test('record reads and writes recover from network errors with the same zero draft and save operation',async()=>{
  const h=harness(),r=await open(h);
  h.requests[0].reject(new TypeError('Failed to fetch'));await tick();r.render();

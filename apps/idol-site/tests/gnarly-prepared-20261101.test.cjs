@@ -1,4 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const python = require('../scripts/python-command.cjs');
 
 test('Gnarly human-confirmed candidate passes strict preference without mutating the existing festival binding',()=>{
  const script=String.raw`
@@ -26,7 +27,7 @@ else:raise AssertionError('Changed legacy preimage was accepted')
 assert before==(root/'data/stage-videos.json').read_bytes()
 print('prepared only; no owner export or mutation')
 `;
- const out=spawnSync('python',['-c',script],{cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
+ const out=spawnSync(python,['-c',script],{cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
  assert.equal(out.status,0,out.stdout+'\n'+out.stderr);
  assert.match(out.stdout,/prepared only/);
 });

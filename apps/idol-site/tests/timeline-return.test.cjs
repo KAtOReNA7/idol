@@ -1,5 +1,5 @@
 'use strict';
-// Pure UI-state tests only; real browser focus/scroll/host guard QA is separate.
+// UI-state and simulated DOM tests. Browser focus and scrolling are verified separately.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const load = require('./helpers/public-artist-loader.cjs');
@@ -120,4 +120,88 @@ test('round trip retains separate child event identity for a folded notice or re
   assert.deepEqual(restored.identity,child);
   assert.deepEqual(restored.openDetails,['related:synthetic-main','sources:synthetic-related-notice']);
   assert.equal(restored.scrollY,915);
+});
+
+test('visible Billlie timeline keeps its release and return position while the next read is suspended', async t => {
+  const React = require('react');
+  const {act, createElement: h} = React;
+  const {window} = require('linkedom').parseHTML('<html><body><div id="root"></div></body></html>');
+  const {document} = window;
+  const page = '/artists/billlie?section=updates';
+  const env = {
+    window, document, Element: window.Element, HTMLElement: window.HTMLElement, Event: window.Event,
+    IS_REACT_ACT_ENVIRONMENT: true, location: new URL(page, 'https://site.invalid'), scrollY: 143,
+    history: {
+      state: null,
+      replaceState(state) { this.state = state; },
+      pushState(state, _, target) { this.state = state; this.target = target; },
+    },
+    addEventListener: window.addEventListener.bind(window), removeEventListener: window.removeEventListener.bind(window),
+    getComputedStyle: () => ({display: 'block', visibility: 'visible', getPropertyValue: key => key === '--at-style-ready' ? '1' : ''}),
+    fetch: () => assert.fail('Synthetic catalog only'),
+  };
+  const saved = Object.fromEntries(Object.keys(env).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, env);
+  t.after(() => {
+    for (const [key, descriptor] of Object.entries(saved)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  });
+  const {createRoot} = require('react-dom/client');
+  const bundle = require('esbuild').buildSync({
+    stdin: {resolveDir: process.cwd(), contents: `
+      export {default as Page} from './components/candidate/billlie-design';
+      export {ArtistTimelineHostProvider as Host} from './components/artist-timeline-host';
+      export {publicCatalog as catalog} from './tests/fixtures/timeline-host/synthetic-catalog';
+      export {syntheticTimelines} from './tests/fixtures/timeline-host/synthetic-events';`},
+    bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic',
+    external: ['react', 'react/*', 'react-dom', 'react-dom/*', 'lucide-react'], loader: {'.css': 'empty'},
+  });
+  const compiled = {exports: {}};
+  require('node:vm').compileFunction(bundle.outputFiles[0].text, ['module','exports','require'])(compiled, compiled.exports, require);
+  const {Page, Host, catalog, syntheticTimelines} = compiled.exports;
+  const content = require('../data/billlie-artist.json');
+  const eventId = 'e-billlie-formal-korean-debut';
+  const targetId = 'billlie-billage-chapter-one';
+  const source = syntheticTimelines.recFixtureGroupA.events.find(event => event.id === 'fixture-release');
+  const event = {...source, id: eventId, groupId: content.groupId, memberIds: [], workIds: []};
+  const input = {schemaVersion: 1, groupId: content.groupId, slug: 'billlie', events: [event], gaps: []};
+  const container = document.getElementById('root');
+  for (const mode of ['normal', 'suspended', 'loading', 'blocked']) {
+    history.state = null;
+    history.target = null;
+    const root = createRoot(container);
+    const pending = new Promise(() => {});
+    let suspended = false;
+    function Hold() { suspended = true; throw pending; }
+    function render(next) {
+      const value = {catalog, input, timelineLoading: next && mode !== 'blocked', blocked: next && mode === 'blocked'};
+      root.render(h(React.Suspense, {fallback: 'loading'}, h(Host, {value},
+        h(Page, {content}), next && mode === 'suspended' ? h(Hold) : null)));
+    }
+    try {
+      await act(async () => render(false));
+      const trigger = container.querySelector('[data-timeline-target-kind="release"]');
+      const host = trigger.closest('[data-timeline-host]');
+      for (const element of [trigger,host]) element.getClientRects = () => [{width: 200, height: 120}];
+      document.getElementById('artist-content').scrollIntoView = () => {};
+      if (mode !== 'normal') await act(async () => React.startTransition(() => render(true)));
+      assert.equal(suspended, mode === 'suspended');
+      assert.equal(trigger.isConnected, mode !== 'loading');
+      assert.equal(host.dataset.timelineReady, String(mode !== 'loading'));
+      await act(async () => trigger.click());
+      if (mode === 'loading' || mode === 'blocked') {
+        assert.equal(history.target, null);
+        assert.equal(history.state?.billlieTimelineOrigin, undefined);
+      } else {
+        assert.equal(history.target, page + '&release=' + targetId, mode);
+        const origin = readTimelineReturnState(history.state.billlieTimelineOrigin, page);
+        assert.deepEqual(origin.identity, {eventId, kind:'release', targetId});
+        assert.equal(origin.scrollY, 143);
+      }
+    } finally {
+      await act(async () => root.unmount());
+    }
+  }
 });

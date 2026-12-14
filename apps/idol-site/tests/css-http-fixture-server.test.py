@@ -7,7 +7,7 @@ Optional: CSS_HTTP_FIXTURE_ROOT=/path/to/generated/fixture
 
 The handler reads exact copied production CSS/fonts. Only time.sleep is replaced,
 so planned first-request 18/2-second waits are checked without waiting or claiming
-real network-timing coverage. Chromium HTTP tests cover actual elapsed timing.
+real network-timing coverage. Use the Codex browser for actual elapsed timing.
 """
 from __future__ import annotations
 
@@ -135,6 +135,17 @@ class FixtureHandlerTests(unittest.TestCase):
                 self.assertEqual(int(headers["content-length"]), len(body))
                 if href.endswith(".css"):
                     self.assertIn("text/css", headers["content-type"])
+
+    def test_every_group_uses_a_real_theme_and_covers_all_compiled_styles(self):
+        registry = json.loads((HERE.parent / 'data/artist-timeline-registry.json').read_text(encoding='utf-8'))
+        artists = self.manifest["artists"]
+        self.assertCountEqual([a["slug"] for a in artists], [row["slug"] for row in registry])
+        self.assertSetEqual({a["href"] for a in artists}, {row["href"] for row in self.manifest["themes"]})
+        by_slug = {a["slug"]: a for a in artists}
+        self.assertEqual(by_slug["babymonster"]["className"], "bm-experience")
+        self.assertEqual(by_slug["kissoflife"]["className"], "kiof-experience")
+        self.assertEqual(by_slug["xg"]["href"], by_slug["aespa"]["href"])
+        self.assertNotEqual(by_slug["xg"]["className"], by_slug["aespa"]["className"])
 
     def test_head_serves_headers_without_body(self):
         href = self.manifest["themes"][0]["href"]

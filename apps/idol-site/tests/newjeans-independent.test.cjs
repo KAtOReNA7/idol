@@ -16,6 +16,7 @@ function component(url,catalog){const out={};const code=ts.transpileModule(sourc
  if(name.endsWith('member-affiliation'))return affiliation;
  if(name.endsWith('artist-navigation'))return load('lib/idol/artist-navigation.ts');
  if(name.endsWith('/values'))return load('lib/idol/values.ts');
+ if(name==='@/components/use-artist-page-catalog')return require('./helpers/timeline-dependency-loader.cjs').timelineDependency(name);
  if(name.endsWith('artist-timeline-host'))return {useArtistTimelineHostOptions:()=>({catalog}),ArtistTimelineHost:()=>React.createElement('div',{'data-full-timeline':'true'})};
  if(name.endsWith('reliable-image'))return {ReliableImage:({src,alt,style,width,height})=>React.createElement('img',{src,alt,style,width,height}),ImageRecoveryProvider:({children})=>children,ImageRecoveryControls:()=>null};
  if(name.endsWith('use-artist-scroll'))return {useArtistScroll:()=>()=>{}};

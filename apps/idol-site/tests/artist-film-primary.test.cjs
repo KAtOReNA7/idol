@@ -44,9 +44,12 @@ for (const [slug, stageCount, scoreableCount] of [['vcha',4,4],['hitgs',5,5],['a
       } else {
         assert.equal(main.pathname,group.path);
         assert.deepEqual(Object.fromEntries(main.searchParams),detailFields);
-        assert.equal(action.getAttribute('href'),source);
-        assert.equal(action.getAttribute('data-film-primary'),'source');
-        assert.match(detail.text,/此版本暂无站内播放或评分/);
+        assert.equal(slug,'atheart');
+        assert.equal(action.tagName,'BUTTON');
+        assert.equal(action.getAttribute('data-film-primary'),'view-only');
+        assert.equal(action.getAttribute('data-film-video'),v.videoId);
+        assert.match(detail.text,/仅供观看，不计入评分/);
+        assert.match(detail.querySelector('details a[href="'+source+'"]').text,/原片出处/);
       }
     }
   });
@@ -287,6 +290,12 @@ for (const slug of ['adya','geenius','oddyouth','tracer','spia','candyshop','bew
           assert.equal(next.searchParams.get('video'),'stage');
           assert.equal(next.searchParams.get('work'),work.id);
         }
+      } else if (['adya','oddyouth','spia','candyshop','bewave'].includes(slug)) {
+        assert.equal(action.tagName,'BUTTON',v.key);
+        assert.equal(action.getAttribute('data-film-primary'),'view-only',v.key);
+        assert.equal(action.getAttribute('data-film-video'),v.videoId,v.key);
+        assert.match(credited[0].text,/原片出处/);
+        assert.match(page.text,/仅供观看，不计入评分/);
       } else {
         assert.equal(action.getAttribute('data-film-primary'),'source',v.key);
         assert.equal(action.getAttribute('href'),v.url,v.key);

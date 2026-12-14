@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 // Real canonical lazy-loader and shared render/identity code, with deterministic provider hooks.
 // No browser geometry, hosted auth, or user-record mutations are claimed by these tests.
 const test = require('node:test');

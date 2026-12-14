@@ -18,7 +18,14 @@ test('SUMMER exact release-photo subjects are separate from recording, complete 
  for(const patch of [{id:'wrong'},{groupIds:['wrong']},{url:'https://www.youtube.com/watch?v=wrong012345'},{placeholder:true}]){assert.equal(publicCreditForWork({...work,...patch}),null);assert.deepEqual(publicWorkRecognition({...work,...patch}),[]);}
 });
 test('all five recognition photos reuse prior same-set original bytes while both complete 105-row preimages remain protected',()=>{
- for(const name of ['public-work-credits.json','public-work-recognition.json']){const current=require('../data/'+name);assert.equal(current.records.length,106);assert.equal(beforeSummerReference(name,current).records.length,105);const bad=structuredClone(current);bad.records[0].videoId='wrong';assert.throws(()=>beforeSummerReference(name,bad));}
+ for(const name of ['public-work-credits.json','public-work-recognition.json']){
+  const current=require('../data/'+name);
+  assert.equal(require('./helpers/sprinkle-public-baseline.cjs').beforeSprinkle(name,current).records.length,106);
+  assert.equal(beforeSummerReference(name,current).records.length,105);
+  for(const index of [0,105,106,107]){
+   const bad=structuredClone(current);bad.records[index].videoId='wrong';assert.throws(()=>beforeSummerReference(name,bad));
+  }
+ }
  for(const p of publicWorkRecognition(work)){const prior=group.portraits.find(q=>q.memberId===p.memberId);for(const key of ['src','sha256','width','height','sourceCrop','sourceUrl','photoSetId'])assert.deepEqual(p[key],prior[key]);assert.equal(hash(fs.readFileSync(path.join(__dirname,'../public',p.src))),p.sha256);assert.match(p.label,/校服/);assert.match(p.note,/不冒称本发行新概念照/);}
  assert.equal(receipt.newImageOriginals,0);assert.equal(receipt.privateWrites,0);assert.equal(receipt.memberRelationChanges,0);
 });

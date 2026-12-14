@@ -28,7 +28,7 @@ vm.runInNewContext('(function(require,exports){' + code + '})', {
 const html = renderToStaticMarkup(React.createElement(exportsObj.default));
 assert.match(html, /<h1>管理资料<\/h1>/);
 assert.match(html, /先从列表中选择一位成员/);
-assert.match(html, /仅自己可见/);
+assert.match(html, /<span class="private-pill">[^]*?管理页仅本人可见<\/span>/);
 assert.equal((html.match(/<nav>/g) || []).length, 1);
 assert.doesNotMatch(html, /SQL|operationId|recordId|sha256|核验器|迁移进度/);
 assert.doesNotMatch(html, /保存成员资料/);

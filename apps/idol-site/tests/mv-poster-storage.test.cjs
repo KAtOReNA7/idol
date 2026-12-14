@@ -16,6 +16,9 @@ function harness(){
  const privateHeaders={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
  const stubs={'server-only':{},'cloudflare:workers':{env:{BUCKET:bucket}},'./feishu':{AppError},'./native-format':{bytesHash:async b=>sha(b)},'./native-storage':{ownControl:async id=>{if(control.owner_id!==id)throw new AppError('OWNER_ONLY','owner',403);return control.mode==='absent'?null:control;},nativeRow:async(s,t,id)=>{assert.equal(t,'works');if(id!==row.record_id)throw new AppError('RECORD_NOT_FOUND','missing',404);return row;},nativeSchema:async()=>schema,nativeDb:()=>({prepare(q){assert.match(q,/^SELECT owner_id FROM idol_native_snapshots/);return{bind(id){assert.equal(id,'snapshot');return this;},async first(){return snapshotOwner?{owner_id:snapshotOwner}:null;}};}})},'./mv-poster-registry':{mvPosterRegistry:registry,MV_POSTER_MAX_CANDIDATES:10,MV_POSTER_MAX_BYTES:8000000,MV_POSTER_MAX_FILE_BYTES:3000000},'@/lib/idol/http':{requireUser:async()=>{if(!auth)throw new AppError('AUTH_REQUIRED','auth',401);if(auth!=='owner')throw new AppError('OWNER_ONLY','owner',403);return{userId:auth};},sameOrigin:r=>{if(r.headers.get('origin')!==new URL(r.url).origin)throw new AppError('ORIGIN_REJECTED','origin',403);},json:(x,status=200)=>Response.json(x,{status,headers:privateHeaders}),failure:e=>Response.json({error:e.code||'FAILED'},{status:e.status||502,headers:privateHeaders})}};
  const modules={};function load(file){file=path.resolve(root,file);if(modules[file])return modules[file];const out={};modules[file]=out;const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext('(function(require,exports){'+js+'})',{crypto:globalThis.crypto,TextEncoder,TextDecoder,Uint8Array,DataView,Response,Request,URL,Blob,Date,Map,Set,Number,JSON,encodeURIComponent})(n=>{if(stubs[n])return stubs[n];if(n.startsWith('.')||n.startsWith('@/')){const target=n.startsWith('@/')?path.resolve(root,n.slice(2)):path.resolve(path.dirname(file),n);if(target.endsWith('.json'))return {default:JSON.parse(fs.readFileSync(target,'utf8'))};if(target.endsWith('.mjs'))return require(target);return load(target+'.ts');}return require(n);},out);return out;}
+ // Exercise the route's ownerForRequest, including its anonymous fallback.
+ stubs['./http']=stubs['@/lib/idol/http'];
+ stubs['@/lib/idol/public-images']={readPublishedPoster:async()=>new Response('Public fixture only',{status:404})};
  const api=load('lib/idol/mv-poster-storage.ts'),manage=load('app/api/manage/posters/route.ts'),read=load('app/api/posters/route.ts');
  function request({query='candidate=pilot1&version=test-v1',data=png,type='application/octet-stream',origin='https://site.test',length}={}){let consumed=false;const headers=new Headers({'content-type':type});if(origin)headers.set('origin',origin);if(length!==undefined)headers.set('content-length',String(length));return {url:'https://site.test/api/manage/posters?'+query,headers,get body(){if(!consumed){stats.bodyReads++;consumed=true;}return new Blob([data]).stream();}};}
  return {api,manage,read,load,registry,candidate,control,row,raw,schema,objects,stats,request,set snapshotOwner(v){snapshotOwner=v;},set auth(v){auth=v;},set getHook(v){getHook=v;},set putHook(v){putHook=v;}};
@@ -41,6 +44,18 @@ test('recovered pilot original fixture matches full bytes hash, size, JPEG heade
  assert.equal(header.mime,a.mime);assert.equal(header.width,a.width);assert.equal(header.height,a.height);
  // This checks exact reviewed bytes and parser dimensions, not pixel decoding.
  // The recovered original was independently fully decoded during source review.
+});
+test('visitors and non-owners never read an unpublished pilot from private storage',async()=>{
+ const h=harness();
+ assert.equal((await h.manage.PUT(h.request())).status,200);
+ const reads=h.stats.reads;
+ for(const id of [null,'other']){
+  h.auth=id;
+  const response=await h.read.GET(h.request());
+  assert.equal(response.status,404);
+  assert.equal(await response.text(),'Public fixture only');
+  assert.equal(h.stats.reads,reads);
+ }
 });
 test('narrow target diagnostics retain every rejection before body or R2 access',async()=>{
  const cases=[

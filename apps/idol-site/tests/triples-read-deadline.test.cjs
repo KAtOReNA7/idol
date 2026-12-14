@@ -9,7 +9,7 @@ const catalog=()=>({groups:[],members:[],works:[{id:'recTestWork',score:0,note:'
 function harness(slug='meovv'){
  let state={data:null,error:'',loading:true},writes=0,setup,cleanup,now=0,next=0;const requests=[],timers=new Map(),exports={};
  const globals={AbortController,DOMException,Error,setTimeout:(f,ms)=>{timers.set(++next,{f,ms,due:now+ms});return next},clearTimeout:id=>timers.delete(id)};
- vm.runInNewContext(compile(fs.readFileSync('lib/idol/catalog-read-deadline.ts','utf8')),{exports,...globals});
+ vm.runInNewContext(compile(fs.readFileSync('lib/idol/catalog-read-deadline.ts','utf8')),{exports,require:require('./helpers/catalog-read-dependency.cjs'),...globals});
  vm.runInNewContext(compile(effect),{...globals,content:{slug},options:{},catalogReadWithDeadline:exports.catalogReadWithDeadline,useEffect:f=>{setup=f;cleanup=f()},setState:v=>{state=v;writes++},fetch:(url,options)=>{const d=deferred();requests.push({...d,url,options});return d.promise;}});
  return {requests,timers,state:()=>state,writes:()=>writes,unmount:()=>cleanup(),replay(){cleanup();cleanup=setup()},reply(index,data){requests[index].resolve({ok:true,headers:{get:()=> 'application/json'},json:async()=>data})},async advance(ms){now+=ms;for(const [id,t] of timers)if(t.due<=now){timers.delete(id);t.f()}await tick()}};
 }

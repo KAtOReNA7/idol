@@ -11,7 +11,7 @@ const evidence=read('../../docs/codex/evidence/20261027-category-resolution/stag
 const sort=(v)=>Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;
 const hash=(s)=>crypto.createHash('sha256').update(s).digest('hex');
 const bundle=await build({entryPoints:['lib/idol/supplements.ts'],bundle:true,write:false,platform:'node',format:'esm',logLevel:'silent',alias:{'@':'./'}});
-const {validStageAlternative,stageSupplementForWork}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const {validStageAlternative}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 
 test('six new public viewing alternatives validate and never acquire score bindings',()=>{
  assert.equal(evidence.adopted.length,6);

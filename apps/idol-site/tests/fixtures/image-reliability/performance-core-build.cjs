@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs');const path=require('node:path');const esbuild=require('esbuild');
+const path=require('node:path');const esbuild=require('esbuild');
 const {currentRecords,implementations}=require('./performance-extract.cjs');
 const before=require('./performance-before-impls.json');
 const sourceRoot=path.resolve(__dirname,'../../..');

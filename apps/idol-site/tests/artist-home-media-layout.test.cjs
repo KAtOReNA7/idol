@@ -183,7 +183,12 @@ test('every artist group keeps reviewed video artwork inside its own picture and
       assert.deepEqual(marked.map(image => image.getAttribute('src')), expected.map(image => image.getAttribute('src')), group.slug);
       for (const image of marked) {
         const style = image.getAttribute('style') ?? '';
-        assert.match(style, /object-view-box:inset\(/, image.getAttribute('src'));
+        const source=reviewedBySource.get(image.getAttribute('src'));
+        const {x,y,width,height}=source.sourceCrop;
+        const box=style.match(/object-view-box:inset\(([^)]+)\)/);
+        assert.ok(box,source.videoId);
+        const pixels=box[1].split(' ').map((v,i)=>Math.round(parseFloat(v)*(i%2?source.width:source.height)/100));
+        assert.deepEqual(pixels,[y,source.width-x-width,source.height-y-height,x],source.videoId);
         assert.doesNotMatch(style, /transform\s*:/, image.getAttribute('src'));
       }
       routes.push({query: new URLSearchParams(query).toString(), serverContent: hasContent, croppedImages: marked.length});

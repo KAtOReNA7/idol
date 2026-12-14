@@ -1,16 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {contract} from '../lib/idol/design-review/sol15-runtime/contract.js';
-import {artist,render} from '../lib/idol/design-review/sol15-runtime/groups/udtt/index.js';
-import {validatePrivateViewer,createPrivateHelpers,createPrivateImageQueue,PRIVATE_IMAGE_IDS,HERO_SHA256} from '../lib/idol/design-review/sol15-runtime/private-images.mjs';
-import {REVIEW_PATH,readReviewUrl,nativeHref,resolveNative} from '../lib/idol/design-review/sol15-runtime/private-model.mjs';
-import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url),load=require('./helpers/public-artist-loader.cjs');
-const production={...load('lib/idol/artist-navigation.ts'),...load('lib/idol/journey.ts'),...load('lib/idol/stage-source.ts')};
+import {artist} from '../lib/idol/design-review/sol15-runtime/groups/udtt/index.js';
+import {validatePrivateViewer,createPrivateHelpers,createPrivateImageQueue,PRIVATE_IMAGE_IDS} from '../lib/idol/design-review/sol15-runtime/private-images.mjs';
 const originals=[artist.hero,...artist.members.map(row=>row.image),...artist.works.map(row=>row.image)];
 function fixture(){const manifestHash='a'.repeat(64);return {manifestHash,entries:Object.values(contract.assets).map(row=>{const original=originals.find(value=>value.src===row.path),assetId=PRIVATE_IMAGE_IDS[row.path];return {assetId,sha256:row.sha256,byteLength:row.bytes,mime:row.path.endsWith('.webp')?'image/webp':'image/jpeg',width:original.width,height:original.height,readUrl:'/api/editorial-assets?'+new URLSearchParams({manifest:manifestHash,asset:assetId,version:'b'.repeat(64)})};})};}
-const route=(page='home',key=null)=>({slug:'udtt',page,key,query:new URLSearchParams()});
 class Node extends EventTarget{
  constructor(tag='div'){super();this.tagName=tag.toUpperCase();this.attrs=new Map();this.children=[];this.parentNode=null;this.assignments=[];}
  get attributes(){return [...this.attrs].map(([name,value])=>({name,value}));}

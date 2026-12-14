@@ -129,7 +129,7 @@ function harness({initial = '/design-review/triples-v2?section=works&format=mv'}
         hasAttribute: name => attributes.has(name), setAttribute: (name, value) => attributes.set(name, value), removeAttribute: name => attributes.delete(name),
         getAttribute(name) {return this.props[name] ?? null;}, scrollIntoView() {},
         contains(target) {for (let ancestor = target; ancestor; ancestor = ancestor.parent) if (ancestor === this) return true; return false;},
-        closest(selector) {for (let ancestor = this; ancestor; ancestor = ancestor.parent) if (selector.split(',').some(part => matches(ancestor, part.trim()))) return ancestor; return null;},
+        closest(selector) {for (let ancestor = dom; ancestor; ancestor = ancestor.parent) if (selector.split(',').some(part => matches(ancestor, part.trim()))) return ancestor; return null;},
         focus() {
           const top = modalStack.at(-1);
           focusAttempts.push({node: this, accepted: this.isConnected && (!top || top.contains(this))});

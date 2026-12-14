@@ -17,6 +17,16 @@ vm.runInNewContext('(function(require,exports){' + ts.transpileModule(source, {
 }, output);
 const releases = output.unisEditorialReleases;
 const plain = value => JSON.parse(JSON.stringify(value));
+test('unis: contain scaled decoration inside its box without clipping the controls, portraits or focus ring', () => {
+  const css = fs.readFileSync('components/design-review/unis-design-review.css', 'utf8');
+  const design = require('../data/design-review/unis-native-primitives.json').screens;
+  for (const [screen, slot] of [['members', 'members-library'], ['profile', 'profile-library'], ['profile', 'profile-zoom'], ['timeline', 'timeline-home']]) {
+    assert.equal(design[screen].narrow.slots[slot].width, 350);
+  }
+  assert.match(css, /\.unis-figma \.uf-main \.uf-native-surface\s*\{\s*overflow-x:\s*clip\s*;?\s*\}/);
+  assert.doesNotMatch(css, /\.unis-figma(?: \.uf-main| \.uf-bottom)?\s*\{[^}]*\boverflow(?:-x)?\s*:\s*(?:hidden|clip)\b/);
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:3px solid[^}]*outline-offset:5px/);
+});
 function dimensions(bytes) {
   if (bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])))
     return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];

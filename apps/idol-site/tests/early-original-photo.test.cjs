@@ -29,6 +29,7 @@ test('an unhydrated artist photo opens inside the page, retries and returns focu
     };
   }
   let focus;
+  const setFocus = target => { focus=target; };
   const {dialog,scope,img} = controls, close=controls['[data-close]'], error=controls['[role="status"]'];
   Object.assign(dialog, {
     isConnected:true, dataset:{}, open:false, classList:{add(){},remove(){}},
@@ -37,10 +38,10 @@ test('an unhydrated artist photo opens inside the page, retries and returns focu
     close() { this.open=false; this.fire('close'); },
   });
   error.querySelector = () => controls.retry;
-  close.focus = () => { focus=close; };
+  close.focus = () => setFocus(close);
   img.removeAttribute = () => { delete img.src; };
   const link = {dispatchEvent:()=>true,isConnected:true,href:'/artist/newjeans/debut/five-original.jpg',
-    querySelector:() => ({alt:'五人团照'}),focus() { focus=this; }};
+    querySelector:() => ({alt:'五人团照'}),focus() { setFocus(this); }};
   const target = {closest:() => link};
   const click = (type,extra={}) => {
     const event = {type,target,button:0,preventDefault() { this.defaultPrevented=true; },...extra};
@@ -84,7 +85,7 @@ test('an unhydrated artist photo opens inside the page, retries and returns focu
   // Hydration attaches the existing artist's own lightbox to the same link.
   // The capture listener must let that lightbox own the first click, exactly once.
   const live = new EventTarget(), opened=[];
-  live.focus = () => { focus=live; };
+  live.focus = () => setFocus(live);
   const hydrated = OriginalPhotoLink({href:link.href,onOpen:src=>opened.push(src)});
   const disconnect = hydrated.props.ref(live);
   const liveTarget = {closest:()=>live};

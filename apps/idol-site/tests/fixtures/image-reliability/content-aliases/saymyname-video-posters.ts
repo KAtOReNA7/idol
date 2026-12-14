@@ -1,2 +1,3 @@
 // Synthetic records have no approved production poster identity.
-export default {entries:[] as {workId:string;videoId:string;view:'mv';src:string;label:string}[]};
+const saymynameVideoPostersFixture = {entries:[] as {workId:string;videoId:string;view:'mv';src:string;label:string}[]};
+export default saymynameVideoPostersFixture;

@@ -1,6 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- CommonJS Node test harness and TypeScript VM loader.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- Read the checked-in public-only review fixture.
 const reviewed=require('../data/versions/verified-display.json');
 function compile(file,dependencies={}){const out={},code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInNewContext('(function(require,exports){'+code+'})',{URL,Map,Set,Date,JSON})(n=>{assert.ok(n in dependencies,n);return dependencies[n]},out);return out;}
 const {F}=compile('lib/idol/fields.ts'),values=compile('lib/idol/values.ts');

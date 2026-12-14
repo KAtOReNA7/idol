@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- isolated Node component regression */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),sharp=require('sharp');
 const manifest=JSON.parse(fs.readFileSync('docs/meovv-roster-portraits.json','utf8'));
 const harness=fs.readFileSync('tests/candidate-density.test.cjs','utf8').split('for(const [slug,count]')[0];

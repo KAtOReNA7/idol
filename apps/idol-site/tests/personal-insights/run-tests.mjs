@@ -1,5 +1,5 @@
 /**
- * Run only after the feature has been restored to the real project.
+ * Run the integrated personal insights model and rendering checks.
  * Uses existing Node >=22.13, TypeScript 5.9, React 19 and react-dom 19.
  * No installation, network, data fetching or product-module mocks.
  *
@@ -9,7 +9,6 @@
  *
  * The one explicit CSS side-effect import is omitted for SSR only. Browser
  * checks use the real stylesheet and run separately; they are never Node cases.
- * Authoring checkpoint: not_run.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';

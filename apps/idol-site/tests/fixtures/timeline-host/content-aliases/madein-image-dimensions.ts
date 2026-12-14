@@ -1,1 +1,2 @@
-export default {};
+const madeinImageDimensionsFixture = {};
+export default madeinImageDimensionsFixture;

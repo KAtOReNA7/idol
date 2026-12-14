@@ -16,7 +16,7 @@ module.exports = async function assertReboundStageDraft(harness) {
     url: 'https://www.youtube.com/watch?v=' + videoId, scoreBinding: {videoId}}};
   await h.settle();
   assert.equal(input().props.value, 8.7);
-  assert.match(h.txt(h.editor()), /你的输入仍对应上一支视频/);
+  assert.match(h.txt(h.editor()), /舞台来源已变化。还原舞台分后，可保存其他修改。/);
   assert.equal(h.footer().props.disabled, true);
   await h.footer().props.onClick();
   assert.equal(h.requests.filter(request => request.url === '/api/save').length, 0);

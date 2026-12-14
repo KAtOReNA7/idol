@@ -1,0 +1,236 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {runInNewContext} = require('node:vm');
+const {buildSync} = require('esbuild');
+const {parseHTML} = require('linkedom');
+
+// Exercise the public Shadow DOM host, its identity checks and the real route
+// adapters. Replace only the image transport. No originals or saved data enter.
+const imageModule = '../design-review/sol15-runtime/private-images.mjs';
+const {outputFiles, metafile} = buildSync({
+  stdin: {resolveDir: path.resolve(__dirname, '..'), contents: [
+    "export {createUdttNative} from './lib/idol/udtt-native/host.mjs'",
+    "export {group,helpers} from './lib/idol/udtt-native/model.mjs'",
+    "export {routeUrl,readRoute} from './lib/idol/journey.ts'",
+    "export {safeArtistReturn} from './lib/idol/artist-navigation.ts'",
+    "export {stageSourceKey,stageHasValidBinding} from './lib/idol/stage-source.ts'",
+  ].join('\n')},
+  bundle: true, write: false, metafile: true, format: 'cjs', platform: 'node', external: [imageModule],
+});
+assert.doesNotMatch(Object.keys(metafile.inputs).join('\n'), /private-images\.mjs|snapshot\.json|^public\//m);
+const blocked = () => assert.fail('UDTT action tests must not request images or make network calls');
+const imageStub = {
+  validatePrivateViewer: () => [], validatePublicViewer: () => [],
+  withNativePortrait: rows => rows, withPublicNativePortrait: rows => rows,
+  prepareNativePortrait: blocked, preparePublicNativePortrait: blocked, nativePortraitSourceAllowed: () => false,
+  createPrivateImageQueue: () => ({park() {}, attach() {}, destroy() {}, report: () => ({entries: []}), requestViewer: blocked}),
+  createPrivateHelpers: () => ({
+    ...production.helpers,
+    image: (_asset, alt, options) => '<img class="' + production.helpers.escape(options.className) +
+      '" alt="' + production.helpers.escape(alt) + '">',
+  }),
+};
+const target = {};
+runInNewContext(outputFiles[0].text, {
+  module: target, require(name) { assert.equal(name, imageModule); return imageStub; },
+  fetch: blocked, URL, URLSearchParams, AbortController, structuredClone,
+});
+const production = target.exports;
+const {group} = production;
+const mv = group.media.find(row => row.kind === 'mv');
+const stage = group.media.find(row => row.kind === 'stage');
+const lu = 'recvxAPQCF66Sl';
+const cast = ['recvxAPQCFt0cc', 'recvxAPQCFRlmM', 'recvxAPQCFnv3p', 'recvxAPQCF1lfe'];
+
+function syntheticCatalog() {
+  const {groupId} = group;
+  return {
+    mode: 'live', scope: {type: 'artist', groupId}, groups: [{id: groupId}],
+    members: [...cast, lu].map(id => ({id, groupIds: [groupId]})),
+    works: [{
+      id: mv.bindings[0].workId, groupIds: [groupId], videoType: '官方MV', url: mv.bindings[0].url,
+      score: 0, stageScore: 0, note: '示例备注', watched: '已观看',
+      stage: {
+        kind: '官方舞台化表演', videoId: stage.videoId, url: stage.bindings[0].url,
+        scoreBinding: {videoId: stage.videoId, initialScore: null, initializedAt: '2026-01-01T00:00:00Z'},
+      },
+    }], ratings: [],
+  };
+}
+
+async function mount(t, hash, canEdit = false, catalog = syntheticCatalog()) {
+  const {document, window: dom} = parseHTML('<html><body><div id="host"></div></body></html>');
+  const {origin, pathname, search} = new URL('/artists/udtt', 'https://test.invalid');
+  const assigned = [], status = [];
+  const win = Object.assign(new EventTarget(), {
+    location: {origin, pathname, search, hash, assign: href => assigned.push(href)},
+    history: {state: null, replaceState(state) { this.state = state; }},
+    scrollY: 0, scrollTo() {}, confirm: () => true, alert() {}, setTimeout, clearTimeout,
+    requestAnimationFrame: fn => setTimeout(fn, 0), cancelAnimationFrame: clearTimeout, fetch: blocked,
+  });
+  const page = production.createUdttNative({
+    host: document.getElementById('host'), catalog, viewer: {}, nativePortrait: {destroy() {}},
+    canEdit, window: win, production, onStatus: message => status.push(message),
+  });
+  t.after(() => page.destroy());
+  page.shadow.querySelector('link').onload();
+  await page.ready;
+  assert.equal(status.at(-1), 'UDTT · 资料已载入');
+  assert.equal(page.root.querySelector('img[src]'), null);
+  return {root: page.root, assigned, click(node) {
+    const event = new dom.Event('click', {bubbles: true, cancelable: true});
+    Object.defineProperty(event, 'button', {value: 0});
+    node.dispatchEvent(event);
+    return event;
+  }};
+}
+
+const workPage = media => '#/udtt/work/' + encodeURIComponent(media.key);
+const memberPage = id => '#/udtt/member/' + id;
+
+function assertVisitorCopy(root) {
+  const labels = [...root.querySelectorAll('[alt],[aria-label],[title]')].flatMap(node =>
+    ['alt', 'aria-label', 'title'].map(key => node.getAttribute(key)));
+  assert.doesNotMatch([root.textContent, ...labels].join('\n'),
+    /沿用原有记录|出演关联仅对应|此处只记录原 MV|不延伸至同曲舞台|不扩展到同曲舞台/);
+}
+
+test('UDTT 目录保留四张 School Rush 概念照与陆雨婷资料照各自的年份', async t => {
+  const {root} = await mount(t, '#/udtt/members');
+  assert.deepEqual([...root.querySelectorAll('.ud-coordinated [data-portrait-member]')].map(a => a.dataset.portraitMember), cast);
+  assert.equal(root.querySelector('.ud-historical [data-portrait-member]').dataset.portraitMember, lu);
+  assert.match(root.querySelector('.ud-coordinated').textContent, /School Rush · 2025/);
+  assert.match(root.querySelector('.ud-historical').textContent, /2024年资料照/);
+  assert.equal(root.querySelector('.ud-photo-context p').textContent,
+    '四张蓝底个人照来自 2025 年 School Rush 概念照，陆雨婷采用 2024 年资料照。');
+});
+
+test('UDTT 五人记录入口保留所属成员、只读与本人状态，以及回到本人页的地址', async t => {
+  for (const id of [...cast, lu]) {
+    for (const canEdit of [false, true]) {
+      const {root, click, assigned} = await mount(t, memberPage(id), canEdit);
+      const button = root.querySelector('[data-member-module="records"] [data-native-action="member-records"]');
+      assert.equal(button.textContent, canEdit ? '编辑成员记录' : '查看成员记录');
+      assert.equal(button.disabled, false);
+      assert.equal(button.closest('[data-member-id]').dataset.memberId, id);
+      click(button);
+      assert.equal(assigned.length, 1);
+      const route = production.readRoute(assigned[0]);
+      assert.equal(route.member, id);
+      assert.equal(route.artistReturn, '/artists/udtt?section=members&member=' + id);
+    }
+  }
+});
+
+test('UDTT 五人和两支影像均不再解释记录迁移或同曲版本匹配规则', async t => {
+  for (const hash of [...cast, lu].map(memberPage).concat([mv, stage].map(workPage))) {
+    assertVisitorCopy((await mount(t, hash)).root);
+  }
+});
+
+test('UDTT 原 MV 保留四人出演、特别表演名单暂缺，陆雨婷仅保留专访日期与来源', async t => {
+  for (const id of cast) {
+    const {root} = await mount(t, memberPage(id));
+    assert.match(root.querySelector('[data-member-module="public"]').textContent, /REALLY REALLY官方 MV/);
+    assert.ok(root.querySelector('[data-member-module="sources"] a[href^="https:"]'));
+  }
+  const {root} = await mount(t, memberPage(lu));
+  assert.equal(root.querySelector('[data-member-module="public"]'), null);
+  assert.match(root.querySelector('[data-member-module="career"]').textContent, /2025\.05\.08 \/ 专访发布.*采访未提及确切入团日期/);
+  assert.ok(root.querySelector('[data-member-module="sources"] a[href^="https:"]'));
+  const video = await mount(t, workPage(mv));
+  assert.deepEqual([...video.root.querySelectorAll('[data-udtt-mv-cast] [data-udtt-related-member]')]
+    .map(node => node.dataset.udttRelatedMember).sort(), [...cast].sort());
+  const performance = await mount(t, workPage(stage));
+  assert.equal(performance.root.querySelector('[data-udtt-mv-cast]'), null);
+  assert.match(performance.root.textContent, /此版本的出演名单暂缺/);
+  assert.match(performance.root.textContent, /2025\.05\.27 \/ 视频发布日期/);
+});
+
+for (const media of [mv, stage]) {
+  test('UDTT ' + media.kind + ' 只跳到当前版本，保留零分、备注和返回路径，阻止被改写的目标与重复跳转', async t => {
+    const {root, assigned, click} = await mount(t, workPage(media));
+    const player = root.querySelector('[data-native-action="play"]');
+    const source = root.querySelector('.ud-screen a[target="_blank"]');
+    assert.equal(new URL(source.href).searchParams.get('v'), media.videoId);
+    assert.equal(click(source).defaultPrevented, false);
+    source.href = 'https://test.invalid/other';
+    assert.equal(click(source).defaultPrevented, true);
+    assert.equal(root.querySelector('.ud-records dd').textContent, '0.0');
+    assert.match(root.querySelector('.ud-records').textContent, /已观看.*示例备注/);
+    assert.equal(player.dataset.sourceKey, media.videoId);
+    player.dataset.sourceKey = 'changed';
+    click(player);
+    assert.equal(assigned.length, 0);
+    player.dataset.sourceKey = media.videoId;
+    click(player);
+    click(player);
+    assert.equal(assigned.length, 1);
+    const route = production.readRoute(assigned[0]);
+    assert.equal(route.work, mv.bindings[0].workId);
+    assert.equal(route.video, media.kind);
+    assert.equal(route.artistReturn, '/artists/udtt?section=works&format=' + media.kind);
+  });
+
+  for (const canEdit of [false, true]) {
+    test('UDTT ' + media.kind + (canEdit ? ' 本人' : ' 访客') + ' 从封面下一处站内入口进入，原链接保留为来源', async t => {
+      const {root, assigned, click} = await mount(t, workPage(media), canEdit);
+      const article = root.querySelector('.ud-work-detail');
+      assert.equal(article.querySelectorAll('[data-native-action]').length, 1);
+      const actions = article.querySelector('.ud-screen .ud-video-image').nextElementSibling;
+      const [button, link] = actions.querySelectorAll('button,a');
+      assert.equal(button.dataset.nativeAction, 'play');
+      assert.equal(button.textContent, canEdit ? '站内观看与评分' : '站内观看');
+      assert.equal(button.disabled, false);
+      assert.equal(link.textContent, 'YouTube 来源 ↗');
+      assert.equal(link.href, production.helpers.videoHref(media.videoId));
+      assert.equal(link.target, '_blank');
+      assert.match(link.rel, /noopener/);
+      click(button);
+      assert.equal(production.readRoute(assigned[0]).video, media.kind);
+    });
+  }
+
+  test('UDTT ' + media.kind + ' 视频身份失配时禁用站内入口并明确可用来源', async t => {
+    const catalog = syntheticCatalog();
+    const work = catalog.works[0];
+    (media.kind === 'mv' ? work : work.stage).url = 'https://test.invalid/changed';
+    const {root, click, assigned} = await mount(t, workPage(media), true, catalog);
+    const player = root.querySelector('[data-native-action="play"]');
+    assert.equal(player.disabled, true);
+    assert.equal(player.textContent, '暂不可用');
+    assert.match(root.querySelector('.ud-screen').textContent, /暂时无法在本站打开这段视频，可查看 YouTube 来源。/);
+    assert.equal(click(root.querySelector('.ud-screen a[target="_blank"]')).defaultPrevented, false);
+    click(player);
+    assert.equal(assigned.length, 0);
+    assert.equal(root.querySelector('.ud-records dd'), null);
+  });
+}
+
+test('UDTT 特别表演仅评分绑定失效时本人仍可站内观看，旧分数不属于此版', async t => {
+  for (const binding of [null, {videoId: mv.videoId, initialScore: null, initializedAt: '2026-01-01T00:00:00Z'}]) {
+    const catalog = syntheticCatalog();
+    catalog.works[0].stage.scoreBinding = binding;
+    const {root, click, assigned} = await mount(t, workPage(stage), true, catalog);
+    const [button] = root.querySelectorAll('[data-native-action]');
+    assert.equal(button.textContent, '站内观看');
+    assert.equal(button.disabled, false);
+    assert.equal(root.querySelectorAll('[data-native-action]').length, 1);
+    assert.equal(root.querySelector('.ud-records dd').textContent, '未评分');
+    assert.match(root.querySelector('.ud-records').textContent, /原作品共用记录.*示例备注/);
+    click(button);
+    assert.equal(production.readRoute(assigned[0]).video, 'stage');
+  }
+});
+
+test('UDTT 成员身份失配时停用记录入口，保留可操作的说明', async t => {
+  const catalog = syntheticCatalog();
+  catalog.members = catalog.members.filter(row => row.id !== lu);
+  const {root, click, assigned} = await mount(t, memberPage(lu), true, catalog);
+  const button = root.querySelector('[data-native-action="member-records"]');
+  assert.equal(button.disabled, true);
+  assert.match(root.querySelector('[data-member-module="records"]').textContent, /暂时无法打开成员记录，请稍后重试。/);
+  click(button);
+  assert.equal(assigned.length, 0);
+});

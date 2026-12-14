@@ -8,7 +8,7 @@ import {createVchaReview} from '../lib/idol/design-review/vcha-runtime/host.mjs'
 import {activeArtistMount} from '../lib/idol/design-review/vcha-runtime/shared/lifecycle.js';
 const require=createRequire(import.meta.url),load=require('./helpers/public-artist-loader.cjs');
 const production={...load('lib/idol/artist-navigation.ts'),...load('lib/idol/journey.ts'),...load('lib/idol/stage-source.ts')};
-const {parseHTML}=await import(process.env.VCHA_DOM_MODULE);
+const {parseHTML}=await import(process.env.VCHA_DOM_MODULE ?? 'linkedom');
 const catalog=JSON.parse(fs.readFileSync(new URL('./fixtures/vcha-review-catalog.json',import.meta.url)));
 function harness({width=320,path,hash=''}={}){
   const {document,window:dom}=parseHTML('<html><body><div id="outside">unchanged</div><div id="host"></div></body></html>');
@@ -62,7 +62,7 @@ test('loading-time hash changes cannot mount before both styles or survive style
   }
 });
 test('default VCHA retains single original stylesheet and no container marker',async()=>{
-  const h=harness({width:null});assert.equal(h.links.length,1);assert.equal(h.review.root.hasAttribute('data-host-connection'),false);assert.equal(h.review.root.style.width,undefined);
+  const h=harness({width:null});assert.equal(h.links.length,1);assert.equal(h.review.root.hasAttribute('data-host-connection'),false);assert.equal(h.review.root.style.getPropertyValue('width'),'');assert.equal(h.review.root.hasAttribute('style'),false);
   h.links[0].onload();await h.review.ready;assert.ok(h.review.root.querySelector('.vc-cover-title h1'));
   h.review.navigate('#/vcha/members');await Promise.resolve();assert.equal(h.url,'/design-review/sol15/vcha#/vcha/members');h.review.destroy();
 });
@@ -89,7 +89,9 @@ test('original routes, styles, source viewers and UDTT host retain exact bytes',
     'public/design-review/sol15/vcha/styles.css':'48fb47bd8c1ab89442d60d8a3a9a6f28b020323bd791200a8e5e1fc79213850e',
     'lib/idol/design-review/vcha-runtime/shared/media-viewer.js':'3faf85290181efad232a0767f82ddaad6aadc270e83210c2d93c6741534cca90',
     'lib/idol/design-review/sol15-runtime/shared/media-viewer.js':'497eed1bb72f2ac9c1cb40fccd4fa187484e312b2c60e8508ea5beb077b6acf8',
-    'lib/idol/design-review/sol15-runtime/host.mjs':'d3593b0db4e61a6db9fbc224a5d770940556b748c8b6d4a760080dfebb721fec',
+    // This host already shipped with the first repository import f24075fc.
+    // Confirmed byte-identical in both the original delivery commit and accepted main.
+    'lib/idol/design-review/sol15-runtime/host.mjs':'884266f77ec25f3397d62c1ed1213ba0925e165588251871c0eee722c835c821',
   };
   for(const [path,sha] of Object.entries(expected))assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../'+path,import.meta.url))).digest('hex'),sha,path);
   const css=fs.readFileSync(new URL('../public/design-review/sol15/vcha/container-validation.css',import.meta.url),'utf8');

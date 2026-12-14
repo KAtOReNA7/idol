@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS Node test harness. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,7 +17,7 @@ function load(file) {
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {compilerOptions: {
     module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
   }}).outputText;
-  vm.runInNewContext('(function(require,exports){' + code + '\n})', {}, {filename: file})((name) => {
+  vm.runInNewContext('(function(require,exports){' + code + '\n})', {URLSearchParams}, {filename: file})((name) => {
     if (name.endsWith('.css')) return {};
     if (name.startsWith('@/') && name.endsWith('.json')) return load(name.slice(2));
     if (name === '@/components/artist-recognition') return {ArtistRecognition: ({children}) => children};

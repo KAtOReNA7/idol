@@ -1,1 +1,2 @@
-export default {covers: [], portraits: []};
+const mvPublicMediaFixture = {covers: [], portraits: []};
+export default mvPublicMediaFixture;

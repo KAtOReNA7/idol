@@ -1,7 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
-import {checkPriorityMvPlayback} from './priority-mv-playback.mjs';
+import {checkPriorityMvPlayback,priorityMvPlan} from './priority-mv-playback.mjs';
+
+test('routine playback skips BILLIONAIRE and accidental explicit selections stop before using the browser',async()=>{
+  const work='rec28ldfRTrLku';
+  assert.deepEqual(priorityMvPlan().map(row=>row.title),['Magnetic','Attention','ETA','ATTITUDE']);
+  for(const billionaireReason of [undefined,'routine-release','score-change']){
+    await assert.rejects(checkPriorityMvPlayback(null,{ids:['rec28ldfRTrzPI',work],billionaireReason}),/新播放故障反馈或片源变更/);
+  }
+  for(const billionaireReason of ['new-playback-report','source-change']){
+    const options={ids:[work],billionaireReason};
+    const plan=priorityMvPlan(options);
+    assert.equal(plan.length,1);
+    assert.equal(plan[0].title,'BILLIONAIRE');
+    assert.equal(plan[0].original,'Gz_yRl6703c');
+    assert.throws(()=>priorityMvPlan({...options,ids:[work,work]}),/请选择/);
+    assert.ok(priorityMvPlan({billionaireReason}).every(item=>item.id!==work));
+  }
+});
+
+test('a missing measurement interface leaves OK Video unopened and records the gap',async()=>{
+  const tab={goto:()=>assert.fail('the tab must stay untouched')};
+  const {rows:[row]}=await checkPriorityMvPlayback(tab,{ids:['recvxyOz5X2J0A']});
+  assert.equal(row.status,'measurement-unavailable');
+  assert.match(row.error,/未打开作品/);
+  assert.deepEqual(row.samples,[]);
+  assert.deepEqual(row.defaultSamples,[]);
+  assert.equal(row.kbps,null);
+});
 
 const id='rec28ldfRTrzPI';
 const address='https://player.vimeo.com/video/930729644?autoplay=1&muted=1&dnt=1&playsinline=1&quality=4k';

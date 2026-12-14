@@ -245,7 +245,7 @@ function storageHarness(ledger, objects = new Map()) {
     './native-storage': {
       ownControl: async userId => {assert.equal(userId, owner); return control;},
       nativeRow: async (snapshot, table, id) => {assert.equal(snapshot, ledger.snapshotId); assert.equal(table, 'works'); return rows.get(id);},
-      nativeSchema: async () => [{field_id: 'fldhBWXBZE', type: 15}, {field_id: 'fld1vZ4MUc', type: 3}],
+      nativeSchema: async () => [{field_id: 'fldhBWXBZE', type: 15}, {field_id: 'fld1vZ4MUc', type: 1}],
       nativeDb: () => ({prepare(sql) {
         assert.equal(sql, 'SELECT owner_id FROM idol_native_snapshots WHERE id=?');
         return {bind(snapshot) {assert.equal(snapshot, ledger.snapshotId); return this;}, async first() {return {owner_id: owner};}};
@@ -294,7 +294,7 @@ test('real registry passes backend admission and preserves the exact historical 
 // Optional admission-time audit reads the original external reviewer artifact;
 // ordinary repo tests remain self-contained through the pinned portable evidence.
 test('portable facts match every non-path field of the exact upstream approval artifact', {
-  skip: !process.env.MV_POSTER_APPROVAL_SOURCE,
+  skip: !process.env.MV_POSTER_APPROVAL_SOURCE && 'Set MV_POSTER_APPROVAL_SOURCE to the original external independent-admission.json for the nine approved posters',
 }, () => {
   const bytes = fs.readFileSync(process.env.MV_POSTER_APPROVAL_SOURCE);
   assert.equal(sha(bytes), upstreamSHA);

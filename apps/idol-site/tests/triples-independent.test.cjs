@@ -44,8 +44,8 @@ function renderer(data, url = '/artists/triples', options = {}) {
       return require(name);
     },out);return out;
   }
-  const module=load('components/candidate/triples-design.tsx');
-  return {html:renderToStaticMarkup(React.createElement(module.default,{content})),module,elements,navigations,load};
+  const pageModule=load('components/candidate/triples-design.tsx');
+  return {html:renderToStaticMarkup(React.createElement(pageModule.default,{content})),module: pageModule,elements,navigations,load};
 }
 const ids = html => [...html.matchAll(/data-roster-member-id="([^"]+)"/g)].map(m=>m[1]);
 const releaseKeys = html => [...html.matchAll(/data-release-key="([^"]+)"/g)].map(m=>m[1]);

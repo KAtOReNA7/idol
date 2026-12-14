@@ -1,12 +1,13 @@
 /**
  * TEST ONLY. Import into a real browser host with the project's React/CSS build.
- * No browser, layout, keyboard or timing results have been executed by Sol.
+ * Run the interactive checks in the Codex browser at the widths under review.
  */
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {PersonalInsights} from '../../components/personal-insights/PersonalInsights';
 import type {CatalogView} from '../../lib/idol/types';
 import {catalog, group, member, rating, stage, work} from './fixtures';
+import {defaultInsightsViewState} from '../../lib/idol/personal-insights/view-state';
 
 export interface BrowserCheckResult {name: string; status: 'passed' | 'failed'; detail?: string;}
 function requireCondition(value: unknown, message: string): asserts value {
@@ -153,6 +154,24 @@ export async function runPersonalInsightsBrowserChecks(
       render(data); await settle();
       requireCondition(container.querySelectorAll('.pi-group-table tbody tr').length === 1,
         'Shrinking data left an empty out-of-range page');
+    });
+    await check('one refresh corrects all four pages and a missing member in one navigation update', async () => {
+      let view = {...defaultInsightsViewState(), groupsPage: 9, membersPage: 8, revisitPage: 7,
+        tracePage: 6, selectedMemberId: 'recDeleted' as string | null};
+      let updates = 0;
+      const input = fixture(1);
+      const show = () => flushSync(() => root.render(<PersonalInsights key="controlled" catalog={input}
+        memberLabel={item => item.name} viewState={view}
+        onViewStateChange={action => {
+          updates++;
+          view = typeof action === 'function' ? action(view) : action;
+        }}/>));
+      show(); await settle();
+      requireCondition(updates === 1, 'Expected one history update for the invalidated selection and four pages');
+      requireCondition(view.groupsPage === 1 && view.membersPage === 1 && view.revisitPage === 1
+        && view.tracePage === 1 && view.selectedMemberId === null, 'Could not restore a valid view');
+      show(); await settle();
+      requireCondition(updates === 1, 'A valid view should not cause another history write');
     });
     await check('5000-work rendering remains bounded', async () => {
       render(fixture(5000), false, 'scale-5000'); await settle();

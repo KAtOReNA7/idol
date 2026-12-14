@@ -1,2 +1,3 @@
 // Exact synthetic navigation input, scoped to artist-navigation.ts.
-export default {releases:[{key:'fixture-triples-release'}]};
+const triplesNavigationKeysFixture = {releases:[{key:'fixture-triples-release'}]};
+export default triplesNavigationKeysFixture;

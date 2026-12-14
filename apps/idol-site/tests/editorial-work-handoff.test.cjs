@@ -8,7 +8,7 @@ const {React, jsxRuntime, Runner, find} = require('./helpers/read-recovery-harne
 const {registry, artistCatalog, renderArtist} = require('./fixtures/current-artist-pages.cjs');
 const imports = require('../data/reviewed-editorial-work-imports.json');
 
-test('an old editorial MV link keeps its native work, group filter and search in the manual action', async () => {
+test('the two reviewed MV links keep their native target before, during and after a catalog read', async () => {
   for (const entry of imports) {
     const group = registry.find(row => row.groupId === entry.groupId);
     const native = artistCatalog(group);
@@ -20,19 +20,34 @@ test('an old editorial MV link keeps its native work, group filter and search in
     const work = {...native.works[0], id:entry.workId, song:entry.song, groupIds:[entry.groupId],
       url:'https://www.youtube.com/watch?v=' + entry.videoId, placeholder:null};
     const catalog = {...native, works:[...native.works.filter(row => row.id !== work.id), work]};
-    const page = parse(await renderArtist(group, query, catalog));
-    const action = page.querySelector('.editorial-work-handoff a');
-    assert.equal(page.querySelector('.editorial-work-handoff h1')?.text, entry.song);
-    assert.equal(action?.getAttribute('aria-label'), '打开《' + entry.song + '》播放与评分');
-    assert.equal(action.hasAttribute('target'), false);
-    const target = new URL(action.getAttribute('href'), 'https://site.invalid');
-    assert.equal(target.pathname, '/');
-    assert.equal(target.searchParams.get('work'), entry.workId);
-    const back = new URL(target.searchParams.get('returnTo'), target);
-    assert.equal(back.pathname, group.path);
-    assert.equal(back.searchParams.get('media'), null);
-    assert.equal(back.searchParams.get('format'), 'mv');
-    assert.equal(back.searchParams.get('q'), entry.song);
+    const targets = new Set();
+    for (const [data, state] of [[null,{}],[null,{loading:true}],[null,{error:'读取失败'}],[catalog,{}]]) {
+      const page = parse(await renderArtist(group, query, data, {...state,canEdit:false}));
+      const action = page.querySelector('.editorial-work-handoff a');
+      assert.equal(page.querySelector('.editorial-work-handoff h1')?.text, entry.song);
+      assert.equal(action?.getAttribute('aria-label'), '打开《' + entry.song + '》播放与评分');
+      assert.equal(action.hasAttribute('target'), false);
+      assert.equal(page.querySelector('[data-film-primary],dialog.editorial-viewer,iframe'), null);
+      assert.ok(!page.querySelectorAll('a').some(a => a.getAttribute('href') === work.url));
+      const target = new URL(action.getAttribute('href'), 'https://site.invalid');
+      assert.equal(target.origin + target.pathname, 'https://site.invalid/');
+      assert.equal(target.searchParams.get('view'), 'works');
+      assert.equal(target.searchParams.get('work'), entry.workId);
+      assert.equal(target.searchParams.get('video') ?? 'mv', 'mv');
+      const back = new URL(target.searchParams.get('returnTo'), target);
+      assert.equal(back.pathname, group.path);
+      assert.equal(back.searchParams.get('media'), null);
+      assert.equal(back.searchParams.get('format'), 'mv');
+      assert.equal(back.searchParams.get('q'), entry.song);
+      targets.add(target.href);
+    }
+    assert.equal(targets.size,1);
+    // Once an artist catalog exists, a stale or ambiguous record cannot use the loading shortcut.
+    for (const works of [[], [{...work,id:'other'}], [{...work,groupIds:[]}],
+      [{...work,url:work.url+'&v=Jh4QFaPmdss'}], [work,{...work,id:'other'}]]) {
+      const page = parse(await renderArtist(group, query, {...catalog,works}, {canEdit:false}));
+      assert.equal(page.querySelector('.editorial-work-handoff,dialog.editorial-viewer'),null);
+    }
   }
 });
 

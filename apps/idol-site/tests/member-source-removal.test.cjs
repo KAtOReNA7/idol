@@ -7,6 +7,16 @@ test('member source disclosure and dedicated client/route are absent',()=>{
  for(const f of ['app/api/member-source/route.ts','components/member-source-disclosure.tsx','lib/idol/source-links.ts'])assert.equal(fs.existsSync(path.join(root,f)),false,f);
 });
 test('original member links, personal notes and score editor remain available',()=>{
- const page=fs.readFileSync(path.join(root,'app/page.tsx'),'utf8');
- assert.match(page,/<MemberCareerFacts member=\{m\}\/>/);const career=fs.readFileSync(path.join(root,'components/member-career-facts.tsx'),'utf8');assert.match(career,/member\.officialUrl/);assert.match(career,/相关官方页面/);const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{MemberCareerFacts}=require('./helpers/member-career-loader.cjs');const rendered=renderToStaticMarkup(React.createElement(MemberCareerFacts,{member:{id:'synthetic',groupIds:[],profile:'source profile',officialUrl:'https://example.com/member'}}));assert.match(rendered,/href="https:\/\/example.com\/member"/);assert.match(rendered,/source profile/);assert.match(page,/<Editor table="members"/);assert.match(page,/m\.note/);
+ const page=fs.readFileSync(path.join(root,'components/catalog/member-detail.tsx'),'utf8');
+ const parts=[...page.matchAll(/<MemberCareerFacts member=\{careerMember\} part="(\w+)"\/>/g)].map(m=>m[1]);
+ assert.deepEqual(parts,['intro','history','sources']);
+ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+ const {MemberCareerFacts}=require('./helpers/member-career-loader.cjs');
+ const member={id:'synthetic',groupIds:[],profile:'source profile',officialUrl:'https://example.com/member'};
+ const rendered=parts.map(part=>renderToStaticMarkup(React.createElement(MemberCareerFacts,{member,part}))).join('');
+ assert.equal((rendered.match(/href="https:\/\/example.com\/member"/g)||[]).length,1);
+ assert.equal((rendered.match(/source profile/g)||[]).length,1);
+ assert.match(rendered,/相关官方页面/);
+ assert.match(page,/<Editor table="members" id=\{m\.id\}/);
+ assert.match(page,/m\.note/);
 });

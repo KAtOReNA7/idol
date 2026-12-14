@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN" data-fixture="{{slug}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}本机成员评分验收</title>
+<style>
+body{font:16px/1.6 system-ui;margin:12px} button{font:inherit;margin:2px} output{display:block}
+iframe{display:block;height:840px;border:0} h1{font-size:18px;margin:0}
+</style>
+<h1>{{title}}本机验收</h1>
+仅成员评分可写。视频和外部链接已停用。分数只保留到本机服务关闭。
+<div>
+  <button id="jump">{{jump}}</button>
+  <button id="fail">模拟一次写入失败</button>
+  <button id="lose">模拟一次回执丢失</button>
+  <button id="cancel">取消模拟</button>
+  <button id="reload">重载读回</button>
+  <button id="run">逐人验证{{count}}位成员</button>
+  <button id="reset">清空本机模拟分数</button>
+</div>
+<output id="status" aria-live="polite">正在读取本机数据…</output>
+<output id="results"></output>
+<iframe title="{{title}}成员照片与评分" sandbox="allow-scripts allow-same-origin"></iframe>
+<script type="module" src="/score-runner.js"></script>
+</html>

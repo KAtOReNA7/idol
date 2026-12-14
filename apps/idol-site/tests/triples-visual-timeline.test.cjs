@@ -91,9 +91,9 @@ test.before(async () => {
       },
     }],
   });
-  const module = {exports: {}};
-  vm.runInThisContext('(function(require,module,exports){' + result.outputFiles[0].text + '})')(requireMain, module, module.exports);
-  loaded = module.exports;
+  const compiledModule = {exports: {}};
+  vm.runInThisContext('(function(require,module,exports){' + result.outputFiles[0].text + '})')(requireMain, compiledModule, compiledModule.exports);
+  loaded = compiledModule.exports;
 });
 
 test('timeline component passes focused strict TypeScript checking without editing the base', () => {

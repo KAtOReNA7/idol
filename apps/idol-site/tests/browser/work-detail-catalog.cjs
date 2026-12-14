@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const load = require('../helpers/public-artist-loader.cjs');
 const {publicCreditForWork} = load('lib/idol/public-work-credits.ts');
-const {workCatalogHeaders} = load('lib/idol/work-catalog-request.ts');
+const {workCatalogHeaders,catalogAccessHeader} = load('lib/idol/work-catalog-request.ts');
 
 async function main() {
   const origin = new URL(process.argv[2] || 'http://127.0.0.1:8873');
@@ -12,6 +12,9 @@ async function main() {
   async function read(workId) {
     const response = await fetch(endpoint, {headers: workCatalogHeaders(workId)});
     assert.equal(response.status, 200);
+    assert.equal(response.headers.get(catalogAccessHeader), 'public');
+    assert.match(response.headers.get('Vary'), /\bPrefer\b/i);
+    assert.equal(response.headers.get('Preference-Applied'),workCatalogHeaders(workId).Prefer);
     const body = await response.arrayBuffer();
     return {size: body.byteLength, data: JSON.parse(Buffer.from(body))};
   }

@@ -9,7 +9,7 @@ import {createUdttReview} from '../lib/idol/design-review/sol15-runtime/host.mjs
 import {createVchaReview} from '../lib/idol/design-review/vcha-runtime/host.mjs';
 const require=createRequire(import.meta.url),load=require('./helpers/public-artist-loader.cjs');
 const production={...load('lib/idol/artist-navigation.ts'),...load('lib/idol/journey.ts'),...load('lib/idol/stage-source.ts')};
-const {parseHTML}=await import(process.env.UDTT_DOM_MODULE);
+const {parseHTML}=await import(process.env.UDTT_DOM_MODULE ?? 'linkedom');
 const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
 async function harness(slug,key){
  const {document,window:dom}=parseHTML('<html><body><div id="clip"><div id="host"></div></div></body></html>');

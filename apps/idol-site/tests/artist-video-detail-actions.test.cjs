@@ -17,7 +17,7 @@ test('AtHeart video details keep one exact source and the matching on-site work 
       && (video.type === 'stage' ? work.stage?.videoId === video.videoId : work.url === source));
     const page = parse(await renderArtist(group, query, catalog));
     const detail = page.querySelector('.ah-video-detail');
-    const action = detail.querySelector('a.ah-button');
+    const action = detail.querySelector('.ah-button[data-film-primary]');
     const original = detail.querySelector('.ah-video-original');
     assert.equal(page.querySelector('.ah-video-title h1').text, video.title);
     assert.equal(original.getAttribute('href'), video.image);
@@ -40,6 +40,12 @@ test('AtHeart video details keep one exact source and the matching on-site work 
       assert.deepEqual(Object.fromEntries(back.searchParams), query);
       assert.match(action.text, /评分/);
       assert.match(detail.querySelector(`details a[href="${source}"]`).text, /YouTube 原片出处/);
+    } else if (video.videoId !== 'b6bSGu1YdRM') {
+      assert.equal(action.tagName,'BUTTON');
+      assert.equal(action.getAttribute('data-film-primary'),'view-only');
+      assert.equal(action.getAttribute('data-film-video'),video.videoId);
+      assert.match(detail.text,/仅供观看，不计入评分/);
+      assert.match(detail.querySelector(`details a[href="${source}"]`).text,/YouTube 原片出处/);
     } else {
       assert.match(detail.text, /暂无站内播放或评分/);
       assert.equal(action.getAttribute('href'), source);
@@ -72,16 +78,25 @@ test('AtHeart distinguishes a delayed or failed catalog from an unavailable vide
   assert.equal(stale.querySelector('a.ah-button').getAttribute('href'), 'https://www.youtube.com/watch?v=' + video.videoId);
 });
 
-test('W!TCHX identifies all external-only versions and credits the publisher once', async () => {
+test('W!TCHX identifies each read-only version without borrowing the lyric MV record', async () => {
   const group = registry.find(group => group.slug === 'witchx');
   for (const video of witchx.works) {
     const detail = parse(await renderArtist(group, queryFor(video))).querySelector('.wk-film');
     assert.equal(detail.querySelector('h1').text, video.title);
-    assert.match(detail.text, /暂无站内播放或评分/);
+    const viewing=detail.querySelector('[data-film-primary="view-only"]');
     const links = detail.querySelectorAll('a').filter(link => link.getAttribute('href') === video.url);
     assert.equal(links.length, 1, video.key);
     assert.equal(links[0].getAttribute('target'), '_blank');
-    assert.match(links[0].text, /在 YouTube 观看原片/);
+    if(video.videoId==='DYigxyW8Oiw') {
+      assert.equal(viewing,null);
+      assert.match(detail.text,/暂无站内播放或评分/);
+      assert.match(links[0].text,/在 YouTube 观看原片/);
+    } else {
+      assert.equal(viewing.tagName,'BUTTON');
+      assert.equal(viewing.getAttribute('data-film-video'),video.videoId);
+      assert.match(detail.text,/仅供观看，不计入评分/);
+      assert.match(links[0].text,/YouTube 原片出处/);
+    }
     assert.ok(detail.querySelector('.wk-film-links').text.includes(video.channel));
     assert.ok(detail.querySelector('.wk-film-links a[href*="release="]'));
   }

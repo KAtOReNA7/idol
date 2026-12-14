@@ -36,7 +36,7 @@ test('owner check and source fence precede response projection; refresh and full
  assert.doesNotMatch(fs.readFileSync('lib/idol/artist-catalog.ts','utf8'),/INSERT |UPDATE |DELETE |localStorage|sessionStorage|fetch\(/);
  assert.match(fs.readFileSync('app/page.tsx','utf8'),/read\(workCatalogUrl/);
  assert.equal(require('./helpers/shared-journal-dependency-loader.cjs').sharedJournalDependency('@/lib/idol/work-catalog-request').workCatalogUrl,'/api/catalog?shape=display-v1');
- assert.match(fs.readFileSync('components/artist-sample.tsx','utf8'),/readArtistCatalog\('babymonster', controller\.signal\)/);
+ assert.match(fs.readFileSync('components/artist-sample.tsx','utf8'),/useArtistCollectionCatalog\('babymonster',timelineOptions\)/);
  assert.match(fs.readFileSync('components/illit-artist.tsx','utf8'),/readArtistCatalog\('illit', controller\.signal\)/);
 });
 test('version navigation never exposes links outside the final artist projection or mutates shared catalog',()=>{const d=sample();d.works[0].versionDisplay={tags:['韩语'],links:[{workId:'recSolo',title:'solo',labels:['其他语种'],categories:['其他版本']},{workId:'recHidden',title:'outside scope',labels:['混音版'],categories:['其他版本']}]};d.works[1].versionDisplay={tags:[],links:[{workId:'recHidden',title:'outside scope',labels:['混音版'],categories:['其他版本']}]};const before=JSON.stringify(d),x=projectArtistCatalog(d,group);assert.deepEqual(x.works[0].versionDisplay.links.map(link=>link.workId),['recSolo']);assert.equal(x.works[1].versionDisplay,undefined);assert.equal(JSON.stringify(d),before);assert.equal(x.works[0].score,d.works[0].score);assert.equal(x.works[0].stage,d.works[0].stage)});

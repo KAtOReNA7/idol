@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),postcss=require('postcss');
 const css=fs.readFileSync('components/candidate/meovv-figma-design.css','utf8'),ast=postcss.parse(css);
 function rule(selector){let found;ast.walkRules(r=>{if(r.selector===selector)found=r;});assert.ok(found,selector);return Object.fromEntries(found.nodes.filter(n=>n.type==='decl').map(n=>[n.prop,n.value]));}

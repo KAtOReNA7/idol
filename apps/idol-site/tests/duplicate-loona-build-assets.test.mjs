@@ -73,7 +73,18 @@ test('runtime CHUU identity, provenance and all four dimensions use canonical pa
 });
 test('no remaining old-directory references in runtime source roots',()=>{
  function files(dir){return fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?files(path.join(dir,entry.name)):[path.join(dir,entry.name)]):[];}
- for(const file of ['app','components','lib','hooks','data','db'].flatMap(dir=>files(path.join(repo,dir))).filter(file=>/\.(?:[cm]?js|jsx|[cm]?ts|tsx|json|css|html|svg|txt|map)$/.test(file)))assert.ok(!fs.readFileSync(file,'utf8').includes('independent-v2'),file);
+ const delivery=path.join(repo,'data','production-asset-delivery.json');
+ for(const file of ['app','components','lib','hooks','data','db'].flatMap(dir=>files(path.join(repo,dir))).filter(file=>/\.(?:[cm]?js|jsx|[cm]?ts|tsx|json|css|html|svg|txt|map)$/.test(file))){
+  const raw=fs.readFileSync(file,'utf8');
+  if(file!==delivery){assert.ok(!raw.includes('independent-v2'),file);continue;}
+  // Original delivery explicitly keeps the four old paths. No other records or
+  // fields may point at them, and no application entry may request them.
+  const document=JSON.parse(raw);
+  assert.equal(document.publicRef,'b8eac29b77eebf12103f0f5174d41c73744a3ba3');
+  const archived=document.assets.filter(row=>row.path.includes('independent-v2'));
+  assert.deepEqual(archived,manifest.files.map(({path,bytes,sha256})=>({path,bytes,sha256,mime:'image/jpeg',delivery:'remote'})));
+  assert.equal(raw.split('independent-v2').length-1,archived.length);
+ }
 });
 test('read-only audit then build-only pruning preserves all originals and canonical build bytes; repeat is idempotent',t=>{
  const f=fixture(t),before=manifest.files.flatMap(entry=>[entry.path,entry.replacement]).map(file=>hash(fs.readFileSync(path.join(f.root,'public',file))));

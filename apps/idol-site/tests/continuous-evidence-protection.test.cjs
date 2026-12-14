@@ -5,6 +5,7 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {beforeUserXObservations} = require('./helpers/user-x-observations.cjs');
 const {beforeGroupAdvanceTimelineRecords} = require('./helpers/group-advance-evidence.cjs');
+const {beforePriorityTimelineBytes} = require('./helpers/priority-date-baseline.cjs');
 
 const app = path.resolve(__dirname, '..');
 const repo = path.resolve(app, '../..');
@@ -28,7 +29,7 @@ test('source upgrades retain every canonical date, status, stable ID, relation a
   assert.deepEqual(proposal.timelines.map(row => row.slug), ['candyshop', 'bewave', 'geenius']);
   for (const change of proposal.timelines) {
     const before = JSON.parse(change.expectedBeforeText);
-    const bytes = fs.readFileSync(path.join(repo, change.sourceFile));
+    const bytes = beforePriorityTimelineBytes(change.slug, fs.readFileSync(path.join(repo, change.sourceFile)));
     const after = JSON.parse(bytes);
     assert.equal(sha(change.expectedBeforeText), timelineHashes[change.slug]);
     assert.equal(sha(change.expectedBeforeText), change.expectedBeforeFileSha256);
@@ -54,7 +55,7 @@ test('source upgrades retain every canonical date, status, stable ID, relation a
     else assert.deepEqual(after.gaps.filter((_, i) => i !== 2), before.gaps.filter((_, i) => i !== 2));
   }
   const holds = ['atheart', 'bewave', 'candyshop', 'geenius', 'udtt'].flatMap(slug =>
-    read(path.join(app, 'data/artist-timelines', slug + '.json')).events.filter(row => row.reviewStatus === 'hold'));
+    JSON.parse(beforePriorityTimelineBytes(slug, fs.readFileSync(path.join(app, 'data/artist-timelines', slug + '.json')))).events.filter(row => row.reviewStatus === 'hold'));
   assert.equal(holds.length, 7);
   assert.ok(holds.every(row => row.eventDate === null));
 });

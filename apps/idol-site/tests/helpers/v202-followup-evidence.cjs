@@ -58,7 +58,16 @@ function beforeMadeinWorkPhotos(file,current){
 }
 function beforeV202Checklist(current){
  const proof=require('../../../../docs/codex/evidence/20261029-pr47-v202-followup/human-checklist-v202-prefix.json');
- const hash=s=>createHash('sha256').update(s).digest('hex'),text=current.toString('utf8');
+ // The only edits since v202 are the two dated notices and one correction.
+ // Remove those exact insertions, preserving all original lines and line endings.
+ const hash=s=>createHash('sha256').update(s).digest('hex');
+ const lines=current.toString('utf8').split('\n');
+ assert.match(lines[2],/^## 最新补充：Sprinkle Party 七人出镜已人工确认（2026-10-30/);
+ assert.match(lines[11],/^## 本地续作：501舞台／154项待证（2026-10-30/);
+ assert.match(lines[354],/^当前状态更正：下表保留2026-10-29原清单行作历史。Hey Gabby/);
+ assert.equal(lines[355],'');
+ lines.splice(354,2);lines.splice(2,20);
+ const text=lines.join('\n');
  assert.equal(hash(text),proof.afterFileSha256,'complete pre-existing v202 checklist notice and body');
  assert.equal(text.slice(proof.insertionOffset,proof.insertionOffset+proof.insertedText.length),proof.insertedText);
  const out=text.slice(0,proof.insertionOffset)+text.slice(proof.insertionOffset+proof.insertedText.length);

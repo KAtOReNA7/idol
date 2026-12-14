@@ -1,4 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
+const {beforeMemberScoreBinding}=require('./helpers/before-member-score-binding.cjs');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const load=require('./helpers/public-artist-loader.cjs');
 const {publicCreditForWork,publicCreditsForMember}=load('lib/idol/public-work-credits.ts');
@@ -28,7 +29,7 @@ test('complete public collection preimages and every protected private/source/or
  for(const [name,sha] of Object.entries(receipt.protectedFiles)){
   let bytes=fs.readFileSync(path.join(__dirname,'..',name));
   if(name==='data/stage-videos.json'||name==='data/stages/status.json')bytes=Buffer.from(JSON.stringify(require('./helpers/same-song-adoption-baseline.cjs').beforeSameSongAdoption(name==='data/stage-videos.json'?'stageVideos':'stageStatuses',JSON.parse(bytes)),null,2)+'\n');
-  assert.equal(hash(bytes),sha,name);
+  assert.equal(hash(beforeMemberScoreBinding(name,bytes)),sha,name);
  }
  assert.equal(receipt.newPrivateRelations,0);assert.equal(receipt.newImageFiles,0);assert.equal(receipt.newFormalStages,0);
 });

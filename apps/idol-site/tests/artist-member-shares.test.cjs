@@ -98,3 +98,99 @@ test('the first-response identity list contains only approved public profile fie
     assert.deepEqual(Object.keys(member).sort(), fields);
   }
 });
+
+test('XG renders the verified seven covers and real member links in the first roster response', async () => {
+  const group = registry.find(item => item.slug === 'xg');
+  const content = require('../data/xg-artist.json');
+  const people = identities[group.groupId];
+  const expectedChineseNames = ['浅谷珠琳', '近藤千彩', '希娜塔', '哈维瑛美', '上田纯利亚', '玛雅', '秋山心响'];
+  const page = await firstResponse('xg', {section: 'members'});
+  const cards = page.querySelectorAll('.xg-roster-card');
+  assert.deepEqual(people.map(m => m.stageName), content.profile.members);
+  assert.deepEqual(people.map(m => m.id).sort(), artistCatalog(group).members
+    .filter(m => m.groupIds.includes(group.groupId)).map(m => m.id).sort());
+  assert.equal(page.querySelector('h1').text, '成员名录');
+  assert.equal(page.querySelector('[aria-current="page"]').text, '成员');
+  assert.equal(page.querySelector('.xg-roster-brand img').getAttribute('src'), '/artist/xg/official-profile-mark.svg');
+  assert.equal(page.querySelector('.xg-roster-source').getAttribute('href'), content.portraitSet.sourceUrl);
+  assert.equal(cards.length, 7);
+  for (const [i, person] of people.entries()) {
+    const card = cards[i];
+    assert.equal(card.tagName, 'A');
+    assert.equal(card.id, 'member-' + person.id);
+    assert.equal(card.getAttribute('href'), group.path + '?section=members&member=' + person.id);
+    assert.equal(card.querySelector('img').getAttribute('src'), content.memberVisuals[person.stageName].image);
+    assert.equal(card.querySelector('.xg-roster-name strong').text, person.stageName);
+    assert.equal(card.querySelector('.xg-roster-name span').text, expectedChineseNames[i]);
+  }
+});
+
+test('all seven XG shared profiles show the selected portrait, original and return before the catalog loads', async () => {
+  const group = registry.find(item => item.slug === 'xg');
+  const content = require('../data/xg-artist.json');
+  for (const person of identities[group.groupId]) {
+    const page = await firstResponse('xg', {section: 'members', member: person.id});
+    const identity = page.querySelector('[data-member-module="identity"]');
+    const visual = content.memberVisuals[person.stageName];
+    assert.equal(identity.getAttribute('data-member-id'), person.id);
+    assert.match(identity.querySelector('h1').text, new RegExp(person.stageName + '$'));
+    assert.equal(identity.querySelector('figure img').getAttribute('src'), visual.image);
+    assert.equal(identity.querySelector('figure [data-original-photo]').getAttribute('href'), visual.sourceImageUrl);
+    assert.equal(page.querySelector('.nx-back').getAttribute('href'), group.path + '?section=members#member-' + person.id);
+    assert.match(page.querySelector('main [role="status"]').text, /正在加载成员影像与评分/);
+    assert.equal(page.querySelector('[data-member-module="scores"]'), null);
+  }
+  const wrongGroup = Object.entries(identities).find(([groupId]) => groupId !== group.groupId)[1][0].id;
+  const page = await firstResponse('xg', {section: 'members', member: wrongGroup});
+  assert.equal(page.querySelector('[data-member-module="identity"]'), null);
+});
+
+test('aespa shares open four real member links in the initial directory and preserve the selected card', async () => {
+  const group = registry.find(row => row.slug === 'aespa');
+  const content = require('../data/aespa-artist.json');
+  const people = identities[group.groupId];
+  const directory = await firstResponse('aespa', {section:'members', q:'return'});
+  assert.equal(directory.querySelector('h1').text, 'aespa 成员');
+  assert.equal(directory.querySelector('.nx-hero'), null);
+  assert.equal(directory.querySelectorAll('.nx-roster a').length, 4);
+  assert.deepEqual(people.map(m => m.stageName), content.profile.members);
+  const released = artistCatalog(group).members.filter(m => m.groupIds.includes(group.groupId));
+  assert.deepEqual(people.map(m => m.id).sort(), released.map(m => m.id).sort());
+  for (const person of people) {
+    const projected = released.find(m => m.id === person.id);
+    for (const key of Object.keys(person)) assert.deepEqual(person[key], projected[key]);
+    const card = directory.querySelector('#member-'+person.id);
+    assert.equal(card.getAttribute('data-artist-member-trigger'), person.id);
+    const destination = new URL(card.getAttribute('href'), 'https://stage.test');
+    assert.equal(destination.pathname, group.path);
+    assert.equal(destination.searchParams.get('q'), 'return');
+    assert.equal(destination.searchParams.get('member'), person.id);
+    const doc = await firstResponse('aespa', Object.fromEntries(destination.searchParams));
+    const identity = doc.querySelector('[data-member-module="identity"]');
+    assert.equal(identity.getAttribute('data-member-id'), person.id);
+    assert.equal(doc.querySelector('h1').text, person.cnName+' · '+person.stageName);
+    assert.equal(doc.querySelector('.nx-back').getAttribute('href'), group.path+'?section=members&q=return#member-'+person.id);
+    assert.equal(identity.querySelector('figure img').getAttribute('src'), content.memberVisuals[person.stageName].image);
+    assert.equal(identity.querySelector('figure img').getAttribute('src'), card.querySelector('img').getAttribute('src'));
+    assert.equal(doc.querySelector('[data-member-module="scores"],[data-member-module="works"],.nx-hero'), null);
+    assert.match(doc.querySelector('main [role="status"]').text, /正在加载成员影像与评分/);
+    const ready = parse(await renderArtist(group, Object.fromEntries(destination.searchParams)));
+    assert.equal(ready.querySelector('[data-member-module="identity"]').getAttribute('data-member-id'), person.id);
+    assert.ok(ready.querySelector('[data-member-module="scores"]'));
+  }
+  const wrong = Object.entries(identities).find(([key]) => key !== group.groupId)[1][0];
+  const empty = await firstResponse('aespa', {section:'members', member:wrong.id});
+  assert.equal(empty.querySelector('.nx-hero,[data-member-id]'), null);
+  assert.match(empty.querySelector('[role="status"]').text, /查找成员/);
+});
+
+for (const slug of ['aespa', 'xg']) {
+  test(slug+' marks the requested section before its timeline or statistics arrive', async () => {
+    for (const [section, label] of [['updates','大事时间轴'], ['records','成绩']]) {
+      const page = await firstResponse(slug, {section});
+      assert.equal(page.querySelector('.nx-tabs [aria-current="page"]').text, label);
+      assert.equal(page.querySelector('[data-member-module="identity"]'), null);
+      assert.ok(page.querySelector('[role="status"]'));
+    }
+  });
+}

@@ -1,8 +1,7 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- Node CommonJS test harness dependency.
 const {candidateRegistry}=require('./candidate-harness.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const root=path.resolve(__dirname,'..');
-function compile(file,requireFn,globals={}){const e={};const code=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(`(function(require,exports){${code}})`,{URL,URLSearchParams,crypto:require('node:crypto').webcrypto,...globals})(requireFn,e);return e;}
+function compile(file,requireFn,globals={}){const e={};const code=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;if(file==='components/use-browse-journey.ts')return require('./helpers/browse-journey-context.cjs')(code,requireFn,globals);vm.runInNewContext(`(function(require,exports){${code}})`,{URL,URLSearchParams,crypto:require('node:crypto').webcrypto,...globals})(requireFn,e);return e;}
 const rotation=compile('lib/idol/home-rotation.ts',()=>({}));
 const artistNavigation=compile('lib/idol/artist-navigation.ts',name=>{const imageModule=require('./helpers/image-dependency-loader.cjs').imageDependency(name);if(imageModule!==undefined)return imageModule;const timelineModule=require('./helpers/timeline-dependency-loader.cjs').timelineDependency(name);if(timelineModule!==undefined)return timelineModule;if(name==='./candidate/registry')return candidateRegistry;if(name==='./member-affiliation')return compile('lib/idol/member-affiliation.ts',()=>({}));throw Error('Unexpected artist-navigation dependency '+name);});
 const insightState=compile('lib/idol/personal-insights/view-state.ts',()=>({}));
@@ -22,14 +21,14 @@ function harness(url='https://test.site/?view=works'){
  const mountedIds=require('./library-fixture.cjs')().works.map(work=>work.id);
  let mountedRequest;
  let runner={hooks:[],i:0,effects:[]};
- function render(){current=runner;runner.i=0;runner.effects=[];const out=api.useBrowseJourney(true);for(const f of runner.effects)f();
+ function render(){current=runner;runner.i=0;runner.effects=[];const out=api.useBrowseJourney(true);for(const f of runner.effects)f();api.flushMicrotasks();
  // This hook-only harness models the mounted list acknowledgement using the
  // production resolver. Real DOM mount/focus is covered by library-browser tests.
  const target=out.libraryRestoreTarget;
  if(target&&target.requestKey!==mountedRequest){mountedRequest=target.requestKey;out.libraryRestoreMounted(resolveRestoreTarget(mountedIds,out.filters.pageSize??24,target));}
  return out}
  function flush(){let out=render();for(let i=0;i<3;i++){const jobs=[...frames.values()];frames.clear();for(const f of jobs)f();out=render()}return out}
- let state=render();state=flush();
+ render();flush();
  return {get api(){return render()},flush,history,location,window,entries,document,mountVersionTrigger(source,target,top=700){const trigger=new Element('version:'+source+':'+target,'version-'+source+'-'+target,top);triggers=[trigger];return trigger;},clearTriggers(){triggers=[];document.activeElement=null;},clickTrigger(trigger){listeners.pointerdown?.({target:trigger});trigger.focus();listeners['document:click']?.({target:trigger,button:0,defaultPrevented:false});},resize(h){height=h;for(const o of observers)if(o.active)o.fn();return flush()},userScroll(y){listeners.wheel?.({target:{closest:()=>null}});window.scrollY=y;listeners.scroll?.();return flush()},setDirty(v,a=true){dirty=v;allow=a},setBlocked(v){blocked=v},scroll(y){listeners.wheel?.({target:{closest:()=>null}});window.scrollY=y;listeners.scroll?.();flush()},reload(){for(const h of runner.hooks)h?.cleanup?.();runner={hooks:[],i:0,effects:[]};render();return flush()}};
 }
 test('work to member and back restores precise work mode, list scope and scroll',()=>{
@@ -59,7 +58,17 @@ test('member search includes group names and mobile draft shortcut has a real co
 
 test('restoration survives async short-page clamp and stops when user takes over',()=>{const h=harness();h.scroll(2200);h.api.navigate({work:'recWork'},'作品库');h.flush();h.resize(1000);h.api.back({nav:'works',work:null,member:null,video:'mv'});h.flush();assert.equal(h.window.scrollY,200);h.resize(4000);assert.equal(h.window.scrollY,2200);h.userScroll(900);h.resize(5000);assert.equal(h.window.scrollY,900);});
 
-test('in-page alternative shortcut scrolls without creating an untracked history entry',()=>{const s=fs.readFileSync(root+'/components/catalog/work-detail.tsx','utf8');assert.ok(s.includes("document.getElementById('other-performances')?.scrollIntoView"));assert.ok(!s.includes('href=\"#other-performances\"'));});
+test('in-page performance and source shortcuts scroll without creating an untracked history entry',()=>{
+ const s=fs.readFileSync(root+'/components/catalog/work-detail.tsx','utf8');
+ const start=s.indexOf('className="stage-empty-actions"');
+ const end=s.indexOf('>返回 {originalLabel}</button>',start);
+ assert.ok(start>=0 && end>start,'the stage shortcuts precede the return control');
+ const actions=s.slice(start,end);
+ assert.equal((actions.match(/aria-controls="other-performances"/g)??[]).length,2);
+ assert.equal((actions.match(/\.scrollIntoView\(/g)??[]).length,2);
+ assert.doesNotMatch(actions,/href=|location\.|history\./);
+ assert.doesNotMatch(s,/href=["']#other-performances/);
+});
 
 test('opening a fresh work leaves the play control in place during late artwork layout',()=>{
  const h=harness('https://test.site/?view=works&work=recWork');
@@ -222,4 +231,13 @@ test('artist deep-link origin survives related versions and returns through the 
  h.reload();assert.equal(h.api.route.artistReturn,artist);h.api.back({nav:'works',work:null,member:null,video:'mv'});h.flush();
  assert.equal(h.api.route.work,'recSource');assert.equal(h.api.backLabel,undefined);assert.equal(h.api.route.artistReturn,artist);assert.equal(h.window.scrollY,480);
  assert.equal(h.api.leaveTo(h.api.route.artistReturn),true);assert.equal(h.location.href,'https://test.site'+artist);
+});
+test('top-level links preserve the full-document routes and never inherit the last detail',()=>{
+ for(const nav of ['home','works','members','groups','insights','records']){
+  const href=pure.sectionUrl(nav);
+  assert.equal(href,nav==='home'?'/':'/?view='+nav);
+  const route=pure.readRoute(href);
+  assert.equal(route.nav,nav);
+  assert.equal(route.work,null);assert.equal(route.member,null);assert.equal(route.video,'mv');
+ }
 });

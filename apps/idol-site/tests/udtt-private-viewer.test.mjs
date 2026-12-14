@@ -114,9 +114,9 @@ test('the artist page resumes its replacement queue after the previous real imag
  next.queue.destroy();
  next.image.dispatchEvent(new Event('error'));
 });
-const {parseHTML}=process.env.UDTT_DOM_MODULE?await import(process.env.UDTT_DOM_MODULE):{};
+const {parseHTML}=await import(process.env.UDTT_DOM_MODULE ?? 'linkedom');
 const {createUdttPrivateReview}=await import('../lib/idol/design-review/sol15-runtime/private-host.mjs');
-test('parsed DOM: private host reuses actual pending/loaded nodes through home, members, works and stage detail',{skip:!parseHTML&&'Set UDTT_DOM_MODULE to an existing LinkeDOM ESM entry'},async()=>{
+test('parsed DOM: private host reuses actual pending/loaded nodes through home, members, works and stage detail',async()=>{
  const {document,window:dom}=parseHTML('<html><body><main id="outside">Untouched</main><div id="host"></div></body></html>');
  const win=new EventTarget(),host=document.getElementById('host');let url=REVIEW_PATH,state=null;const assigned=[];
  win.location={assign:value=>assigned.push(value)};const update=value=>{url=value;const parsed=new URL(value,'https://test.invalid');Object.assign(win.location,{pathname:parsed.pathname,search:parsed.search,hash:parsed.hash});};update(url);

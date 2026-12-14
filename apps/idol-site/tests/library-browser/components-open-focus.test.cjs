@@ -8,7 +8,7 @@ test('actual ResultsView programmatic open focuses matching enabled card before 
  const target={focus(opts){active='work-'+id;focusOptions.push(opts);}};
  const card={dataset:{lbWorkId:id},querySelector(selector){assert.match(selector,/button:not\(\[disabled\]\)/);return target;},focus(){assert.fail('Use actionable child instead of wrapper');}};
  const container={querySelectorAll:()=>[{dataset:{lbWorkId:'unrelated'},querySelector(){assert.fail('Wrong card focus');}},card]};
- const React={useId:()=>':synthetic:',useEffect(){},useLayoutEffect(){},useRef:()=>({current:++refs===2?container:null}),useState:value=>[value,()=>{}]};
+ const React={useId:()=>':synthetic:',useEffect(){},useLayoutEffect(){},useRef:()=>({current:++refs===2?container:null}),useState:value=>[value,()=>{}],useCallback:fn=>fn};
  const filename=path.resolve(__dirname,'../../components/library-browser/results-view.tsx');
  const code=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const exports={};vm.runInNewContext('(function(require,exports){'+code+'})')(name=>name==='react'?React:name==='react/jsx-runtime'?require('react/jsx-runtime'):name.includes('paging-model')?paging:{},exports);

@@ -100,6 +100,9 @@ test('the generated report uses current statistics while clearly dating its hist
   writeCompletionReport(out);
   const html = fs.readFileSync(path.join(out, 'review-all/completion-report.html'), 'utf8');
   assert.match(html, /统计资料更新：2026-10-28/);
+  assert.match(html, /2026 年 10 月 26 日批次为已有关系补充了 51 张认人照/);
+  assert.ok(html.includes('blob/ef52512f772d93e80cea3e00300b5ed4f5a93573/docs/codex/mv-style-completion-report-20261026.md'));
+  assert.doesNotMatch(html, /最新资料批次|本日另|blob\/codex\/mv-identity-quality-followup/);
   assert.match(html, /图片与个人页排版沿用2026-10-26盘点，不表示本次重新全量审查/);
   assert.match(html, /<strong>当前统计与历史图片盘点<\/strong>/);
   assert.match(html, /图片缺口、图片覆盖与个人页布局数字及下载清单沿用2026-10-26历史快照，不代表当前待办/);

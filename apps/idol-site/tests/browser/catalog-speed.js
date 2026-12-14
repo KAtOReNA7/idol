@@ -68,13 +68,19 @@ function resources(win, started) {
 
 async function measure(g,trial,scene,trigger,probe) {
   const started=performance.now();
+  let fallbackSince=null;
   trigger();
-  const {found,at,interval}=await waitFor(probe,g.slug+' '+scene+' 未找到预期可操作元素');
+  const {found,at,interval}=await waitFor(()=>{
+    if(scene==='detail'&&fallbackSince===null&&
+       [...frame.contentDocument.querySelectorAll('[role="status"]')].some(n=>visible(n)&&n.textContent.includes('正在打开页面')))fallbackSince=performance.now();
+    return probe();
+  },g.slug+' '+scene+' 未找到预期可操作元素');
   const app=frame.contentWindow, doc=frame.contentDocument;
   const nav=app.performance.getEntriesByType('navigation')[0];
   const result={slug:g.slug,kind:'catalog-speed',id:scene,trial,run,ok:true,elapsedMs:round(at-started),
     pollGapMs:round(interval),width:doc.documentElement.clientWidth,visibility:document.visibilityState,
     page:app.location.pathname+app.location.search, navigationType:nav?.type||null,
+    ...(scene==='detail'?{fallbackUntilReadyMs:fallbackSince===null?null:round(at-fallbackSince)}:{}),
     resourcesAtReady:resources(app,started)};
   if (found.getBoundingClientRect) {
     result.targetTop=Math.round(found.getBoundingClientRect().top+app.scrollY);
@@ -87,9 +93,12 @@ async function measure(g,trial,scene,trigger,probe) {
   return {item:found,row:result};
 }
 
+let recorded=0,failed=0;
 async function writeRow(row) {
   const answer=await fetch('/__qa/report',{method:'POST',body:JSON.stringify([row])});
   if (!answer.ok) throw Error('写入测试结果失败');
+  recorded++;
+  if(!row.ok)failed++;
 }
 
 async function visit(g,trial) {
@@ -114,8 +123,10 @@ async function visit(g,trial) {
     },'作品链接滚入视口后被遮挡');
     const detail=await measure(g,trial,scene,()=>first.item.click(),()=>{
       if (new URL(frame.contentWindow.location.href).searchParams.get('work')!==g.sampleWork) return null;
-      const heading=frame.contentDocument.querySelector('main .detail h1,.detail h1');
-      return visible(heading)&&heading.textContent.trim()?heading:null;
+      const detail=frame.contentDocument.querySelector('.detail[data-work-id]');
+      if (detail?.dataset.workId!==g.sampleWork) return null;
+      return [...detail.querySelectorAll('#work-video-panel button')].find(button=>
+        visible(button) && button.textContent.trim().startsWith('播放视频'));
     });
     await writeRow(detail.row);
     const back=frame.contentDocument.querySelector('.detail .back');
@@ -123,15 +134,34 @@ async function visit(g,trial) {
     scene='return';
     const returned=await measure(g,trial,scene,()=>back.click(),()=>home()&&link());
     await writeRow(returned.row);
-    const nav=[...frame.contentDocument.querySelectorAll('nav a[href],nav button')].find(item=>{
+    const findWorks=()=>[...frame.contentDocument.querySelectorAll('nav a[href],nav button')].find(item=>{
       if (!visible(item)) return false;
-      return item.href ? new URL(item.href).searchParams.get('section')==='works' : /作品|DISCOGRAPHY/.test(item.textContent);
+      if (!item.href) return /作品|DISCOGRAPHY/.test(item.textContent);
+      const target=new URL(item.href);
+      return target.pathname===path && target.search==='?section=works';
     });
     scene='works';
+    let nav=findWorks();
+    if(!nav) {
+      const menu=frame.contentDocument.querySelector('button[aria-controls="sr-navigation"][aria-expanded="false"]');
+      if(visible(menu)){
+        menu.click();
+        nav=(await waitFor(findWorks,'菜单中未找到作品入口')).found;
+      }
+    }
     if (!nav) throw Error('未找到团内作品导航');
+    // A pushState can change the URL before React replaces the old home grid.
+    // Only time a control from the directory that the visitor can actually use.
+    const oldCards=new Set(groupRoot(frame.contentDocument).querySelectorAll(g.works));
     const works=await measure(g,trial,scene,()=>nav.click(),()=>{
       const url=new URL(frame.contentWindow.location.href);
-      return url.pathname===path&&url.searchParams.get('section')==='works'&&firstAction(groupRoot(frame.contentDocument),g.works);
+      if(url.pathname!==path||url.searchParams.get('section')!=='works')return null;
+      const control=firstAction(groupRoot(frame.contentDocument),g.works);
+      if(!control)return null;
+      const back=control.href&&new URL(control.href).searchParams.get('returnTo');
+      // ADYA reuses the home article, updating its destination in place.
+      if(back)return new URL(back,location.origin).searchParams.get('section')==='works'?control:null;
+      return oldCards.has(control.closest(g.works))?null:control;
     });
     await writeRow(works.row);
   } catch (error) {
@@ -153,6 +183,7 @@ startButton.addEventListener('click',async()=>{
         await visit(group,trial);
       }
     }
-    status.value='本批已完成';
-  } catch(error) {status.value=error.message;}
+    status.value='已记录 '+recorded+' 项，失败 '+failed+' 项。';
+    status.dataset.complete=failed?'failed':'passed';
+  } catch(error) {status.value=error.message;status.dataset.complete='failed';}
 });

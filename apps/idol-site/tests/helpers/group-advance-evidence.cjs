@@ -20,7 +20,12 @@ function beforeGroupAdvanceStatistics(current) {
   return restored;
 }
 
+// Unwind the five reviewed date promotions before checking the October 29 cohort.
 function beforeGroupAdvanceTimelineRecords(current) {
+  return restoreGroupAdvanceRecords(require('./priority-date-baseline.cjs').beforePriorityReportedRecords(current));
+}
+
+function restoreGroupAdvanceRecords(current) {
   assert.equal(timelineAdoption.beforeFileSha256, timelineBaselineSha);
   assert.equal(sha(timelineAdoption.expectedBeforeText), timelineBaselineSha, 'original timeline bytes');
   assert.deepEqual(timelineAdoption.changes.map(row => row.eventId).sort(), [
@@ -43,5 +48,5 @@ function beforeGroupAdvanceTimelineBytes(current) {
   return Buffer.from(timelineAdoption.expectedBeforeText, 'utf8');
 }
 
-module.exports = {beforeGroupAdvanceStatistics, beforeGroupAdvanceTimelineRecords, beforeGroupAdvanceTimelineBytes,
+module.exports = {beforeGroupAdvanceStatistics, beforeGroupAdvanceTimelineRecords, restoreGroupAdvanceRecords, beforeGroupAdvanceTimelineBytes,
   statisticsAdoption, timelineAdoption};

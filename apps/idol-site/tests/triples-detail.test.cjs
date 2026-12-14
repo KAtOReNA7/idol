@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const {assertWorkDrafts} = require('./helpers/current-work-detail.cjs');
+const {assertWorkDrafts,currentDetail,turn,input,posts} = require('./helpers/current-work-detail.cjs');
 function harness(){
  const prefix=fs.readFileSync(path.join(__dirname,'editor-flow.test.cjs'),'utf8').split('(async()=>{')[0].replace('export {Editor,WorkDetail};','export {Editor,WorkDetail,LoonaScoreInput,triplesDetailMedia};');
  return vm.runInNewContext('(function(require,__dirname){'+prefix+`
@@ -16,17 +16,37 @@ test('tripleS exact record and URL identity gates approved media; stage identity
  assert.equal(m.publicationDate,'2024-05-08');
 });
 test('tripleS scope opts into decimal editor and never adds a research lineup',async()=>{
- const h=harness();h.wp.work={...h.wp.work,groupIds:original.groupIds};await h.settle();
- assert.ok(h.find(h.tree(),n=>n.props.className==='triples-work-heading'));
- assert.equal(h.find(h.tree(),n=>n.props.table==='works').props.triples,true);
- assert.ok(h.find(h.editor(),n=>typeof n.type==='function'&&n.type.name==='LoonaScoreInput'));
- assert.equal(h.walk(h.tree()).filter(({node})=>node.props.className==='cast-card').length,1,'only existing rating relation appears');
+ const h=currentDetail(original.id);
+ await h.settle();
+ const header=h.find(h.tree(),n=>n.props.className==='music-work-title');
+ assert.equal(h.txt(h.find(header,n=>n.type==='h1')),'Girls Never Die');
+ assert.equal(h.find(h.tree(),n=>n.props.table==='ratings').props.triples,true);
+ assert.equal(input(h,'MV 分数').props.step,'0.1');
+ const cards=()=>h.walk(h.tree()).filter(({node})=>node.props.className==='cast-card');
+ assert.deepEqual(Array.from(cards(),({node})=>node.props['data-native-score-record']),[h.wp.data.ratings[0].id]);
+ await turn(h,'stage');
+ assert.equal(h.find(h.tree(),n=>n.props.className==='section cast-section').props.hidden,true);
+ assert.equal(input(h,'作品整体舞台分').props.step,'0.1');
+ assert.equal(posts(h).length,0);
 });
 test('tripleS typed zero survives failed save, and MV/stage keep the same editor',
   () => assertWorkDrafts(original.id));
 test('tripleS header and release navigation use the guarded artist route callback',()=>{
- const h=harness();let target;h.wp.onArtistNavigate=url=>target=url;h.wp.work={...h.wp.work,...original};let t=h.renderWork();
- h.find(t,n=>n.props['aria-label']==='tripleS 首页').props.onClick();assert.equal(target,'/artists/triples');
- h.find(h.find(t,n=>n.props.className==='triples-associated-release'),n=>n.type==='button').props.onClick();assert.equal(target,'/artists/triples?section=works&release=assemble24');
- const source=require('./helpers/catalog-view-source.cjs')();assert.match(source,/onArtistNavigate=\{journey.leaveTo\}/);
+ const {groupArtistUrl,safeArtistReturn}=require('./helpers/public-artist-loader.cjs')('lib/idol/artist-navigation.ts');
+ const h=currentDetail(original.id);
+ let target;
+ h.wp.onArtistNavigate=url=>{target=safeArtistReturn(url);};
+ h.wp.onGroup=id=>h.wp.onArtistNavigate(groupArtistUrl(id));
+ const t=h.renderWork();
+ const header=h.find(t,n=>n.props.className==='music-work-title');
+ const group=h.find(header,n=>n.type?.name==='GroupLinks');
+ h.find(group.type(group.props),n=>n.type==='button').props.onClick();
+ assert.equal(target,'/artists/triples');
+ const release=h.find(t,n=>n.props.className==='triples-associated-release');
+ h.find(release,n=>n.type==='button').props.onClick();
+ assert.equal(target,'/artists/triples?section=works&release=assemble24');
+ const page=fs.readFileSync('app/page.tsx','utf8');
+ assert.match(page,/onArtistNavigate=\{journey.leaveTo\}/);
+ assert.match(page,/function openGroup\(.+?groupArtistUrl\(id\).+?journey\.leaveTo\(artist\)/);
+ assert.equal(posts(h).length,0);
 });

@@ -2,6 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const ts=require('typescript'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const {parse}=require('next/dist/compiled/node-html-parser');
 const {imageDependency}=require('./helpers/image-dependency-loader.cjs');
+const {timelineDependency}=require('./helpers/timeline-dependency-loader.cjs');
 const content=JSON.parse(fs.readFileSync('data/hearts2hearts-artist.json')),manifest=JSON.parse(fs.readFileSync('data/hearts2hearts-figma-assets.json'));
 const src=fs.readFileSync('components/hearts2hearts-artist.tsx','utf8'),css=fs.readFileSync('app/artists/hearts2hearts/hearts2hearts-artist.css','utf8');
 const members=manifest.members.map(m=>({...m,stageName:m.stageName,groupIds:[content.groupId],name:m.stageName,cnName:m.cn}));
@@ -12,6 +13,7 @@ function render(url,extra={}){
  vm.runInNewContext('(function(require,exports){'+code+'})',{URL,URLSearchParams})(name=>{
   if(name==='react')return {...React,useEffect:()=>{},useSyncExternalStore:()=>url};
   if(name==='react/jsx-runtime')return require(name);
+  if(name==='@/components/use-artist-page-catalog')return timelineDependency(name);
   if(name.endsWith('/original-photo-link'))return require('./helpers/public-artist-loader.cjs')('components/original-photo-link.tsx');
   if(name.endsWith('hearts2hearts-figma-assets.json'))return {default:JSON.parse(fs.readFileSync('data/runtime/hearts2hearts-figma-assets.json'))};
   if(name.endsWith('artist-preview'))return {artistRoute:s=>{const p=new URL(s,'https://test').searchParams;return {section:p.get('section')||'overview',member:p.get('member'),format:p.get('format')||'all',queue:p.get('queue')||'all',search:p.get('q')||''}},artistRouteUrl:r=>'/artists/hearts2hearts?section='+r.section+(r.member?'&member='+r.member:'')+(r.search?'&q='+encodeURIComponent(r.search):''),artistCollection:()=>({members:catalog.members,works:catalog.works}),artistWorkRows:w=>w,artistWorkUrl:(w,stage,ret)=>'/?work='+w.id+'&video='+(stage?'stage':'mv')+'&artistReturn='+encodeURIComponent(ret),artistMemberUrl:(id,ret)=>'/?member='+id+'&artistReturn='+encodeURIComponent(ret),artistWorkScoreLabel:v=>v===null?'未评分':v.toFixed(1)};

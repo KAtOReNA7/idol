@@ -1,11 +1,23 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),{execFileSync}=require('node:child_process');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 const page=fs.readFileSync('app/page.tsx','utf8');
-function functionText(source,name){const ast=ts.createSourceFile('page.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);const fn=ast.statements.find(node=>ts.isFunctionDeclaration(node)&&node.name?.text===name);assert.ok(fn,`Missing function ${name}`);return fn.getText(ast);}
-test('combined App keeps Editor and private record search identical to accepted baseline',()=>{
- const base=execFileSync('git',['show','f279765:app/page.tsx'],{encoding:'utf8'});
- assert.equal(functionText(page,'Editor'),functionText(base,'Editor'));
- const region=s=>{const start=s.indexOf('// Private search stays'),end=s.indexOf(' const generations=');assert.ok(start>=0,'private search start marker must exist');assert.ok(end>start,'private search end marker must follow start');return s.slice(start,end);};assert.equal(region(page),region(base));
- for(const file of ['lib/idol/personal-record-search.ts','lib/idol/personal-record-search-browser.ts'])if(fs.existsSync(file))assert.equal(fs.readFileSync(file,'utf8'),execFileSync('git',['show','f279765:'+file],{encoding:'utf8'}));
+test('combined App isolates private search from public text, navigation and the work editor',async()=>{
+  const {assertWorkDrafts}=require('./helpers/current-work-detail.cjs');
+  const {indexPersonalRecords,searchPersonalRecords}=require('./helpers/public-artist-loader.cjs')('lib/idol/personal-record-search.ts');
+  const record={id:'work',song:'Public title',note:'Private needle',groupIds:[],score:0};
+  const data={groups:[],works:[record],members:[],ratings:[]};
+  const before=structuredClone(data);
+  const index=indexPersonalRecords(data);
+  assert.deepEqual(searchPersonalRecords(index,'Public title'),[]);
+  assert.deepEqual(searchPersonalRecords(index,'needle'),[{
+    id:'work',kind:'work',works:[{id:'work',name:'Public title'}],members:[],groups:[],
+    matches:[{label:'作品点评',excerpt:'Private needle'}],
+  }]);
+  assert.deepEqual(data,before);
+  assert.match(page,/recordSearchActive\?data:null/);
+  for(const line of page.split('\n').filter(line=>line.includes('recordQuery'))){
+    assert.doesNotMatch(line,/localStorage|sessionStorage|location\.|history\.|fetch\(|journey\.navigate/);
+  }
+  await assertWorkDrafts('recvxDMFHNyJoh');
 });
 test('combined group fallback stays inside stable image provider and separate style gate',()=>{
  const ast=ts.createSourceFile('page.tsx',page,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX),app=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='App');

@@ -35,6 +35,10 @@ const response = (data, status = 200) => ({
   headers: { get: () => 'application/json' },
   json: async () => structuredClone(data),
 });
+const savedResponse = (revision, values) => (_url, options) => {
+  const {recordId, operationId} = JSON.parse(options.body);
+  return response({saved: true, verified: true, recordId, operationId, revision, values});
+};
 const base = {
   ready: true, recordId: 'recA', revision: 'a'.repeat(64), name: 'Member A',
   values: { cnName: '原名', country: ['legacy country'], birthDate: '2000-01-01', role: ['legacy role'], status: 'legacy status' },
@@ -56,7 +60,7 @@ function createApp() {
   class Runner {
     constructor(fn) { this.fn = fn; this.hooks = []; }
     render() {
-      this.i = 0; this.effects = []; current = this; this.tree = this.fn();
+      this.i = 0; this.effects = []; this.tree = this.fn();
       // Approximate React's ref attachment before passive effects. Native behavior
       // is intentionally controlled by the test, never claimed as browser-tested.
       for (const n of walk(this.tree)) {
@@ -122,7 +126,7 @@ function createApp() {
     throw new Error('Disallowed module: ' + name);
   }, exports);
   const runner = new Runner(exports.default);
-  const render = () => runner.render();
+  const render = () => { current = runner; return runner.render(); };
   const settle = async () => {
     for (let i = 0; i < 4; i++) { render(); await new Promise(setImmediate); }
     render();
@@ -207,7 +211,7 @@ test('timeout and source-transition retries preserve the exact operation until s
   a.queue.push(response({ error: 'STORAGE_CHANGING', message: '资料正在整理' }, 409));
   await a.click('核对上次保存'); await a.settle();
   assert.equal(a.field().props.disabled, true); assert.ok(a.button('核对上次保存'));
-  a.queue.push(response({ saved: true, verified: true, revision: 'b'.repeat(64), values: { ...base.values, cnName: '我的修改' } }));
+  a.queue.push(savedResponse('b'.repeat(64), { ...base.values, cnName: '我的修改' }));
   await a.click('核对上次保存'); await a.settle();
   const posts = a.posts(); assert.equal(posts.length, 3);
   assert.equal(posts[0].body, posts[1].body); assert.equal(posts[0].body, posts[2].body);
@@ -223,7 +227,7 @@ test('conflict refresh keeps intentional changes and confirms overwriting update
   assert.equal(a.field().props.value, '我的修改');
   assert.equal(a.find(n => n.type === 'input' && n.props.type === 'date').props.value, '2001-02-03');
   assert.match(a.allText, /中文名当前保存为：其他修改/);
-  a.queue.push(response({ saved: true, verified: true, revision: 'c'.repeat(64), values: { ...newer.values, cnName: '我的修改' } }));
+  a.queue.push(savedResponse('c'.repeat(64), { ...newer.values, cnName: '我的修改' }));
   await a.click('保存成员资料'); await a.settle();
   assert.ok(a.confirms.some(s => s.includes('确认保留并保存')));
   const payload = JSON.parse(a.posts().at(-1).body);
@@ -240,7 +244,7 @@ test('native date validity failure reports an inline error and dispatches no sav
   // Validating again must create the first operation, rather than replaying an
   // operation that should never have existed during native validation failure.
   a.ui.dateValid = true;
-  a.queue.push(response({ saved: true, verified: true, revision: 'b'.repeat(64), values: { ...base.values, cnName: '我的修改' } }));
+  a.queue.push(savedResponse('b'.repeat(64), { ...base.values, cnName: '我的修改' }));
   await a.click('保存成员资料'); await a.settle(); assert.equal(a.posts().length, 1);
 });
 

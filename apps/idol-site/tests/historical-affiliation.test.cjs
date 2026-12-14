@@ -8,4 +8,16 @@ test('archival API projection retains all historical people and personal cross-g
 test('old live-group lists and Sakura current affiliation remain unchanged',()=>{const d=projectCatalog(raw.tables,'snapshot',raw.capturedAt);for(const name of ['NMIXX','LE SSERAFIM']){const g=d.groups.find(g=>g.name===name);assert.ok(g);assert.equal(groupCollection(d,g).members.length,d.members.filter(m=>m.groupIds.includes(g.id)).length);}const s=d.members.find(m=>m.stageName==='SAKURA');assert.ok(s.groupIds.length);assert.ok(s.formerGroupIds.includes(groups[0][0]));assert.notEqual(memberAffiliationLabel(s,s.groupIds[0]),'历史成员 · 曾属本团');});
 test('same name is not identity and duplicated current/former membership counts once',()=>{const id=groups[0][0],m={id:'recTest',name:'SAKURA',groupIds:[id],formerGroupIds:[id],status:'在团'};assert.equal(groupCollection({members:[m,m],works:[]},{id}).members.length,1);assert.equal(memberBelongsInArchive({...m,groupIds:[],formerGroupIds:[]},id),false);assert.equal(memberBelongsInArchive({...m,groupIds:[],formerGroupIds:['recOther']},'recOther'),false);});
 test('three historical photos preserve originals and explicitly date the lineup',()=>{const crypto=require('node:crypto'),rows=JSON.parse(fs.readFileSync('docs/historical-group-images-20261016.json'));assert.equal(rows.length,3);for(const r of rows){assert.ok(r.caption);assert.match(r.caption,/历史|时期/);for(const [p,h] of [[r.originalAsset,r.sha256],[r.displayAsset,r.displaySha256]])assert.equal(crypto.createHash('sha256').update(fs.readFileSync('public'+p)).digest('hex'),h);}});
-test('IZONE two-digit archive ordinals stay together in the 22px mobile column',()=>{const css=fs.readFileSync('app/artists/izone/izone-artist.css','utf8');assert.match(css,/@media\(max-width:760px\)\{\.candidate-izone \.ca-ordinal\{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums\}\}/);});
+test('IZONE keeps each two-digit archive number in a single flex item on mobile',async()=>{
+ const {registry,renderArtist}=require('./fixtures/current-artist-pages.cjs');
+ const {parse}=require('next/dist/compiled/node-html-parser');
+ const group=registry.find(group=>group.slug==='izone');
+ const page=parse(await renderArtist(group,{section:'members'}));
+ const numbers=page.querySelectorAll('.iz-caption>.iz-ordinal');
+ assert.deepEqual(numbers.map(node=>node.text),Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')));
+ for(const n of numbers)assert.equal(n.childNodes.length,1);
+ const css=fs.readFileSync('app/artists/izone/izone-artist.css','utf8');
+ assert.match(css,/\.iz-caption\{display:flex;/);
+ assert.match(css,/@media\(max-width:600px\)\{[^\n]*\.iz-ordinal\{font-size:22px\}/);
+ assert.doesNotMatch(css,/\.iz-(?:caption|ordinal)\{[^}]*(?:word-break:break-all|overflow-wrap:anywhere)/);
+});

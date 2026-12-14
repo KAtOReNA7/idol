@@ -1,4 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- Node CommonJS test harness dependency.
 const {candidateRegistry}=require('../candidate-harness.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const root=path.resolve(__dirname,'../..');
@@ -19,7 +18,7 @@ if(!integrated){
  if(!alreadyApplied)cp.execFileSync('git',[...applyArgs,patch],{cwd:root,stdio:'pipe'});
 }
 process.on('exit',()=>fs.rmSync(overlay,{recursive:true,force:true}));
-function compile(file,requireFn,globals={}){const e={};const code=ts.transpileModule(fs.readFileSync(path.join(fs.existsSync(path.join(overlay,file))?overlay:root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(`(function(require,exports){${code}})`,{URL,URLSearchParams,crypto:require('node:crypto').webcrypto,...globals})(requireFn,e);return e;}
+function compile(file,requireFn,globals={}){const e={};const code=ts.transpileModule(fs.readFileSync(path.join(fs.existsSync(path.join(overlay,file))?overlay:root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;if(file==='components/use-browse-journey.ts')return require('../helpers/browse-journey-context.cjs')(code,requireFn,globals);vm.runInNewContext(`(function(require,exports){${code}})`,{URL,URLSearchParams,crypto:require('node:crypto').webcrypto,...globals})(requireFn,e);return e;}
 const rotation=compile('lib/idol/home-rotation.ts',()=>({}));
 const artistNavigation=compile('lib/idol/artist-navigation.ts',name=>{const imageModule=require('../helpers/image-dependency-loader.cjs').imageDependency(name);if(imageModule!==undefined)return imageModule;const timelineModule=require('../helpers/timeline-dependency-loader.cjs').timelineDependency(name);if(timelineModule!==undefined)return timelineModule;if(name==='./candidate/registry')return candidateRegistry;if(name==='./member-affiliation')return compile('lib/idol/member-affiliation.ts',()=>({}));throw Error('Unexpected artist-navigation dependency '+name);});
 const insightState=compile('lib/idol/personal-insights/view-state.ts',()=>({}));
@@ -34,9 +33,9 @@ function harness(url='https://test.site/?view=works'){
  const focus=compile('components/use-member-work-focus.ts',n=>n==='react'?React:{},globals);
  const api=compile('components/use-browse-journey.ts',n=>n==='react'?React:n.includes('personal-insights/view-state')?insightState:n.includes('use-experience-styles')?{useExperienceStyles:()=>({phase:'not-required',retry:()=>{}})}:n.includes('use-member-work-focus')?focus:n.includes('home-rotation')?rotation:n.includes('artist-navigation')?artistNavigation:pure,globals);
  let runner={hooks:[],i:0,effects:[]};
- function render(){current=runner;runner.i=0;runner.effects=[];const out=api.useBrowseJourney(true);for(const f of runner.effects)f();return out}
+ function render(){current=runner;runner.i=0;runner.effects=[];const out=api.useBrowseJourney(true);for(const f of runner.effects)f();api.flushMicrotasks();return out}
  function flush(){let out=render();for(let i=0;i<3;i++){const jobs=[...frames.values()];frames.clear();for(const f of jobs)f();out=render()}return out}
- let state=render();state=flush();
+ render();flush();
  return {get api(){return render()},flush,history,location,window,entries,resize(h){height=h;for(const o of observers)if(o.active)o.fn();return flush()},userScroll(y){listeners.wheel?.({target:{closest:()=>null}});window.scrollY=y;listeners.scroll?.();return flush()},setDirty(v,a=true){dirty=v;allow=a},setBlocked(v){blocked=v},scroll(y){listeners.wheel?.({target:{closest:()=>null}});window.scrollY=y;listeners.scroll?.();flush()},reload(){for(const h of runner.hooks)h?.cleanup?.();runner={hooks:[],i:0,effects:[]};render();return flush()}};
 }
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- isolated synthetic component regression */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const harness=fs.readFileSync('tests/candidate-density.test.cjs','utf8').split("for(const [slug,count]")[0];
 const context={require,URL,URLSearchParams,AbortController,DOMException,setTimeout,clearTimeout};

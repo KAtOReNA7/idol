@@ -14,19 +14,26 @@ test('MVs show the historical cast and their records once without the roster of 
     {id:'recOther', stageName:'OTHER', groupIds:[]},
   ];
   h.wp.data.members = roster;
-  h.wp.data.ratings.push({id:'unidentified', name:'待核对艺名', memberIds:[], workIds:[workId], score:null, stylingScore:null},
+  h.wp.data.ratings.push({id:'unidentified', name:'待核对艺名', memberIds:[], workIds:[workId], score:0, stylingScore:null, memory:'保留历史印象',note:'保留记录内容'},
     {id:'another-work', memberIds:['recOther'], workIds:['another'], score:null, stylingScore:null});
   const tree = h.renderWork(), section = cast(h,tree);
   assert.equal(shortcuts(h,tree), undefined);
   assert.equal(section.props.hidden, false);
   assert.equal(h.txt(h.find(section, node => node.type === 'h2')), '成员与评分');
   const cards = h.walk(section).map(item => item.node).filter(node => node.type === 'article');
-  assert.deepEqual(Array.from(cards, node => node.props['data-native-score-record']), ['recRating','unidentified']);
+  assert.deepEqual(Array.from(cards, node => node.props['data-native-score-record']), ['recRating',undefined]);
   assert.deepEqual(Array.from(cards, card => h.txt(h.find(card, node => node.props.className === 'member-name'))),
     ['小美 · MEMBER','待核对艺名']);
-  for(const card of cards) {
-    assert.equal(h.find(card, node => node.props.table === 'ratings').props.id, card.props['data-native-score-record']);
-  }
+  const editors = cards.map(card => h.find(card, node => node.props.table === 'ratings'));
+  assert.equal(editors[0].props.id, 'recRating');
+  assert.equal(editors[0].props.mode, 'live');
+  assert.equal(editors[1], undefined, 'unknown identities can never be edited or mapped to another record');
+  assert.equal(h.find(cards[1], node => node.props.className === 'member-name').props.disabled, true);
+  assert.match(h.txt(cards[1]), /成员或作品尚未确认，暂时不能修改评分/);
+  assert.equal(h.walk(cards[1]).filter(item => item.node.props.className === 'cast-scores').length, 1);
+  assert.equal(cards[1].props['data-photo-member'], undefined);
+  assert.match(h.txt(cards[1]), /表现\s*0\.0/);
+  for (const label of ['保留历史印象','保留记录内容']) assert.equal(h.txt(cards[1]).split(label).length,2);
   assert.equal(posts(h).length, 0);
 });
 

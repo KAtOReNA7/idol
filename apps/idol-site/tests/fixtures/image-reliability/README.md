@@ -1,20 +1,27 @@
-# 图片呈现与恢复：独立合成验证
+# 图片呈现与恢复
 
-本目录只提供测试内容与本地工具。没有真实照片、私人 snapshot、业务事实、生产 API、上传、凭证、遥测或依赖安装。
+## 当前验收
 
-## 可复现命令
+在 `apps/idol-site` 运行 `npm run typecheck` 检查正式工程及测试样本类型，再运行 `npm run test:current`。后者包含 51 团图片矩阵、图片替代路径限制、原图和轻量预览校验。已运行 `npm run verify` 时这两步都已覆盖。
 
-使用已有 React、React DOM、esbuild 依赖。外部只读运行时可用 `NODE_PATH=/absolute/existing/node_modules` 指定，不运行安装命令。
+[图片矩阵](../../image-host-matrix.test.cjs)使用真实页面代码与合成输入。[替代清单](ALIAS_MANIFEST.json)和[编辑资料样本](../editorial-shapes.json)限定可替代的数据。若相对路径的导入模块不符、替代位置超出测试目录或混入真实数据，[边界检查](../../image-fixture-boundaries.test.cjs)应当失败。复现单项可在 PowerShell 使用下列命令。
 
-```bash
-node --test tests/image-core-state.test.cjs tests/image-core-react.test.cjs tests/image-host-matrix.test.cjs
-node tests/fixtures/image-reliability/preview.cjs /absolute/image-preview
-python3 tests/fixtures/image-reliability/serve.py /absolute/image-preview --port 4183
+```powershell
+$env:NODE_PATH = Join-Path (Get-Location) 'node_modules'
+node --test tests/image-core-state.test.cjs tests/image-core-react.test.cjs tests/image-host-matrix.test.cjs tests/image-fixture-boundaries.test.cjs
 ```
 
-打开 `http://127.0.0.1:4183/`。它是实际 React 开发构建的 StrictMode 树，加载实际 ReliableImage、CSS 和 PhotoLightbox。只有宿主草稿／父级激活计数是明确标示的合成状态，不能代表真实 Editor 或导航／保存守卫。
+本机查看缺图、重试和原图互动时，把测试页放到仓库外。启动后仅用 Codex 内置浏览器打开 [图片演示](http://127.0.0.1:4183/)。结束后关闭测试标签并停止服务。页面使用合成图片和草稿，不会验证真实评分写入。[浏览器复核方法与范围](../../../../../docs/codex/worklogs/20261214-browser-runners.md)
 
-## 执行证据与边界
+```powershell
+$out = Join-Path $env:TEMP ('idol-image-' + [System.IO.Path]::GetRandomFileName())
+node tests/fixtures/image-reliability/preview.cjs $out
+python tests/fixtures/image-reliability/serve.py $out --port 4183
+```
+
+[独立类型脚本](../../image-types.cjs)来自 [v186 离线交接](https://github.com/KAtOReNA7/idol/blob/f24075fc98893793e82adbc92cadc9e58257728f/tests/image-types.cjs)。仅在重放原交接的依赖与合成输入时使用。它不识别后续新增的编辑资料替代规则，会拒绝当前资料路径。下面保留当时的实测记录和限制。
+
+## 2026 年 10 月交接记录
 
 | 验证 | 实际执行范围 |
 | --- | --- |

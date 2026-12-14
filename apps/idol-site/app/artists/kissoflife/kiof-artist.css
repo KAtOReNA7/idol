@@ -8,6 +8,8 @@
 /* Let record columns shrink while the wins table keeps its own scroll area. */
 .kf-record-columns>section{min-width:0}
 
+/* Keep the index link clickable above the large Oswald glyph hit area. */
+.kf-hero > .kf-crumb { position: relative; z-index: 1; }
 .kf-stage-card > a { display: block; }
 .kf-stage-card > a:focus-visible { outline: 3px solid var(--kf-cherry); outline-offset: 4px; }
 .kf-stage-card .kf-work-thumb { position: relative; }

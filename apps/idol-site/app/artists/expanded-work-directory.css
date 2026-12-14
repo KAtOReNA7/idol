@@ -62,7 +62,7 @@
 .aespa-artist .nx-directory-movie-copy h2 {font:800 24px/1.2 var(--nx-heading)}
 .aespa-artist .nx-directory-stage-link {display:flex;margin:0 20px;border-top:1px solid var(--nx-line)}
 .aespa-artist .nx-directory-movie>.nx-directory-score {padding-left:20px}
-@media (max-width:900px) and (min-width:701px) {.nx-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px) and (width > 700px) {.nx-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px) {
   .nx-directory {padding:16px 20px 40px}
   .nx-directory-site {margin-bottom:4px;justify-content:space-between}

@@ -50,7 +50,7 @@
 .bm-directory-panel .at-event h3 { margin: 0; color: var(--as-ink); font-size: 17px; line-height: 1.45; }
 .bm-directory-panel .at-references { margin-top: 0; }
 .bm-directory-panel .artist-timeline .at-references :is(a,button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--as-red); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
-@media (min-width:721px) and (max-width:1040px) {
+@media (width > 720px) and (max-width:1040px) {
   .bm-directory-roster { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
 @media (max-width:720px) {

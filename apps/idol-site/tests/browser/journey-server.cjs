@@ -164,6 +164,7 @@ const server = http.createServer(async (req,res)=>{
     }
     if(url.pathname==='/__qa/speed') return send('text/html; charset=utf-8',qaPage('团页访问测量','catalog-speed.js'));
     if(url.pathname==='/__qa/error-states' && persistentFailure) return send('text/html; charset=utf-8',qaPage('作品加载失败时的可读性','error-states.js'));
+    if(url.pathname==='/__qa/widths') return send('text/html; charset=utf-8',qaPage('团页在两档宽度之间的显示','artist-responsive.mjs'));
     if(url.pathname==='/__qa/interactions') return send('text/html; charset=utf-8',qaPage('团页操作与顺序','group-interaction.js'));
     if (portraitReview && url.pathname==='/__qa/portraits') return send('text/html; charset=utf-8',qaPage('核对作品成员图、历史和返回','portrait-review.js'));
     if (portraitReview && url.pathname==='/__qa/portrait-targets') return send('application/json',JSON.stringify(portraitReview.works));
@@ -174,7 +175,7 @@ const server = http.createServer(async (req,res)=>{
     if(url.pathname==='/__qa/speed-targets') return send('application/json',JSON.stringify(speedTargets()));
     if(url.pathname==='/__qa/alternatives')return send('application/json',JSON.stringify(require('../fixtures/alternative-viewing.cjs')));
     if(url.pathname==='/__qa/mixed-media-routes') return send('application/json',JSON.stringify(require('../fixtures/mixed-media-routes.cjs')));
-    if(['/__qa/catalog-speed.js','/__qa/catalog-speed-targets.mjs','/__qa/group-interaction.js','/__qa/qa-journeys.mjs','/__qa/error-states.js'].includes(url.pathname)) {
+    if(['/__qa/catalog-speed.js','/__qa/catalog-speed-targets.mjs','/__qa/group-interaction.js','/__qa/qa-journeys.mjs','/__qa/artist-responsive.mjs','/__qa/error-states.js'].includes(url.pathname)) {
       res.setHeader('Cache-Control','no-store');
       return send('text/javascript; charset=utf-8',fs.readFileSync(path.join(__dirname,path.basename(url.pathname))));
     }

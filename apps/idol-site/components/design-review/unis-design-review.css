@@ -155,7 +155,7 @@
 
 @media(min-width:1800px){.unis-figma .uf-hero h1{font-size:200px}.unis-figma .uf-hero{margin-top:32px}.unis-figma .uf-hero-identity{padding-top:16px}}
 @media(min-width:700px) and (max-width:1199px){.unis-figma .uf-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;min-height:400px}.unis-figma .uf-hero-actions{margin-top:280px;padding-right:0}.unis-figma .uf-colour-dots{margin-top:22px}.unis-figma .uf-home-releases{grid-template-columns:32% minmax(0,1fr);gap:32px;min-height:0}.unis-figma .uf-release-heading h2{font-size:44px}.unis-figma .uf-library-button{max-width:100%;font-size:14px}.unis-figma .uf-featured-release{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.unis-figma .uf-featured-release h3{font-size:28px}.unis-figma .uf-featured-release p{font-size:13px}.unis-figma .uf-featured-release .uf-button{width:100%;font-size:14px}.unis-figma .uf-home-release-list{margin-top:18px}.unis-figma .uf-home-release-list .uf-release-row{grid-template-columns:72px minmax(0,1fr);gap:12px}.unis-figma .uf-home-release-list strong{font-size:16px}.unis-figma .uf-person,.unis-figma .uf-release-detail{grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:48px}.unis-figma .uf-person-copy h1{font-size:52px}.unis-figma .uf-person-copy h2{font-size:60px}.unis-figma .uf-release-detail h1{font-size:62px}.unis-figma .uf-title h1{font-size:58px}.unis-figma .uf-work-row{grid-template-columns:80px minmax(0,1fr) 220px}.unis-figma .uf-work-actions .uf-button{width:104px}}
-@media(max-width:699px){
+@media(width < 700px){
   .unis-figma{--uf-pad:20px;font-size:15px}
   .unis-figma .uf-header{height:64px;gap:8px}
   .unis-figma .uf-header .uf-logo{font-size:27px;min-width:88px}
@@ -262,22 +262,37 @@
 .unis-figma .uf-header{position:relative}
 .unis-figma .uf-header .uf-logo{position:absolute;left:0;top:12px;width:88px;height:44px;min-height:44px;padding:0}
 .unis-figma .uf-header .uf-nav{margin-left:auto}
-.unis-figma .uf-footer{position:relative}
-.unis-figma .uf-footer .uf-logo{position:absolute;left:0;top:20px;width:104px;height:44px;padding:0}
-.unis-figma .uf-footer>div{margin-left:auto}
+/* Reserve all three controls in flow. The shared footer stacks its links
+   on desktop and stretches their wrapper across the logo on mobile. */
+.unis-figma .uf-footer{
+  position:relative;
+  padding:20px 0 0;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.unis-figma .uf-footer .uf-logo{flex:0 0 104px;width:104px;height:44px;padding:0}
+.unis-figma .uf-footer>div{
+  width:auto;
+  max-width:100%;
+  margin-left:auto;
+  flex-direction:row;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
 .unis-figma .uf-hero h1{margin-top:0;line-height:0}
 .unis-figma .uf-hero-identity{padding-top:0}
 @media(min-width:1800px){.unis-figma .uf-native-wide{display:block}}
-@media(min-width:700px) and (max-width:1799px){.unis-figma .uf-native-desktop{display:block}}
-@media(min-width:390px) and (max-width:699px){.unis-figma .uf-native-phone{display:block}}
-@media(max-width:389px){.unis-figma .uf-native-narrow{display:block}}
-@media(max-width:699px){.unis-figma .uf-hero-identity>p{line-height:18px}.unis-figma .uf-hero-image{margin-top:13px}}
+@media(min-width:700px) and (width < 1800px){.unis-figma .uf-native-desktop{display:block}}
+@media(min-width:390px) and (width < 700px){.unis-figma .uf-native-phone{display:block}}
+@media(width < 390px){.unis-figma .uf-native-narrow{display:block}}
+@media(width < 700px){.unis-figma .uf-hero-identity>p{line-height:18px}.unis-figma .uf-hero-image{margin-top:13px}}
 
 .unis-figma .uf-colour-dots>img{display:block;flex:none;max-width:none;max-height:none}
 .unis-figma .uf-native-pending{display:block;max-width:100%;padding:16px;background:var(--uf-pale);color:var(--uf-muted);font:400 14px/1.5 UNISBody,sans-serif;white-space:normal}
 
 /* Local implementation corrects the reported native 320 teaser overlap: one flow paragraph, no split orphan. */
-@media(max-width:699px){.unis-figma .uf-timeline-teaser h2{line-height:22px}}
+@media(width < 700px){.unis-figma .uf-timeline-teaser h2{line-height:22px}}
 
 /* The accepted Bugs image is a 200px preview, never an upscaled or HD cover. */
 .unis-figma .uf-preview-cover>img{max-width:200px;max-height:200px;margin:auto}
@@ -323,7 +338,7 @@
 .unis-figma .uf-timeline .artist-timeline .at-list>li:not(:last-child)::after{display:none}
 .unis-figma .uf-timeline .artist-timeline .at-node{border:0;background:transparent url('/artist/unis/native-figma-20261019/663-793.svg') no-repeat center;box-shadow:none}
 .unis-figma .uf-timeline .artist-timeline .at-list>li:first-child .at-node{background:transparent url('/artist/unis/native-figma-20261019/663-790.svg') no-repeat center}
-@media(max-width:699px){
+@media(width < 700px){
   .unis-figma .uf-header-surface{height:64px}
   .unis-figma .uf-nav button:nth-child(2){min-width:48px!important;width:48px;padding:0}
   .unis-figma .uf-nav button:first-child{width:52px;padding:0}
@@ -353,7 +368,7 @@
   .unis-figma .uf-home-members .uf-title{height:60px;min-height:60px;align-items:flex-start}
   .unis-figma .uf-home-members .uf-title p{position:absolute;right:0;top:26px;margin:0;line-height:26px}
 }
-@media(max-width:699px){
+@media(width < 700px){
   .unis-figma .uf-featured-release{grid-template-columns:120px minmax(0,1fr);gap:20px;margin-top:22.6px}
   .unis-figma .uf-featured-release>div{position:relative;min-height:120px}
   .unis-figma .uf-featured-release h3{position:absolute;left:0;top:6px;margin:0;font-size:26px;line-height:31px}
@@ -371,7 +386,7 @@
   .unis-figma .uf-home-members .uf-roster strong{margin-top:6px;line-height:29px}
   .unis-figma .uf-home-members .uf-roster small{margin-top:9px;line-height:17px}
 }
-@media(max-width:699px){
+@media(width < 700px){
   .unis-figma .uf-home-members{margin-top:32px}
   .unis-figma .uf-home-members .uf-roster{row-gap:12px}
   .unis-figma .uf-home-members .uf-roster>button{padding-bottom:14px}
@@ -398,7 +413,9 @@
 .unis-figma .uf-release-header {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid;padding-bottom:14px}
 .unis-figma .uf-release-header h2 {margin:0;font:700 clamp(34px,4vw,56px)/1.15 UNISDisplay,sans-serif}
 .unis-figma .uf-release-header .uf-library-button {width:auto;height:auto;min-height:44px;min-width:0;margin:0;background:none;border:0;color:white;cursor:pointer}
-.unis-figma .uf-home-releases .uf-featured-release {grid-column:1;grid-row:auto;display:grid;grid-template-columns:minmax(0,342px) minmax(0,1fr);gap:24px;align-items:start;margin:0}
+/* Preserve 136px for the title and action beside the cover, plus the 24px gap. */
+.unis-figma .uf-home-releases :is(button,a):focus-visible {outline-color:#fff890}
+.unis-figma .uf-home-releases .uf-featured-release {grid-column:1;grid-row:auto;display:grid;grid-template-columns:minmax(0,min(342px,calc(100% - 160px))) minmax(0,1fr);gap:24px;align-items:start;margin:0}
 .unis-figma .uf-featured-release>div {min-height:0}
 .unis-figma .uf-featured-release :is(h3,p,.uf-button) {position:static;color:inherit}
 .unis-figma .uf-featured-release h3 {font-size:clamp(26px,3vw,36px);margin:8px 0}
@@ -407,7 +424,7 @@
 .unis-figma .uf-home-release-list .uf-release-row {display:grid;grid-template-columns:76px minmax(0,1fr) 20px;align-items:center;min-height:0;gap:18px;background:transparent;border:0;color:white;padding:0}
 .unis-figma .uf-home-release-list .uf-release-copy {align-self:center;gap:4px;padding:0}
 .unis-figma .uf-home-release-list :is(time,.uf-release-arrow) {color:inherit;margin:0}
-@media(max-width:699px) {
+@media(width < 700px) {
   .unis-figma .uf-film-grid {grid-template-columns:1fr;gap:14px}
   .unis-figma .uf-film-grid > a {display:grid;grid-template-columns:min(42%,142px) minmax(0,1fr);align-items:center;min-height:100px}
   .unis-figma .uf-film-grid h3 {padding:8px 10px 8px 14px}

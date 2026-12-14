@@ -283,7 +283,10 @@ body:has(.genblue-bluecut){background:#f3f5f7}
 .genblue-bluecut .gb-button{display:flex;align-items:center;min-height:48px;width:280px;max-width:100%;padding:12px 20px;border:1px solid var(--gb-blue);background:var(--gb-blue);color:#fff;font-weight:700;line-height:1.25;text-align:left;border-radius:0}
 .genblue-bluecut .gb-button.gb-quiet{background:#fff;color:var(--gb-blue)}
 .genblue-bluecut .gb-button.is-disabled{background:#dfe6f1;border-color:var(--gb-line);color:var(--gb-muted);cursor:not-allowed;text-decoration:none}
-.gb-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:32px;align-items:start}
+/* A fixed image must leave room for the adjacent copy. Keep controls
+   inside that column even when its width is below the normal 280px. */
+.gb-hero-type,.gb-member-bio,.gb-release-detail>div{grid-template-columns:minmax(0,1fr)}
+.gb-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(560px,55%));gap:32px;align-items:start}
 .gb-hero-type{display:grid;gap:24px;align-content:start}
 .genblue-bluecut .gb-hero h1{font:900 132px/.96 GenblueDisplay,sans-serif;letter-spacing:-.03em;color:var(--gb-blue)}
 .gb-hero h2{font-size:30px}
@@ -336,7 +339,7 @@ body:has(.genblue-bluecut){background:#f3f5f7}
 .gb-search-label{display:block;color:var(--gb-muted);margin-top:0;margin-bottom:16px}
 .genblue-bluecut input{display:block;background:#fff;border:1px solid transparent;border-radius:0;padding:16px;color:var(--gb-ink);font:inherit;font-size:16px;min-height:52px;width:100%}
 .gb-member-search{margin-bottom:32px}
-.gb-member-detail{margin-top:24px;display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:32px;align-items:start}
+.gb-member-detail{margin-top:24px;display:grid;grid-template-columns:minmax(0,min(720px,60%)) minmax(0,1fr);gap:32px;align-items:start}
 .gb-member-detail>img{aspect-ratio:900/506}
 .gb-member-bio{display:grid;gap:24px;font-size:16px}
 .gb-member-bio h2{font-size:20px;color:var(--gb-blue)}
@@ -356,7 +359,7 @@ body:has(.genblue-bluecut){background:#f3f5f7}
 .gb-queues{display:flex;gap:8px;flex-wrap:wrap}
 .gb-queues button{background:#fff;color:var(--gb-blue);border:1px solid var(--gb-line);min-height:44px;padding:8px 14px}
 .gb-queues button[aria-pressed='true']{background:var(--gb-blue);color:#fff;border-color:var(--gb-blue)}
-.gb-release-detail{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:32px;align-items:start;margin-top:0}
+.gb-release-detail{display:grid;grid-template-columns:minmax(0,min(560px,60%)) minmax(0,1fr);gap:32px;align-items:start;margin-top:0}
 .gb-release-detail>img{aspect-ratio:1}
 .gb-release-detail>div{display:grid;gap:24px}
 .gb-release-date{font:900 28px/.96 GenblueDisplay,sans-serif;color:var(--gb-blue)}
@@ -383,7 +386,7 @@ body:has(.genblue-bluecut){background:#f3f5f7}
 .gb-footer>p{margin-top:8px;font-size:14px}
 .gb-site-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;color:var(--gb-muted);font-size:12px;margin-top:24px}
 .gb-site-links a{min-height:32px;display:flex;align-items:center}
-@media(max-width:1050px) and (min-width:761px){.gb-main{padding:32px}.gb-hero{grid-template-columns:minmax(0,1fr) minmax(0,46%)}.genblue-bluecut .gb-hero h1{font-size:100px}.gb-release-focus{grid-template-columns:280px minmax(0,1fr)}.gb-member-detail{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.gb-member-names h3{font-size:24px}.gb-release-detail{grid-template-columns:1fr 1fr}.gb-page-heading h1{font-size:64px}}
+@media(max-width:1050px) and (width > 760px){.gb-main{padding:32px}.gb-hero{grid-template-columns:minmax(0,1fr) minmax(0,46%)}.genblue-bluecut .gb-hero h1{font-size:100px}.gb-release-focus{grid-template-columns:280px minmax(0,1fr)}.gb-member-detail{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.gb-member-names h3{font-size:24px}.gb-release-detail{grid-template-columns:1fr 1fr}.gb-page-heading h1{font-size:64px}}
 @media(max-width:760px){
   .genblue-bluecut{display:block;width:100%}.gb-main{padding:20px}.gb-navigation{padding:16px 20px;gap:12px}.genblue-bluecut .gb-brand{font-size:30px;flex-direction:row}.gb-navigation nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.gb-navigation nav a{font-size:14px;padding:11px 8px}
   .gb-hero{grid-template-columns:1fr;gap:32px}.genblue-bluecut .gb-hero h1{font-size:100px}.gb-hero h2{font-size:24px}.gb-hero>img{max-width:560px;margin-inline:auto}.gb-section{margin-top:32px}.gb-section>h2{font-size:30px}

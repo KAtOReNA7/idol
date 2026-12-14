@@ -60,7 +60,7 @@
 .xg-roster-card:hover .xg-roster-name strong { color: var(--xg-roster-accent); }
 .xg-directory-profile-original { display: block; }
 
-@media (max-width: 1024px) and (min-width: 761px) {
+@media (max-width: 1024px) and (width > 760px) {
   .xg-roster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 

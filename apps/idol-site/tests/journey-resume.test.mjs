@@ -8,6 +8,7 @@ import journeys from './fixtures/artist-journey-routes.cjs';
 import videos from './fixtures/alternative-viewing.cjs';
 import load from './helpers/public-artist-loader.cjs';
 import renderers from './helpers/timeline-production-renderers.cjs';
+import {homeTimingTarget, matchesSampleMv, speedSample} from './browser/catalog-speed-targets.mjs';
 import {journeyOptions, journeyPlan, localDestination, matchesImportedVideo, matchesScoreScope, ReceiptError, ResumeError, startJourney} from './browser/qa-journeys.mjs';
 
 const options = search => journeyOptions(new URLSearchParams(search));
@@ -26,6 +27,55 @@ function planFor(search, groups = inventory) {
   if (settings.inventoryMode === 'library') groups = groups.map(g => ({...g, routes:[]}));
   return journeyPlan(groups, settings, videos);
 }
+
+test('each timing target is a specific MV in the public group inventory',()=>{
+  const expected={
+    ive:['Y8JFxS1HlDo','rNGPgQB4Be8'],
+    adya:['v08zVNXb4is','v08zVNXb4is'],
+    cherrybullet:['85h-tVHNasg','85h-tVHNasg'],
+  };
+  assert.deepEqual(pages.registry.filter(g=>speedSample(g.slug)).map(g=>g.slug).sort(),Object.keys(expected).sort());
+  for(const [slug, videos] of Object.entries(expected)){
+    const group=pages.registry.find(g=>g.slug===slug);
+    const {works}=pages.artistCatalog(group);
+    const sample=speedSample(slug);
+    const targets=[sample.home, sample.works].map(id=>works.find(w=>w.id===id&&w.groupIds.includes(group.groupId)));
+    assert.deepEqual(targets.map(w=>new URL(w.url).searchParams.get('v')),videos);
+    if(slug==='cherrybullet')assert.equal(targets[1].stage.videoId,'qtf3k5V1Y5M');
+  }
+});
+
+test('UDTT fallback never counts as the native video control during regular runs',()=>{
+  const native={slug:'udtt',home:'[data-home-module="mv"] .ud-film-card'};
+  const choose=(s,g=native)=>homeTimingTarget(g,new URLSearchParams(s));
+  for (const s of ['', 'udtt=public', 'scope=all', 'scope=all&udtt=native']) {
+    assert.equal(choose(s),native);
+  }
+  const explicit='scope=all&udtt=public';
+  const alternative=choose(explicit);
+  assert.match(alternative.home,/UDTT 团体与作品/);
+  assert.equal(alternative.publicFallback,'rec28ldfRTrPxZ');
+  assert.equal(native.publicFallback,undefined);
+  const other={slug:'ifeye',home:'.work-card'};
+  assert.equal(choose(explicit,other),other);
+});
+
+test('do not time a stage, another cut or an old home link as the directory MV',()=>{
+  const origin='http://127.0.0.1:8873';
+  const home='/artists/cherrybullet';
+  const back=home+'?section=works';
+  const id=speedSample('cherrybullet').works;
+  const target='/?view=works&work='+id+'&returnTo='+encodeURIComponent(back);
+  const matches=href=>matchesSampleMv(href,origin,id,back);
+  assert.ok(matches(target));
+  assert.ok(matches(origin+target+'&video=mv'));
+  for(const href of [null, target+'&video=stage', target+'&video=mv&video=stage',
+    target+'&work='+id, target+'&returnTo='+home, target+'&part=2', target+'#stage',
+    target.replace(encodeURIComponent(back),home), target.replace(id,speedSample('ive').works),
+    'https://example.org'+target, target.replace('/?',home+'?')]){
+    assert.equal(matches(href),false,href);
+  }
+});
 
 test('the rated album audio and the read-only official MV cannot trade score scopes',()=>{
   const works=inventory.find(g=>g.slug==='everglow').works;

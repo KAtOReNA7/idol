@@ -107,14 +107,13 @@ const nativeHomeVideo = {
   izna: '.home-films .film[data-video-key*="-mv-"]',
   udtt: '[data-home-module="mv"] .ud-film-card',
 };
-const sampleWorks = {ive:'recvxyHuKMaCIP',adya:'rec28ldfRTrH9V',cherrybullet:'recvxyH5pza4kq'};
 function qaPage(title,runner) {
   return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>'+title+'</title><style>body{font:16px system-ui;margin:12px}iframe{display:block;border:0;margin-top:8px;height:820px}output{margin:1em}</style><h1>'+title+'</h1><button id="run" type="button">开始本批测试</button><output>等待开始</output><iframe title="按实际宽度浏览正式构建"></iframe><script type="module" src="/__qa/'+runner+'"></script></html>';
 }
 function speedTargets(){
   return registry.map(g=>({slug:g.slug,path:g.path||'/artists/'+g.slug,
     home:mediaOrder.get(g.slug)?.hero?.video||mediaOrder.get(g.slug)?.homeVideo||nativeHomeVideo[g.slug],
-    works:mediaOrder.get(g.slug)?.worksVideo,sampleWork:sampleWorks[g.slug]}));
+    works:mediaOrder.get(g.slug)?.worksVideo}));
 }
 function catalog(slug, omitCandidates, work) {
   const key = (omitCandidates ? 'display:' : 'full:') + (slug || work?.id || '');
@@ -175,7 +174,7 @@ const server = http.createServer(async (req,res)=>{
     if(url.pathname==='/__qa/speed-targets') return send('application/json',JSON.stringify(speedTargets()));
     if(url.pathname==='/__qa/alternatives')return send('application/json',JSON.stringify(require('../fixtures/alternative-viewing.cjs')));
     if(url.pathname==='/__qa/mixed-media-routes') return send('application/json',JSON.stringify(require('../fixtures/mixed-media-routes.cjs')));
-    if(['/__qa/catalog-speed.js','/__qa/group-interaction.js','/__qa/qa-journeys.mjs','/__qa/error-states.js'].includes(url.pathname)) {
+    if(['/__qa/catalog-speed.js','/__qa/catalog-speed-targets.mjs','/__qa/group-interaction.js','/__qa/qa-journeys.mjs','/__qa/error-states.js'].includes(url.pathname)) {
       res.setHeader('Cache-Control','no-store');
       return send('text/javascript; charset=utf-8',fs.readFileSync(path.join(__dirname,path.basename(url.pathname))));
     }

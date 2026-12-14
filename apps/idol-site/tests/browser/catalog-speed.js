@@ -1,4 +1,6 @@
 // Run inside the existing loopback QA page using the Codex browser. All interactions are read-only.
+import {homeTimingTarget, matchesSampleMv, speedSample} from './catalog-speed-targets.mjs';
+
 const frame = document.querySelector('iframe');
 const startButton = document.querySelector('#run');
 const status = document.querySelector('output');
@@ -8,7 +10,6 @@ frame.style.width = width + 'px';
 const trialCount = Math.min(5, Math.max(1, Number(params.get('trials')) || 1));
 const groupScope = params.get('scope') || 'sample';
 const run = (params.get('run') || 'local').slice(0,64);
-const publication = new Set(['ive','adya','cherrybullet']);
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 const round = n => Math.round(n * 10) / 10;
 
@@ -25,7 +26,7 @@ function groupRoot(doc) {
   return doc;
 }
 
-function firstAction(root, selector, work) {
+function firstAction(root, selector, work, returnTo) {
   if (!selector) return null;
   for (const card of root.querySelectorAll(selector)) {
     if (!visible(card)) continue;
@@ -33,7 +34,7 @@ function firstAction(root, selector, work) {
     for (const item of buttons) {
       if (!visible(item) || item.target === '_blank') continue;
       if (item.href && new URL(item.href).origin !== location.origin) continue;
-      if (work && (!item.href || new URL(item.href).searchParams.get('work') !== work)) continue;
+      if (work && !matchesSampleMv(item.href, location.origin, work, returnTo)) continue;
       return item;
     }
   }
@@ -85,6 +86,21 @@ async function measure(g,trial,scene,trigger,probe) {
   if (found.getBoundingClientRect) {
     result.targetTop=Math.round(found.getBoundingClientRect().top+app.scrollY);
     if (found.href) result.target=new URL(found.href).pathname+new URL(found.href).search;
+    if (groupScope==='all' && scene==='home') {
+      // Some native designs expose a button, not a URL. Keep enough public
+      // information to separate equivalent targets from changed actions.
+      const card=found.closest(g.home);
+      const image=card?.querySelector('img');
+      result.variant=g.publicFallback?'public-fallback':'home';
+      result.control={
+        tag:found.tagName,
+        key:card?.dataset.workKey || card?.dataset.videoKey || card?.dataset.mediaId ||
+          card?.dataset.workId || found.dataset.filmVideo || '',
+        label:(found.getAttribute('aria-label') || found.textContent || image?.alt || '').trim().replace(/\s+/g,' ').slice(0,170),
+        alt:image?.alt || '',
+        path:found.getAttribute('data-artist-work-href') || '',
+      };
+    }
   }
   // Resource Timing is populated when a request finishes. Keep this fixed observation window
   // independent from the already measured first-card time, including on links rendered by SSR.
@@ -105,12 +121,22 @@ async function visit(g,trial) {
   const path=g.path;
   const home=()=>frame.contentWindow.location.pathname===path && !frame.contentWindow.location.search;
   const old=frame.contentDocument;
-  const link=()=>firstAction(groupRoot(frame.contentDocument),g.home,g.sampleWork);
+  const sample=speedSample(g.slug);
+  const link=()=>{
+    const doc=frame.contentDocument;
+    if (g.publicFallback) {
+      const retry=doc.querySelector('[data-udtt-native-host] [role="status"] button');
+      if (!visible(retry) || retry.textContent.trim()!=='重新读取') return null;
+      const item=firstAction(doc,g.home,g.publicFallback,path);
+      return item?.textContent.trim()==='REALLY REALLY' ? item : null;
+    }
+    return firstAction(groupRoot(doc),g.home,sample?.home,path);
+  };
   let scene='home';
   try {
     const first=await measure(g,trial,scene,()=>{frame.src=path;},()=>frame.contentDocument!==old&&home()&&link());
     await writeRow(first.row);
-    if (!publication.has(g.slug) || groupScope==='all') return;
+    if (!sample || groupScope==='all') return;
     scene='detail';
     first.item.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
     await waitFor(()=>{
@@ -122,9 +148,9 @@ async function visit(g,trial) {
       return hit&&(hit===first.item||first.item.contains(hit));
     },'作品链接滚入视口后被遮挡');
     const detail=await measure(g,trial,scene,()=>first.item.click(),()=>{
-      if (new URL(frame.contentWindow.location.href).searchParams.get('work')!==g.sampleWork) return null;
+      if (!matchesSampleMv(frame.contentWindow.location.href,location.origin,sample.home,path)) return null;
       const detail=frame.contentDocument.querySelector('.detail[data-work-id]');
-      if (detail?.dataset.workId!==g.sampleWork) return null;
+      if (detail?.dataset.workId!==sample.home || !detail.querySelector('#mv-tab[aria-selected="true"]')) return null;
       return [...detail.querySelectorAll('#work-video-panel button')].find(button=>
         visible(button) && button.textContent.trim().startsWith('播放视频'));
     });
@@ -150,23 +176,20 @@ async function visit(g,trial) {
       }
     }
     if (!nav) throw Error('未找到团内作品导航');
-    // A pushState can change the URL before React replaces the old home grid.
-    // Only time a control from the directory that the visitor can actually use.
-    const oldCards=new Set(groupRoot(frame.contentDocument).querySelectorAll(g.works));
+    // pushState can finish before the cards change. Check the card's own
+    // return address as well, including when ADYA reuses its home article.
+    const directory=path+'?section=works';
     const works=await measure(g,trial,scene,()=>nav.click(),()=>{
       const url=new URL(frame.contentWindow.location.href);
-      if(url.pathname!==path||url.searchParams.get('section')!=='works')return null;
-      const control=firstAction(groupRoot(frame.contentDocument),g.works);
-      if(!control)return null;
-      const back=control.href&&new URL(control.href).searchParams.get('returnTo');
-      // ADYA reuses the home article, updating its destination in place.
-      if(back)return new URL(back,location.origin).searchParams.get('section')==='works'?control:null;
-      return oldCards.has(control.closest(g.works))?null:control;
+      if(url.pathname+url.search!==directory||url.hash)return null;
+      return firstAction(groupRoot(frame.contentDocument),g.works,sample.works,directory);
     });
     await writeRow(works.row);
   } catch (error) {
     await writeRow({slug:g.slug,kind:'catalog-speed',id:scene,trial,run,ok:false,
-      width:frame.contentDocument?.documentElement?.clientWidth,error:String(error.message)});
+      width:frame.contentDocument?.documentElement?.clientWidth,error:String(error.message),
+      page:frame.contentWindow.location.pathname+frame.contentWindow.location.search,
+      responseStatus:frame.contentWindow.performance.getEntriesByType('navigation')[0]?.responseStatus});
   }
 }
 
@@ -175,7 +198,8 @@ startButton.addEventListener('click',async()=>{
   try {
     const targets=await (await fetch('/__qa/speed-targets')).json();
     const selected=params.get('slug');
-    const groups=targets.filter(g=>selected?g.slug===selected:groupScope==='all'||publication.has(g.slug));
+    const groups=targets.filter(g=>selected?g.slug===selected:groupScope==='all'||speedSample(g.slug))
+      .map(g=>homeTimingTarget(g,params));
     if(!groups.length)throw Error('未找到待测团体');
     for(let trial=1;trial<=trialCount;trial++) {
       for(const group of groups) {

@@ -10,7 +10,25 @@ test('all catalog and editorial covers are exact original bytes, with unique vid
  for(const p of [...runtime.covers,...runtime.portraits]){const e=[...evidence.covers,...evidence.identityImages].find(e=>e.src===p.src&&(!p.memberId||e.memberId===p.memberId&&e.workId===p.workId));assert(e);const b=fs.readFileSync('public'+p.src);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),e.sha256);assert.equal(b.length,e.byteLength);assert.equal(p.width,e.width);assert.equal(p.height,e.height);assert.deepEqual(p.sourceCrop,e.sourceCrop);}
 });
 test('every current work cover uses its precise video; another work, video or stage does not inherit it',()=>{
- for(const p of runtime.covers.filter(p=>p.workId)){const poster=approvedVideoPoster(p.workId,p.videoId,'mv');assert.equal(poster.src,p.src);assert.equal(poster.fit,'cover');assert.equal(poster.label,p.label);assert.equal(approvedVideoPoster('wrong-work',p.videoId,'mv'),null);assert.equal(approvedVideoPoster(p.workId,'wrong-video','mv'),null);assert.equal(approvedVideoPoster(p.workId,null,'mv'),null);assert.notEqual(approvedVideoPoster(p.workId,p.videoId,'stage')?.src,p.src);const html=renderToStaticMarkup(React.createElement(WorkCoverImage,{work:{id:p.workId,url:'https://www.youtube.com/watch?v='+p.videoId,name:'Fixture'}}));assert(html.includes(p.src));assert.match(html,/object-fit:cover/);assert.doesNotMatch(html,/<iframe|i\.ytimg/);}
+ const hd=require('../data/mv-detail-covers.json');
+ for(const p of runtime.covers.filter(p=>p.workId)){
+  const poster=approvedVideoPoster(p.workId,p.videoId,'mv');
+  const replacement=hd.find(r=>r.workId===p.workId&&r.videoId===p.videoId);
+  assert.equal(poster.src,replacement?.src??p.src);
+  assert.equal(poster.fit,replacement||p.sourceCrop?'contain':'cover');
+  assert.equal(Boolean(poster.viewBox),Boolean(!replacement&&p.sourceCrop));
+  assert.equal(poster.label,p.label);
+  const card=approvedVideoPoster(p.workId,p.videoId,'mv','card');
+  assert.equal(card.src,p.src);
+  assert.equal(card.fit,'cover');
+  assert.equal(Boolean(card.viewBox),Boolean(p.sourceCrop));
+  assert.equal(approvedVideoPoster('wrong-work',p.videoId,'mv'),null);
+  assert.equal(approvedVideoPoster(p.workId,'wrong-video','mv'),null);
+  assert.equal(approvedVideoPoster(p.workId,null,'mv'),null);
+  assert.notEqual(approvedVideoPoster(p.workId,p.videoId,'stage')?.src,p.src);
+  const html=renderToStaticMarkup(React.createElement(WorkCoverImage,{work:{id:p.workId,url:'https://www.youtube.com/watch?v='+p.videoId,name:'Fixture'}}));
+  assert(html.includes(p.src));assert.match(html,/object-fit:cover/);assert.doesNotMatch(html,/<iframe|i\.ytimg|hd-covers-/);
+ }
 });
 test('MV identity pictures require exact work, member and video and never fabricate a missing picture',()=>{
  for(const p of runtime.portraits){const work={id:p.workId,url:'https://www.youtube.com/watch?v='+p.videoId};

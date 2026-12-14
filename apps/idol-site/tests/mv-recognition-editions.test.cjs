@@ -9,6 +9,62 @@ const {renderToStaticMarkup} = require('react-dom/server');
 const {MvIdentityPhoto, mvRecognitionEdition} = require('./helpers/image-dependency-loader.cjs').imageDependency('@/components/mv-identity-photo');
 const editions = require('../data/mv-recognition-editions.json');
 const media = require('../data/mv-public-media.json');
+
+// The review sheets name exact publisher posts and image IDs. The fixture freezes
+// pre-change relationships and approved card sizes, so no expectation is read
+// from the new edition registry or from files copied into public/.
+const december = require('./fixtures/mv-editions-20261214.json');
+function reviewSheet(file) {
+  const raw = fs.readFileSync(path.join(__dirname, '../../../docs/codex/evidence/20261214-portraits', file), 'utf8');
+  // These fixed sheets contain no quoted fields. Reject changed delimiters.
+  assert.doesNotMatch(raw, /"/);
+  const [header, ...rows] = raw.trim().split(/\r?\n/).map(line => line.split(','));
+  return rows.map(values => {
+    assert.equal(values.length, header.length, file);
+    return Object.fromEntries(header.map((key, index) => [key, values[index]]));
+  });
+}
+const originals = reviewSheet('portrait-review.csv');
+const additions = reviewSheet('outside-baseline.csv');
+const hannSecondSet = reviewSheet('hann-concept-2.csv');
+const promisePhotos = reviewSheet('promise-photos.csv');
+const reviewed = [...originals.filter(row => !['HANN (Alone)', 'Promise'].includes(row['作品'])), ...additions, ...hannSecondSet, ...promisePhotos];
+const releaseKey = row => [row.workId, row.videoId, row.memberId].join('/');
+const byIdentity = new Map(reviewed.map(row => [releaseKey(row), row]));
+const retainedOriginals = {
+  'rec28ldfRTrCnq/rec28ldbniBg3b': {
+    name: 'JiYeon', original: '/artist/mv-identity-batch-s-20261027/identities/triples-67ad85556f959a.jpg',
+    sourceUrl: 'https://x.com/triplescosmos/status/1846476176241328189', dimensions: [3000, 2021],
+  },
+  'rec28ldfRTrCnq/rec28ldbniBeQA': {
+    name: 'Xinyu', original: '/artist/mv-identity-batch-s-20261027/identities/triples-3d39fd1cc3e7b1.jpg',
+    sourceUrl: 'https://x.com/triplescosmos/status/1846204391533302142', dimensions: [3000, 2021],
+  },
+  'recvxyOz5XGYPC/recvxyICzHdvGf': {
+    name: 'SOOJIN', original: '/artist/mv-identity-batch-q-20261027/identities/i-dle-6a45c6877617dd.jpg',
+    sourceUrl: 'https://dbkpop.com/2020/06/29/gi-dle-2nd-japanese-mini-album-oh-my-god-teaser-photos-hq-hd/',
+    dimensions: [1440, 2048], label: '2020 日版《Oh my god》· 跨期认人照',
+  },
+};
+function approvedCards(work) {
+  return work.ratings.flatMap(({member, memberId, cardBytes: bytes}) => {
+    if (!bytes) return [];
+    const key = releaseKey({...work, memberId});
+    const row = byIdentity.get(key);
+    const retained = retainedOriginals[work.workId + '/' + memberId];
+    const name = retained?.name ?? row?.['成员'];
+    assert.equal(name, member, key);
+    const base = '/artist/recognition-editions/' + work.slug + '/' + work.prefix + '-';
+    return [{
+      memberId, name, bytes, row, retained,
+      preview: base + name.toLowerCase().replace(/[ :]/g, '-') + '.card.webp',
+      label: retained?.label ?? work.label,
+      original: retained?.original ?? row['官方原图URL'] ?? row['原图URL'],
+      sourceUrl: retained?.sourceUrl ?? row['官帖与图序'] ?? row['官帖与图序或核查入口'],
+    }];
+  });
+}
+
 const genieOriginal = (issue, file) =>
   `https://image.genie.co.kr/Y/IMAGE/IMG_MUZICAT/IV2/Genie_Magazine/${issue}/Mgz_Sub_IMG_${file}.jpg/dims/resize/Q_80,0`;
 const invincibleMembers = [
@@ -22,6 +78,11 @@ const invincibleMembers = [
   {memberId: 'rec28ldbniBdyR', name: 'yooyeon', number: 5, post: '1705960310119813391', mediaId: 'F6zHdqsaEAAfzcs'},
 ];
 const publisherSeries = {
+  ...Object.fromEntries(december.works.map(work => [work.series, {
+    label: work.label,
+    files: Object.fromEntries(approvedCards(work).map(card => [card.memberId, card.original])),
+    original: url => url,
+  }])),
   'triples-invincible-mujuk-202310': {
     label: 'MUJUK · 本次发行概念照',
     original: mediaId => `https://pbs.twimg.com/media/${mediaId}.jpg?name=orig`,
@@ -141,6 +202,7 @@ test('every display selection belongs to one existing work, video and member and
         assert.ok(publisher.files[memberId], memberId);
         assert.equal(p.original, publisher.original(publisher.files[memberId]));
         if (publisher.source) assert.equal(p.sourceUrl, publisher.source);
+        if (p.original.startsWith('/')) local.push(p.original);
       } else {
         local.push(p.original);
       }
@@ -200,14 +262,18 @@ test('Per shows the five credited Genie set photos and keeps each member’s ear
 });
 
 test('the same portrait is captioned for each release and historical members retain their own provenance', () => {
-  const portraits = editions['idle-i-feel'];
-  const release = portraits.works.find(work => work.label.includes('本次发行'));
-  const reference = portraits.works.find(work => work.label.includes('跨期'));
+  // Replay the old shared reference with the frozen pre-change bindings.
+  // Both songs now have separate campaigns in the active registry.
+  const before = december.former['everglow-pirate'];
+  const prior = components().createRecognitionSelector([{...editions['everglow-pirate'],works:before.retained}]);
+  const release = before.retained.find(work => work.label.includes('本次发行'));
+  const reference = before.retained.find(work => work.label.includes('跨期'));
   const memberId = release.memberIds.find(id => reference.memberIds.includes(id));
-  const photoFor = work => mvRecognitionEdition({...work, memberId});
+  const photoFor = work => prior({...work, memberId});
   assert.equal(photoFor(release).original, photoFor(reference).original);
   assert.equal(photoFor(release).label, release.label);
   assert.equal(photoFor(reference).label, reference.label);
+  assert.notEqual(mvRecognitionEdition({...reference,memberId}).original, photoFor(reference).original);
   const debut = editions['wooah-exclamation-202005'].works.find(work => work.memberIds.includes('recvxyICzHxcEJ'));
   const historical = mvRecognitionEdition({...debut, memberId: 'recvxyICzHxcEJ'});
   assert.match(historical.label, /EXCLAMATION/);
@@ -630,6 +696,278 @@ for (const [title, series, workId, videoId, memberCount] of reviewedReleases) {
         assert.ok(original.width >= preview.width && original.height >= preview.height, old.memberId);
       }
       assert.equal(mvRecognitionEdition({...old, videoId: 'differentMV'}), null);
+    }
+  });
+}
+
+const localFile = src => path.join(__dirname, '../public', src);
+const currentWork = entry => ({id: entry.workId, url: 'https://www.youtube.com/watch?v=' + entry.videoId});
+function renderedPhoto(work, memberId, label) {
+  return parse(renderToStaticMarkup(React.createElement(MvIdentityPhoto, {
+    work, memberId, label, profilePortrait: true, selectEdition: mvRecognitionEdition,
+  })));
+}
+
+test('December review covers 61 new sources, two existing Performante originals and one historical portrait', () => {
+  assert.equal(december.works.length, 11);
+  const cards = december.works.flatMap(work => approvedCards(work).map(card => ({...card, workId: work.workId, videoId: work.videoId})));
+  assert.equal(cards.length, 64);
+  for (const select of [releaseKey, card => card.preview, card => card.sourceUrl, card => card.original]) {
+    assert.equal(new Set(cards.map(select)).size, 64);
+  }
+  const publishers = cards.filter(card => !card.retained);
+  assert.equal(publishers.length, 61);
+  assert.deepEqual(new Set(publishers.map(releaseKey)), new Set(reviewed.filter(row => row['官方原图URL'] || row['原图URL']).map(releaseKey)));
+  assert.equal(byIdentity.size, reviewed.length);
+  for (const card of publishers) {
+    assert.match(card.original, /^https:\/\/pbs\.twimg\.com\/media\/[\w-]+\.jpg\?name=orig$/);
+    assert.match(card.sourceUrl, /^https:\/\/x\.com\/[\w]+\/status\/\d+\/photo\/[1-4]$/);
+    if (card.row['原底图路径']) {
+      const old = media.portraits.find(row => releaseKey(row) === releaseKey(card));
+      assert.equal(old.src, card.row['原底图路径']);
+      assert.equal(old.sourceUrl, card.row['原底图出处']);
+    }
+  }
+  const hann = publishers.filter(card => card.videoId === 'OKNXn2qCEws');
+  assert.equal(hann.length, 6);
+  for (const card of hann) {
+    const first = originals.find(row => releaseKey(row) === releaseKey(card));
+    assert.equal(first['成员'], card.name);
+    assert.notEqual(card.original, first['原图URL']);
+    assert.notEqual(card.sourceUrl, first['官帖与图序或核查入口']);
+    assert.ok(hannSecondSet.includes(card.row));
+    assert.equal(card.label, 'HANN · 第二套发行概念照');
+  }
+  const soojin = cards.find(card => card.videoId === 'U6DG3TBcV6s' && card.name === 'SOOJIN');
+  assert.equal(soojin.original, soojin.row['原底图路径']);
+  assert.equal(soojin.sourceUrl, soojin.row['原底图出处']);
+  assert.match(soojin.label, /2020 日版《Oh my god》.*跨期/);
+});
+
+function earlierPhoto(work, card, original) {
+  if (card.retained) return undefined;
+  if (additions.includes(card.row)) {
+    // Door / Kaede and Patbingsu / Haruna already had an older campaign image.
+    // Hit the Floor / Kaede had only the original frame.
+    if (work.videoId === 'aKyt6Ahxwss') return undefined;
+    return {
+      label: work.videoId === 'PqKZctzEW1o' ? '《ASSEMBLE24》概念照' : '2022 年 2 月概念照',
+      original: original.src, sourceUrl: original.sourceUrl,
+    };
+  }
+  const former = december.former[work.former];
+  return {label: work.previousLabel, original: former.portraits[card.memberId][1], sourceUrl: former.sourceUrl};
+}
+
+for (const work of december.works) {
+  test(work.title + ' uses the reviewed member, recording, post, full image, 480×640 card and original history', async () => {
+    const cards = approvedCards(work);
+    const edition = editions[work.series];
+    assert.ok(edition, work.series);
+    assert.equal(edition.label, work.label);
+    assert.equal(edition.works.length, 1);
+    const [binding] = edition.works;
+    assert.deepEqual([binding.workId, binding.videoId], [work.workId, work.videoId]);
+    const ids = cards.map(card => card.memberId).sort();
+    assert.deepEqual([...binding.memberIds].sort(), ids);
+    assert.deepEqual(Object.keys(edition.portraits).sort(), ids);
+    const other = december.works.find(entry => entry.workId !== work.workId);
+    const outsider = december.works.flatMap(entry => entry.ratings).find(row => !work.ratings.some(own => own.memberId === row.memberId));
+    for (const card of cards) {
+      const {memberId, name, preview, original, sourceUrl, label} = card;
+      const key = {workId: work.workId, videoId: work.videoId, memberId};
+      const native = media.portraits.find(row => releaseKey(row) === releaseKey(key));
+      const previousEdition = earlierPhoto(work, card, native);
+      const selected = mvRecognitionEdition(key);
+      assert.deepEqual(selected, {preview, original, sourceUrl, label, ...(previousEdition ? {previousEdition} : {})}, releaseKey(key));
+      for (const wrong of [{workId: other.workId}, {videoId: other.videoId}, {memberId: outsider.memberId}]) {
+        assert.equal(mvRecognitionEdition({...key, ...wrong}), null, name);
+      }
+      const teammate = cards.find(person => person.memberId !== memberId);
+      assert.equal(mvRecognitionEdition({...key, memberId: teammate.memberId}).original, teammate.original);
+      const bytes = fs.readFileSync(localFile(preview));
+      assert.equal(bytes.length, card.bytes, preview);
+      const image = await sharp(bytes).metadata();
+      assert.deepEqual([image.format, image.width, image.height], ['webp', 480, 640], preview);
+      if (card.retained) {
+        assert.deepEqual([original, sourceUrl], [native.src, native.sourceUrl], name);
+        const local = await sharp(localFile(original)).metadata();
+        assert.deepEqual([local.width, local.height], card.retained.dimensions);
+      }
+      const tree = renderedPhoto(currentWork(work), memberId, name);
+      assert.equal(tree.querySelector('.mv-identity-frame img').getAttribute('src'), preview);
+      assert.equal(tree.querySelector('a[data-original-photo]').getAttribute('href'), original);
+      assert.equal(tree.querySelector('figcaption').firstChild.text, label);
+      assert.equal(tree.querySelector('figcaption a').getAttribute('href'), sourceUrl);
+      assert.equal(tree.querySelectorAll('img').length, 1, 'Only the approved card loads initially');
+      const history = previousEdition ? [previousEdition] : [];
+      if (native.src !== original && native.src !== previousEdition?.original) {
+        history.push({label: '原作品图', original: native.src, sourceUrl: native.sourceUrl});
+      }
+      for (const entry of history) assert.ok(fs.existsSync(localFile(entry.original)), entry.original);
+      const links = tree.querySelectorAll('.mv-identity-history');
+      assert.deepEqual(links.map(item => item.querySelector('button').text), history.map(entry => '查看' + entry.label), name);
+      assert.deepEqual(links.map(item => item.querySelector('a').getAttribute('href')), history.map(entry => entry.sourceUrl), name);
+    }
+  });
+}
+
+test('shared editions retain the other 20 recordings plus Pirate and the six prior Promise references', () => {
+  let retained = 0;
+  for (const [series, before] of Object.entries(december.former)) {
+    if (series === 'triples-official-profile') {
+      assert.equal(editions[series], undefined);
+      continue;
+    }
+    const current = editions[series];
+    assert.equal(current.label, before.label);
+    const kept = before.retained.filter(item => item.workId !== 'recvxyH5pz6LHw');
+    assert.deepEqual(current.works, kept, series);
+    for (const [memberId, [preview, original]] of Object.entries(before.portraits)) {
+      assert.deepEqual(current.portraits[memberId], {preview, original, sourceUrl: before.sourceUrl}, series + '/' + memberId);
+    }
+    for (const binding of kept) {
+      retained++;
+      for (const memberId of binding.memberIds) {
+        const [preview, original] = before.portraits[memberId];
+        assert.deepEqual(mvRecognitionEdition({...binding, memberId}), {
+          preview, original, sourceUrl: before.sourceUrl, label: binding.label ?? before.label,
+        });
+      }
+    }
+  }
+  assert.equal(retained, 21);
+  const promise = originals.filter(row => row['作品'] === 'Promise');
+  assert.equal(promise.length, 6);
+  assert.equal(promisePhotos.length,6);
+  for (const row of promise) {
+    const photo=mvRecognitionEdition(row);
+    const archive=december.former['everglow-pirate'];
+    const member=promisePhotos.find(r=>r.memberId===row.memberId);
+    assert.equal(photo.label,'Promise · 同期认人照');
+    assert.equal(photo.original,member['官方原图URL']);
+    assert.equal(photo.sourceUrl,member['官帖与图序']);
+    assert.equal(photo.previousEdition.original,archive.portraits[row.memberId][1]);
+    assert.equal(photo.previousEdition.sourceUrl,archive.sourceUrl);
+  }
+});
+
+// Use the same React context in both the artist wrapper and the public photo.
+let renderer;
+function components() {
+  if (renderer) return renderer;
+  const build = require('esbuild').buildSync({
+    stdin: {contents: [
+      "export {WorkDetail} from './components/catalog/work-detail';",
+      "export {MemberDetail} from './components/catalog/member-detail';",
+      "export {PublicAccessProvider} from './components/public-access';",
+      "export {ArtistRecognition} from './components/artist-recognition';",
+      "export {MemberWorkIdentityPhoto} from './components/member-work-identity-photo';",
+      "export {artistRecognitionEditions} from './lib/idol/artist-recognition-editions';",
+      "export {createRecognitionSelector} from './lib/idol/recognition-edition-lookup';",
+    ].join('\n'), resolveDir: path.resolve(__dirname, '..')},
+    write: false, bundle: true, platform: 'node', format: 'cjs', jsx: 'automatic',
+    external: ['react', 'react/*', 'react-dom', 'react-dom/*'], loader: {'.css': 'empty'},
+  });
+  const bundle = {exports: {}};
+  require('node:vm').compileFunction(build.outputFiles[0].text, ['module', 'exports', 'require'])(bundle, bundle.exports, require);
+  renderer = bundle.exports;
+  return renderer;
+}
+
+test('all 91 rating links stay on their original cards, including 27 members outside the 64 updates', () => {
+  const {tables} = require('../data/snapshot.json');
+  const load = require('./helpers/public-artist-loader.cjs');
+  const {F} = load('lib/idol/fields.ts');
+  const {asIds, asUrl, videoId} = load('lib/idol/values.ts');
+  // Only IDs, public names and relationships are read from the repository
+  // fixture. Every owner control and visitor page uses empty synthetic scores.
+  const {WorkDetail, PublicAccessProvider, MemberDetail} = components();
+  let total = 0, unchanged = 0;
+  for (const item of december.works) {
+    const [source] = tables.works.records.filter(record => record.recordId === item.workId);
+    assert.equal(videoId(asUrl(source.fields[F.works.url])), item.videoId);
+    const linked = tables.ratings.records.filter(row => asIds(row.fields[F.ratings.works]).includes(item.workId));
+    assert.deepEqual(linked.map(row => row.recordId), item.ratings.map(row => row.ratingId));
+    assert.deepEqual(asIds(source.fields[F.works.ratings]), linked.map(row => row.recordId));
+    const work = {...currentWork(item), song: item.title, name: item.title, groupIds: asIds(source.fields[F.works.groups]), score: null, stageScore: null};
+    const cards = approvedCards(item);
+    const ratings = linked.map((row, index) => {
+      const memberIds = asIds(row.fields[F.ratings.members]), workIds = asIds(row.fields[F.ratings.works]);
+      assert.deepEqual(memberIds, [item.ratings[index].memberId]);
+      assert.deepEqual(workIds, [work.id]);
+      return {id: row.recordId, memberIds, workIds, photo: null, score: null, stylingScore: null, note: '', memory: ''};
+    });
+    const members = item.ratings.map(({memberId: id, member: name}) => {
+      const record = tables.members.records.find(row => row.recordId === id);
+      assert.equal(record.fields[F.members.stageName], name);
+      return {id, name, stageName: name, groupIds: asIds(record.fields[F.members.groups]), photo: null};
+    });
+    const data = {mode: 'live', members, groups: [], works: [work], ratings};
+    const page = React.createElement(PublicAccessProvider, {canEdit: true}, React.createElement(WorkDetail, {work, data}));
+    const cast = parse(renderToStaticMarkup(page)).querySelectorAll('.cast-card');
+    assert.equal(cast.length, item.ratings.length, item.title);
+    for (const [index, node] of cast.entries()) {
+      const {ratingId: id, memberId} = item.ratings[index];
+      assert.equal(node.getAttribute('data-native-score-record'), id);
+      assert.equal(node.getAttribute('data-photo-member'), memberId);
+      const editor = node.querySelector('.mv-photo-score .editor-open, .mv-photo-score [data-score-record]');
+      assert.ok(editor, id);
+      if (editor.hasAttribute('data-score-record')) assert.equal(editor.getAttribute('data-score-record'), id);
+      const key = {workId: item.workId, videoId: item.videoId, memberId};
+      const original = media.portraits.find(row => releaseKey(row) === releaseKey(key));
+      const card = cards.find(row => row.memberId === memberId);
+      const expected = card?.preview ?? require('./helpers/image-dependency-loader.cjs').expectedPublicPortrait(original).src;
+      assert.equal(node.querySelector('.mv-identity-frame img').getAttribute('src'), expected, id);
+      assert.equal(node.querySelector('figcaption a').getAttribute('href'), card?.sourceUrl ?? original.sourceUrl);
+      const detail = React.createElement(PublicAccessProvider, {canEdit: false},
+        React.createElement(MemberDetail, {member: members[index], data}));
+      const profile = parse(renderToStaticMarkup(detail)).querySelector('.member-work-card');
+      assert.equal(profile.querySelector('[data-member-work-trigger]').getAttribute('data-member-work-trigger'), work.id);
+      assert.equal(profile.querySelector('.mv-identity-frame img').getAttribute('src'), expected, id);
+      assert.equal(profile.querySelector('figcaption a').getAttribute('href'), card?.sourceUrl ?? original.sourceUrl);
+      assert.equal(profile.querySelector('.editor-open'), null);
+      if (!card) {
+        assert.equal(mvRecognitionEdition(key), null, id);
+        assert.equal(node.querySelector('figcaption a').getAttribute('href'), original.sourceUrl);
+        unchanged++;
+      }
+      total++;
+    }
+  }
+  assert.deepEqual([total, unchanged], [91, 27]);
+});
+
+for (const slug of ['triples', 'purplekiss', 'idle', 'aespa', 'billlie', 'everglow']) {
+  test(slug + ' independently projects the reviewed series to public member portraits without other groups', () => {
+    const {ArtistRecognition, MemberWorkIdentityPhoto, artistRecognitionEditions, createRecognitionSelector} = components();
+    const select = createRecognitionSelector(artistRecognitionEditions(slug));
+    const unrelated = createRecognitionSelector(artistRecognitionEditions(slug==='everglow'?'aespa':'everglow'));
+    const group = december.works.filter(work => work.slug === slug);
+    for (const work of group) {
+      for (const card of approvedCards(work)) {
+        const {name, memberId, preview, original, sourceUrl, label} = card;
+        const key = {workId: work.workId, videoId: work.videoId, memberId};
+        const selected = select(key);
+        assert.deepEqual(selected, mvRecognitionEdition(key), releaseKey(key));
+        assert.equal(selected.original, original, name);
+        assert.equal(select({...key, videoId: 'zzzzzzzzzzz'}), null);
+        assert.equal(unrelated(key), null);
+        const frame = React.createElement(MemberWorkIdentityPhoto, {
+          work: currentWork(work), memberId, label: name, live: false, className: 'portrait',
+        });
+        const page = React.createElement(ArtistRecognition, {slug}, frame);
+        const tree = parse(renderToStaticMarkup(page));
+        const button = tree.querySelector('[data-member-work-identity]');
+        assert.equal(button.getAttribute('data-identity-source'), 'named-series');
+        assert.equal(button.getAttribute('aria-label'), '查看' + name + '的' + label + '原图');
+        assert.equal(button.querySelector('img').getAttribute('src'), preview);
+        assert.equal(tree.querySelector('[data-identity-caption] a').getAttribute('href'), sourceUrl);
+        const prior = media.portraits.find(row => releaseKey(row) === releaseKey(key));
+        const old = tree.querySelector('.member-work-photo-history');
+        if (card.retained) assert.equal(old, null);
+        else assert.equal(old.querySelector('a').getAttribute('href'), prior.sourceUrl);
+      }
     }
   });
 }

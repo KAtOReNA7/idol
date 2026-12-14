@@ -1,4 +1,5 @@
 import manifest from '../../data/mv-public-media.json';
+import previews from '../../data/mv-portrait-previews.json';
 import {videoId} from './values';
 import {publicCustomArtistText} from './custom-artist-copy';
 import type {Work} from './types';
@@ -12,10 +13,14 @@ const graduationCards = new Map([
  [graduationOriginals + '8a2f108b3959a8.jpg', 'hina'],
  [graduationOriginals + '1f0cd33d343abd.jpg', 'siyeon'],
 ]);
-/** Full-frame previews retain the original pixel coordinates for the approved 3:4 crop. */
-export function publicPortraitCard(src:string) {
+const fullFramePreviews:Record<string,string|number[]>=previews;
+/** Resolve only the thumbnail. Crops, sources, and the lightbox use original coordinates and URLs. */
+export function publicPortraitCard(src:string):{src:string;label?:string}|null {
  const member = graduationCards.get(src);
- return member ? {src:'/artist/recognition-editions/qwer/ceremony-graduation-'+member+'.card.webp', label:'CEREMONY · Graduation 概念照 · 认人参考'} : null;
+ if(member)return {src:'/artist/recognition-editions/qwer/ceremony-graduation-'+member+'.card.webp',label:'CEREMONY · Graduation 概念照 · 认人参考'};
+ if(!Object.hasOwn(fullFramePreviews,src))return null;
+ const target=fullFramePreviews[src];
+ return {src:typeof target==='string'?target:'/artist/portrait-previews/'+src.slice(src.lastIndexOf('/')+1)+'.webp'};
 }
 const portraits=new Map((manifest.portraits as MvPublicPortrait[]).map(row=>[[row.workId,row.videoId,row.memberId].join(':'),{...row,label:publicCustomArtistText(row.label)}]));
 export function publicMvPortrait(work:Pick<Work,'id'|'url'>,memberId:string){

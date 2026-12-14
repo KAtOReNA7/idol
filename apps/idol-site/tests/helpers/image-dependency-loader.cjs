@@ -16,6 +16,8 @@ const expectedPortraitLabel=label=>publishedLabels.get(label)??label;
 const graduationMembers={recvxAPQCFvKfO:'chodan',recvxAPQCFoCDX:'magenta',recvxAPQCFka3h:'hina',recvxAPQCFK2AL:'siyeon'};
 function expectedPublicPortrait(row){
  if(row.photoSetId==='qwer-ceremony-r-20261027')return {src:'/artist/recognition-editions/qwer/ceremony-graduation-'+graduationMembers[row.memberId]+'.card.webp',label:'CEREMONY · Graduation 概念照 · 认人参考'};
- return {src:row.src,label:expectedPortraitLabel(row.label)};
+ const target=require('../../data/mv-portrait-previews.json')[row.src];
+ const src=Array.isArray(target)?'/artist/portrait-previews/'+path.posix.basename(row.src)+'.webp':target??row.src;
+ return {src,label:expectedPortraitLabel(row.label)};
 }
 module.exports={imageDependency,expectedPublicPortrait};

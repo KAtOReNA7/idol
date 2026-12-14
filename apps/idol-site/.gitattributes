@@ -1,0 +1,61 @@
+# Keep the two text backups byte-identical to their original manifest on Windows.
+docs/three-group-hero-backup-20261016/**/*.bak text eol=lf
+
+# Byte-for-byte outputs of the runtime data and snapshot build checks.
+/data/runtime/billlie-figma-catalog.json text eol=lf
+/data/runtime/hearts2hearts-figma-assets.json text eol=lf
+/data/runtime/idle-design-public.json text eol=lf
+/data/runtime/member-careers/accepted-claims.json text eol=lf
+/data/runtime/member-careers/periods.json text eol=lf
+/data/runtime/member-careers/source-ids.json text eol=lf
+/data/runtime/member-careers/trusted-hashes.json text eol=lf
+/data/runtime/mv-public-covers.json text eol=lf
+/data/snapshot-fallback.generated.ts text eol=lf
+
+# The reviewed public career projection records the original research file's byte digest.
+/research/member-careers/data/canonical.json text eol=lf
+
+# Renderer sources checked by audit-udtt-private-build-assets.mjs.
+# Keep only the LF entries whose checkout bytes otherwise change on Windows.
+/components/design-review/udtt-private-review.tsx text eol=lf
+/components/design-review/udtt-review.tsx text eol=lf
+/data/artist-home-introductions.json text eol=lf
+/data/group-information-facts.json text eol=lf
+/data/group-statistics-completion-evidence.json text eol=lf
+/data/music-index-artwork.json text eol=lf
+/data/timeline-reported-records.json text eol=lf
+/data/udtt-video-posters.json text eol=lf
+/lib/idol/design-review/sol15-runtime/bridge.mjs text eol=lf
+/lib/idol/design-review/sol15-runtime/contract.js text eol=lf
+/lib/idol/design-review/sol15-runtime/groups/udtt/data.js text eol=lf
+/lib/idol/design-review/sol15-runtime/groups/udtt/index.js text eol=lf
+/lib/idol/design-review/sol15-runtime/groups/udtt/presentation.js text eol=lf
+/lib/idol/design-review/sol15-runtime/groups/udtt/reconciliation.js text eol=lf
+/lib/idol/design-review/sol15-runtime/groups/udtt/relations.mjs text eol=lf
+/lib/idol/design-review/sol15-runtime/host.d.mts text eol=lf
+/lib/idol/design-review/sol15-runtime/host.mjs text eol=lf
+/lib/idol/design-review/sol15-runtime/model.mjs text eol=lf
+/lib/idol/design-review/sol15-runtime/private-host.d.mts text eol=lf
+/lib/idol/design-review/sol15-runtime/private-host.mjs text eol=lf
+/lib/idol/design-review/sol15-runtime/private-images.mjs text eol=lf
+/lib/idol/design-review/sol15-runtime/private-model.mjs text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/apply-imagery.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/helpers.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/identity.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/imagery-manifest.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/imagery-targets.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/lifecycle.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/media-geometry.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/media-policy.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/media-viewer.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/reconcile.js text eol=lf
+/lib/idol/design-review/sol15-runtime/shared/router.js text eol=lf
+/lib/idol/editorial-asset-registry.ts text eol=lf
+/lib/idol/follower-count.mjs text eol=lf
+/lib/idol/group-information.mjs text eol=lf
+/lib/idol/udtt-native/host.d.mts text eol=lf
+/lib/idol/udtt-native/host.mjs text eol=lf
+/lib/idol/udtt-native/image-recovery.mjs text eol=lf
+/lib/idol/udtt-native/information-identity.mjs text eol=lf
+/lib/idol/udtt-native/model.mjs text eol=lf
+/lib/idol/udtt-native/presentation.mjs text eol=lf

@@ -36,7 +36,12 @@ export const projections={
  'member-careers/periods.json':projectMemberCareers,
  'hearts2hearts-figma-assets.json':data=>pick(data,['members','heroImage','releaseImages']),
  'billlie-figma-catalog.json':data=>({...data,
-  releases:data.releases.map(({projectReleaseId,externalCollectionIdentity,...display})=>display),
+  releases:data.releases.map(release=>{
+   const display={...release};
+   delete display.projectReleaseId;
+   delete display.externalCollectionIdentity;
+   return display;
+  }),
   works:data.works.map(work=>({id:work.id,
    mv:work.mv?pick(work.mv,['id','src']):work.mv,
    stage:work.stage?pick(work.stage,['id','src']):work.stage})),

@@ -3,7 +3,7 @@ import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 import {publishedPublicAsset} from "../lib/public-asset-delivery";
 
-export default {
+const sitesWorker = {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     const original=await publishedPublicAsset(request);
     if(original)return original;
@@ -29,3 +29,5 @@ export default {
     return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
   },
 };
+
+export default sitesWorker;

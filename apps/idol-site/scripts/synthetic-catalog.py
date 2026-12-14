@@ -30,7 +30,15 @@ for index, group in enumerate(load('HANDOFF/artist-registry51.json')):
     record('groups', index, gid, {'fld67LEUaG': group.get('name', group['slug']), 'fldhQc8PnX': [member], 'fldDrA68Gz': [w['recordId'] for w in works if gid in w['groupIds']]})
     record('members', index, member, {'fldkWtH5Dl': f'合成成员 {index}', 'fld6bhQOdO': [gid]})
 for index, work in enumerate(works):
-    mv = work['mv'] or ''
-    record('works', index, work['recordId'], {'fld7a3lnBc': work['name'], 'fld2wy1cqw': work['groupIds'], 'fld6ahf75U': work['song'], 'fldhBWXBZE': mv.get('url', '') if isinstance(mv, dict) else mv, 'fld3owwWZX': work['version']})
+    # Public video identity is required for version-specific display rules.
+    # Keep personal fields (including real ratings and notes) out of the fixture.
+    mv = work['mv'] if isinstance(work['mv'], dict) else {'url': work['mv'] or ''}
+    record('works', index, work['recordId'], {
+        'fld7a3lnBc': work['name'], 'fld2wy1cqw': work['groupIds'],
+        'fld6ahf75U': work['song'], 'fld3owwWZX': work['version'],
+        'fldhBWXBZE': mv.get('url', ''), 'fld1vZ4MUc': mv.get('videoType', ''),
+        'fld6nT26GF': mv.get('officialTitle', ''), 'fld566aFV0': mv.get('channel', ''),
+        'fldyhFRnND': mv.get('releaseDate', ''),
+    })
 with Path(sys.argv[1]).open('x', encoding='utf-8') as target:
     target.write(schema + '\n' + '\n'.join(row for row in db.iterdump() if row.startswith('INSERT INTO ')))

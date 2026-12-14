@@ -1,14 +1,8 @@
 // Run from apps/idol-site. Render the registered directories with the public
 // catalog and follow stage links. The result covers navigation, not decoding.
-const {parse} = require('next/dist/compiled/node-html-parser');
-const {artistCatalog, registry, renderArtist} = require('../tests/fixtures/current-artist-pages.cjs');
-const selectors = require('../tests/fixtures/artist-media-order.cjs');
-const {artistJourneys} = require('../tests/fixtures/artist-journey-routes.cjs');
-const {mountAstra} = require('../tests/helpers/timeline-production-renderers.cjs');
-const load = require('../tests/helpers/public-artist-loader.cjs');
 const site = 'https://site.invalid';
 const url = target => new URL(target, site);
-const player = link => link && url(link).pathname === '/' && url(link).searchParams.get('view') === 'works';
+const player = link => link && url(link).origin === site && url(link).pathname === '/' && url(link).searchParams.get('view') === 'works';
 const compact = value => value.replace(/\s+/g,' ').trim();
 const links = outer => outer.tagName === 'A' ? [outer] : outer.querySelectorAll('a[href]');
 const specific = {
@@ -18,7 +12,7 @@ const specific = {
   badvillain:'article.film[data-kind="stage"]',
 };
 
-function nativeStages(group, catalog) {
+function nativeStages(group, catalog, {parse,load,mountAstra}) {
   const {slug} = group;
   const {safeArtistReturn} = load('lib/idol/artist-navigation.ts');
   const {routeUrl} = load('lib/idol/journey.ts');
@@ -62,14 +56,43 @@ function nativeStages(group, catalog) {
   });
 }
 
-async function inspectDirectory(group) {
+// XG and aespa group shared recordings into a single stage card. Check the
+// primary stage target separately from every associated MV and return anchor.
+function expandedStages(group, owned, doc, load) {
+  const {directoryPerformances,directoryWork} = load('lib/idol/expanded-work-directory.ts');
+  const shows = directoryPerformances(owned.filter(work=>work.url).map(directoryWork),'');
+  const expected = new Map(shows.map(show=>[show.stage.key,show.works]));
+  const back = group.path + '?section=works&format=stage#';
+  function matches(link,id,stage) {
+    const href = link?.getAttribute('href');
+    if (!player(href) || link.getAttribute('data-directory-record-id') !== id) return false;
+    const query = url(href).searchParams;
+    return query.get('work') === id && query.get('video') === (stage ? 'stage' : null) &&
+      query.get('returnTo') === back + (stage ? 'stage-' : 'mv-') + id;
+  }
+  const rows = doc.querySelectorAll('.nx-directory-show').map(card=>{
+    const key = card.getAttribute('data-stage-source'), works = expected.get(key);
+    expected.delete(key);
+    const related = card.querySelectorAll('.nx-directory-related li a');
+    const valid = works && card.getAttribute('data-work-id') === works[0].id &&
+      matches(card.querySelector('.nx-directory-show-main'),works[0].id,true) &&
+      related.length === works.length && works.every((work,i)=>matches(related[i],work.id,false));
+    return {page:key,mode:valid?'directStage':'wrongTarget',related:related.length};
+  });
+  for (const key of expected.keys()) rows.push({page:key,mode:'wrongTarget'});
+  return rows;
+}
+
+async function inspectDirectory(group, tools) {
+  const {artistCatalog,renderArtist,artistJourneys,parse,selectors,load} = tools;
   const {slug} = group, catalog = artistCatalog(group);
   const filter = artistJourneys(slug).some(j => j.section === 'works' && j.format === 'stage');
-  if (['udtt','izna','ifeye'].includes(slug)) return {slug,filter,rows:nativeStages(group,catalog)};
+  if (['udtt','izna','ifeye'].includes(slug)) return {slug,filter,rows:nativeStages(group,catalog,tools)};
   const query = filter ? {section:'works',format:'stage'} : {section:'works'};
   const doc = parse(await renderArtist(group, query, catalog));
-  const cards = (doc.querySelector('main') || doc).querySelectorAll(specific[slug] || selectors.get(slug).worksVideo);
   const owned = catalog.works.filter(w => w.groupIds.includes(group.groupId) && !w.placeholder);
+  if (slug==='xg'||slug==='aespa') return {slug,filter,rows:expandedStages(group,owned,doc,load)};
+  const cards = (doc.querySelector('main') || doc).querySelectorAll(specific[slug] || selectors.get(slug).worksVideo);
   const rows = [];
   for (const card of cards) {
     const all = links(card);
@@ -82,7 +105,7 @@ async function inspectDirectory(group) {
         let key = card.getAttribute('data-artist-media');
         if (slug === 'ive') {
           const label = card.querySelector('button')?.getAttribute('aria-label');
-          key = require('../data/ive-soft-issue.json').media.find(f => f.kind === 'stage' && '查看' + f.title === label)?.id;
+          key = tools.ive.media.find(f => f.kind === 'stage' && '查看' + f.title === label)?.id;
         }
         if (!key) {rows.push({page:compact(card.text),mode:'wrongTarget'}); continue;}
         href = group.path + '?' + new URLSearchParams({section:'works',format:'stage',media:key});
@@ -119,12 +142,22 @@ async function inspectDirectory(group) {
 }
 
 async function main() {
+  const {default:{parse}} = await import('next/dist/compiled/node-html-parser/index.js');
+  const {artistCatalog,registry,renderArtist} = await import('../tests/fixtures/current-artist-pages.cjs');
+  const {default:selectors} = await import('../tests/fixtures/artist-media-order.cjs');
+  const {artistJourneys} = await import('../tests/fixtures/artist-journey-routes.cjs');
+  const {mountAstra} = await import('../tests/helpers/timeline-production-renderers.cjs');
+  const {default:load} = await import('../tests/helpers/public-artist-loader.cjs');
+  const {default:ive} = await import('../data/ive-soft-issue.json',{with:{type:'json'}});
+  const tools = {parse,artistCatalog,renderArtist,selectors,artistJourneys,mountAstra,load,ive};
   const groups = [];
   for (const group of registry) {
-    const {slug,filter,rows} = await inspectDirectory(group);
+    const {slug,filter,rows} = await inspectDirectory(group,tools);
     const counts = {};
     for (const row of rows) counts[row.mode] = (counts[row.mode] || 0) + 1;
+    const relatedWorks = rows.reduce((sum,row)=>sum+(row.related??0),0);
     groups.push({slug,stageFilter:filter,targets:rows.length,...counts,
+      ...(relatedWorks && {relatedWorks}),
       ...(rows.some(r => r.externalFirst) && {externalFirst:rows.filter(r => r.externalFirst).map(r => r.page)}),
       ...(counts.editorialStage && {editorialOnly:rows.filter(r => r.mode === 'editorialStage').map(r => r.page)}),
       ...(counts.wrongTarget && {wrong:rows.filter(r => r.mode === 'wrongTarget').map(r => r.page)})});

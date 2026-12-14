@@ -1,10 +1,11 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
-import hostingConfig from "./.openai/hosting.json";
+import hostingConfig from "./.openai/hosting.json" with { type: "json" };
 import { readExecutionProfile } from "./scripts/execution-profile.mjs";
-import { sites } from "./build/sites-vite-plugin";
+import { sites } from "./build/sites-vite-plugin.ts";
 import { connectorPreview } from "./build/connector-preview-plugin.mjs";
 import { groupInformationDisplay } from "./build/group-information-display.mjs";
+import { workCreditDisplay } from "./build/work-credit-display.mjs";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
   "00000000-0000-4000-8000-000000000000";
@@ -14,6 +15,13 @@ const { d1, r2 } = hostingConfig;
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
+
+// Collect the tree-shaken icons and small shared readers. Keep their dependencies
+// in Vinext's own framework chunks and leave route-specific data independent.
+const clientGroups = [
+  { name: "catalog-icons", test: /[\\/]lucide-react[\\/]/ },
+  { name: "catalog-shared", test: /[\\/]lib[\\/]idol[\\/](?:values|stage-source|catalog-read-deadline)\.ts$/ },
+].map(group => ({ ...group, minSize: 0, includeDependenciesRecursively: false }));
 
 const localBindingConfig = {
   main: "./build/sites-worker.ts",
@@ -49,11 +57,26 @@ export default defineConfig(async ({ command }) => {
   process.env.WRANGLER_REGISTRY_PATH ??= ".wrangler/dev-registry";
   process.env.MINIFLARE_REGISTRY_PATH ??= ".wrangler/registry";
 
+  // Only the opt-in GitHub verification build can omit immutable remote copies.
+  const ciAssets = !managedLinux && command === "build" &&
+    process.env.GITHUB_ACTIONS === "true" && process.env.CI === "true" &&
+    process.env.IDOL_CI_LOCAL_ASSETS_ONLY === "1"
+    ? (await import("./scripts/ci-asset-copy.mjs")).ciAssetCopy()
+    : null;
+
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
     build: { sourcemap: false },
+    environments: {
+      client: {
+        build: {
+          ...(ciAssets ? { copyPublicDir: false } : {}),
+          rolldownOptions: { output: { codeSplitting: { groups: clientGroups } } },
+        },
+      },
+    },
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }
@@ -63,10 +86,12 @@ export default defineConfig(async ({ command }) => {
         : {}),
     },
     plugins: [
+      ciAssets,
       vinext(),
       sites({ mockAuth: !managedLinux }),
       connectorPreview(),
       groupInformationDisplay(),
+      workCreditDisplay(),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,

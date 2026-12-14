@@ -1,5 +1,7 @@
 # Reviewed member-career research increment
 
+> 下文记录 `a3e3be4` 时的研究交付。后续工程已经接入这里的核对逻辑和公开履历数据。当前构建、校验和重建步骤见[成员公开履历](../../data/member-careers/README.md)。历史命令中的本机路径只用于说明当时的输入，接续开发不需要访问原私人导出。
+
 Local research deliverable on base `a3e3be4`. Nothing in this directory is imported by the app. No UI, API, database, storage, credentials, or deployment was changed.
 
 ## Contents

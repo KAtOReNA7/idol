@@ -1,93 +1,121 @@
+// Compare two anonymous local builds inside the same Codex browser. The loopback
+// server shapes response delivery; no Chromium/CDP network override is used.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import fs from 'node:fs';
-import {createRequire} from 'node:module';
-
-const require = createRequire(import.meta.url);
-const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-function localOrigin(value) {
-  const url = new URL(value);
-  if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw Error('Use two local synthetic previews.');
-  return url.origin;
+import {setTimeout as delay} from 'node:timers/promises';
+import host from '../tests/browser/qa-host.cjs';
+const {loopback,requireAnonymous,preview,appResponse,save,start}=host;
+const origins={before:loopback(process.argv[2]),after:loopback(process.argv[3])};
+assert.notEqual(origins.before,origins.after);
+const output=process.argv[4];
+async function catalog(origin,artist){
+  const url='/api/catalog?shape=display-v1'+(artist?'&artist='+artist:'');
+  const response=await preview(origin,url);
+  assert.equal(response.status,200);
+  const bytes=Buffer.from(await response.arrayBuffer());
+  const {groups,members,works,ratings,counts}=JSON.parse(bytes);
+  return {bytes:bytes.length,counts,stages:works.filter(work=>work.stage).length,
+    rowsSha256:createHash('sha256').update(JSON.stringify([groups,members,works,ratings])).digest('hex')};
 }
-const origins = {before: localOrigin(process.argv[2]), after: localOrigin(process.argv[3])};
-assert.notEqual(origins.before, origins.after);
-
-async function catalog(origin, artist) {
-  const url = new URL('/api/catalog?shape=display-v1', origin);
-  if (artist) url.searchParams.set('artist', artist);
-  const response = await fetch(url);
-  assert.equal(response.status, 200);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  const {groups, members, works, ratings, counts} = JSON.parse(bytes);
-  return {
-    bytes: bytes.length, counts, stages: works.filter(work => work.stage).length,
-    rowsSha256: createHash('sha256').update(JSON.stringify([groups, members, works, ratings])).digest('hex'),
-  };
+const contract={};
+for(const [name,origin] of Object.entries(origins)){
+  await requireAnonymous(origin);
+  contract[name]={all:await catalog(origin),ive:await catalog(origin,'ive')};
 }
-const contract = {};
-for (const [name, origin] of Object.entries(origins)) {
-  contract[name] = {all: await catalog(origin), ive: await catalog(origin, 'ive')};
-}
-assert.deepEqual(contract.before, contract.after, 'Both builds must serve the same synthetic catalog.');
-
-const conditions = {
-  samplesPerWidthAndBuild: 7, warmupPairsExcluded: 1, latencyMs: 25, downMbps: 20, upMbps: 10,
-  browserCache: 'fresh context per navigation', workerCache: 'warm', externalRequests: 'blocked',
-  metric: 'Milliseconds from navigation start until the first work title has text and non-zero layout height.',
+assert.deepEqual(contract.before,contract.after,'两版本需要相同的匿名目录和 IVE 子集');
+const conditions={
+  samplesPerWidthAndBuild:7,warmupPairsExcluded:1,latencyMs:25,downMbps:20,upMbps:null,
+  browserCache:'每项新建同宽内嵌页面，所有资源禁用 HTTP 缓存，共用浏览器会话',
+  workerCache:'预热后测量',externalRequests:'禁止外部请求',
+  network:'本机 GET 服务按响应体字节以共享速率串行发出，单请求额外等 25 ms。没有模拟上传带宽或浏览器协议栈。',
+  metric:'从导航开始到第一张作品卡片标题有文字且布局高度大于零所用的毫秒数。',
 };
-const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM_PATH});
-async function sample(origin, width) {
-  const context = await browser.newContext({viewport: {width, height: 900}});
-  try {
-    await context.route('**/*', route =>
-      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-    const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('Network.enable');
-    await cdp.send('Network.emulateNetworkConditions', {
-      offline: false, latency: conditions.latencyMs, downloadThroughput: 2500000, uploadThroughput: 1250000,
-    });
-    await page.addInitScript(() => {
-      const observer = new MutationObserver(() => {
-        const title = document.querySelector('.work-card h3');
-        if (!title?.textContent || title.getBoundingClientRect().height <= 0) return;
-        window.firstWorkTitleMs = performance.now();
-        observer.disconnect();
-      });
-      observer.observe(document, {subtree: true, childList: true});
-    });
-    await page.goto(new URL('/?view=works', origin).href, {waitUntil: 'commit'});
-    await page.waitForFunction(() => window.firstWorkTitleMs > 0);
-    assert.deepEqual(errors, []);
-    return await page.evaluate(() => window.firstWorkTitleMs);
-  } finally {
-    await context.close();
+const jobs=[];
+for(const width of [390,1440]){
+  for(let round=-1;round<conditions.samplesPerWidthAndBuild;round++){
+    const order=round%2===0?['before','after']:['after','before'];
+    for(const name of order)jobs.push({width,round,name});
   }
 }
 
-const measurements = [], median = {};
-try {
-  for (const width of [390, 1440]) {
-    for (let round = -1; round < conditions.samplesPerWidthAndBuild; round++) {
-      const order = round % 2 === 0 ? ['before', 'after'] : ['after', 'before'];
-      for (const name of order) {
-        const ms = await sample(origins[name], width);
-        if (round >= 0) measurements.push({name, width, round, ms});
-      }
-    }
-    median[width] = {};
-    for (const name of Object.keys(origins)) {
-      const values = measurements.filter(row => row.width === width && row.name === name).map(row => row.ms);
-      values.sort((a, b) => a - b);
-      median[width][name] = values[Math.floor(values.length / 2)];
-    }
-  }
-} finally {
-  await browser.close();
+function observeTitle(){
+  const observer=new MutationObserver(()=>{
+    const title=document.querySelector('.work-card h3');
+    if(!title?.textContent||title.getBoundingClientRect().height<=0)return;
+    window.firstWorkTitleMs=performance.now();
+    observer.disconnect();
+  });
+  observer.observe(document,{subtree:true,childList:true});
 }
-const result = {conditions, contract, measurements, median};
-if (process.argv[4]) fs.writeFileSync(process.argv[4], JSON.stringify(result, null, 2) + '\n');
-console.log(JSON.stringify(median, null, 2));
+async function measure({jobs},status,send){
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  for(const [index,job] of jobs.entries()){
+    const {width,name,round}=job;
+    status.textContent=[index+1,'/',jobs.length,name,width,round<0?'预热':'测量'].join(' ');
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=900;
+    frame.title='作品库 · '+name;
+    await send({begin:index});
+    frame.src='/?view=works';
+    document.querySelector('section').replaceChildren(frame);
+    const end=performance.now()+45000;
+    while(!frame.contentWindow.firstWorkTitleMs){
+      if(performance.now()>end)throw Error('未显示作品标题 · '+name);
+      await delay(35);
+    }
+    const win=frame.contentWindow;
+    const ms=win.firstWorkTitleMs;
+    const title=frame.contentDocument.querySelector('.work-card h3').textContent;
+    if(win.innerWidth!==width||win.qaErrors.length||!title)throw Error('首张卡片、宽度或运行状态异常');
+    await send({index,...job,ms,title});
+    frame.remove();
+  }
+  return await send({finish:true});
+}
+const result={status:'running',conditions,contract,measurements:[],median:{}};
+let active=null,next=0,nextResponse=0,title;
+await start({
+  title:'作品库两版本同条件测量',run:measure,config:{jobs},
+  receive(row){
+    if(row.status==='failed'){
+      result.status='failed';result.error=row.error;save(output,result);
+      console.error(row.error);return;
+    }
+    if(row.begin!==undefined){
+      assert.ok(!active&&row.begin===next&&jobs[next]);
+      active=jobs[next];nextResponse=0;return;
+    }
+    if(row.finish){
+      assert.equal(next,jobs.length);
+      for(const width of [390,1440]){
+        result.median[width]={};
+        for(const name of Object.keys(origins)){
+          const values=result.measurements.filter(r=>r.width===width&&r.name===name).map(r=>r.ms).sort((a,b)=>a-b);
+          assert.equal(values.length,conditions.samplesPerWidthAndBuild);
+          result.median[width][name]=values[Math.floor(values.length/2)];
+        }
+      }
+      result.status='passed';
+      save(output,result);
+      console.log(JSON.stringify(result.median));
+      return {status:'passed',measurements:result.measurements.length,median:result.median};
+    }
+    assert.ok(active&&row.index===next&&Object.keys(active).every(k=>row[k]===active[k]));
+    assert.ok(Number.isFinite(row.ms)&&row.ms>0&&row.title);
+    if(!title)title=row.title;
+    assert.equal(row.title,title,'两个版本的首支作品不同');
+    if(row.round>=0)result.measurements.push({...active,ms:row.ms});
+    active=null;next++;
+    save(output,result);console.log(next+'/'+jobs.length);
+  },
+  async route(context){
+    const job=active;
+    if(!job)return context.reply('等待下一项',undefined,409);
+    const {body,type,status}=await appResponse(origins[job.name],context,{observer:observeTitle});
+    if(active!==job||context.res.destroyed)return context.reply('已完成本项',undefined,409);
+    const now=performance.now();
+    nextResponse=Math.max(now+conditions.latencyMs,nextResponse)+body.length*8/(conditions.downMbps*1000);
+    await delay(Math.max(0,nextResponse-now));
+    context.reply(body,type,status);
+  },
+});

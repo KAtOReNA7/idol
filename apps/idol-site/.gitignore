@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.personal-insights-tests-*/
 /handoff/library-browser/browser-build/
 
 # next.js
@@ -44,6 +45,7 @@ next-env.d.ts
 !/build/connector-preview-plugin.mjs
 !/build/connector-preview-worker.mjs
 !/build/group-information-display.mjs
+!/build/work-credit-display.mjs
 !/build/sites-vite-plugin.LICENSE
 !/build/sites-vite-plugin.ts
 !/build/sites-worker.ts

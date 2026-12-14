@@ -6,13 +6,23 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {files: ["tests/**/*.cjs"], rules: {"@typescript-eslint/no-require-imports": "off"}},
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
-    "build/**",
     "next-env.d.ts",
+    "dist/**",
+    ".sites-runtime/**",
+    ".vinext/**",
+    ".wrangler/**",
+    // The personal insights runner emits a temporary ESM mirror alongside node_modules.
+    ".personal-insights-tests-*/",
+    "coverage/**",
+    "handoff/library-browser/browser-build/**",
+    // Next ignores build/ by default. This project keeps its Vite and Worker sources here.
+    "!build/",
+    "build/*",
+    "!build/*.mjs",
+    "!build/*.ts",
   ]),
   {
     files: ["components/ui/**/*.{ts,tsx}", "hooks/use-mobile.ts"],

@@ -1,4 +1,5 @@
 import {spawn, spawnSync} from 'node:child_process';
+import python from './python-command.cjs';
 import {mkdtempSync, existsSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,11 +16,12 @@ function run(command, args) {
 }
 const port = process.argv[2] ?? '8787';
 if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) throw Error('Expected a local port.');
-run(process.platform === 'win32' ? 'python' : 'python3', ['scripts/synthetic-catalog.py', sql]);
+run(python, ['scripts/synthetic-catalog.py', sql]);
 const wrangler = 'node_modules/wrangler/bin/wrangler.js';
 const local = ['--config', config, '--local', '--persist-to', directory];
 run(process.execPath, [wrangler, 'd1', 'execute', 'DB', ...local, '--file', sql]);
-console.log(`Synthetic preview http://127.0.0.1:${port} · ${directory}`);
+console.log(`本机隔离预览 http://localhost:${port} · ${directory}`);
+console.log('实播请使用 localhost。只读批测通过独立的 127.0.0.1 服务运行，批测页面会阻止外部媒体。');
 const worker = spawn(process.execPath, [wrangler, 'dev', ...local, '--ip', '127.0.0.1', '--port', port, '--inspector-port', '0'], {stdio:'inherit'});
 for (const signal of ['SIGINT','SIGTERM']) process.once(signal, () => worker.kill(signal));
 worker.once('error', error => {throw error;});

@@ -14,10 +14,17 @@ if (managedLinux && command === "build") {
   process.exit(result.status ?? 1);
 }
 
+// Portable builds use Vite directly. Keep the Vinext plugin in vite.config.ts
+// and let the Sites host pass its environment through the current process.
+const portableBuild = !managedLinux && command === "build";
+const useNativeConfig = portableBuild &&
+  !args.some(arg => arg === "--configLoader" || arg.startsWith("--configLoader="));
+
 // Import in this process so the preview owner retains its PID and signals.
-const cli = new URL(managedLinux
+const cli = new URL(managedLinux || portableBuild
   ? "../node_modules/vite/bin/vite.js"
   : "../node_modules/vinext/dist/cli.js", import.meta.url);
 process.argv = [process.execPath, fileURLToPath(cli), command,
+  ...(useNativeConfig ? ["--configLoader", "native"] : []),
   ...(!managedLinux && command === "dev" ? ["--port", "5173"] : []), ...args];
 await import(cli.href);

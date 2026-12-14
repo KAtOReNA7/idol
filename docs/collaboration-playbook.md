@@ -1,4 +1,6 @@
-# 跨会话派工与验收手册
+# 跨会话派工与验收手册（历史记录）
+
+以下是各次交接当时的原文。接手续做请用[当前状态](codex/STATUS.md)、[现行需求](codex/PRD.md)、[多机协作手册](codex/AGENTS-MULTI-MACHINE.md)和[舞台核对协议](codex/STAGE-OWNER-PREFLIGHT.md)。旧版本的待办、授权范围和工具可用性均按各段日期理解。
 
 ## 最新：CRUSH已采用，评分核对改为批量实时工具（2026-11-01，未部署）
 

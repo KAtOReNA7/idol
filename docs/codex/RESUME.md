@@ -1,7 +1,5 @@
-# 继续当前开发
+# 接续开发
 
-当前任务在 `codex/project-optimization-20261121`；先 fetch 并比较远端与本地改动，再接续该分支。GitHub 的 `main` 已快进到用户验收的 `0e77838a`，正式站为 v203。[首次运行](CODEX-FIRST-RUN.md) · [当前状态](STATUS.md)
+从[当前状态](STATUS.md)选择本次任务和对应记录。先核对本地未提交改动及远端差异，再按[开发路线图](PROJECT-AUDIT-AND-ROADMAP-20261121.md)继续尚未验收的部分。按日期命名的旧接续提示仅供追溯。
 
-本轮成果、测试和余项见[开发记录](worklogs/20261121-repository-and-routes.md)。内容研究直接读取[当前处置清单](evidence/20261121-repository-and-routes/content-disposition.json)。两个独有历史分支的恢复标签见[GitHub 回执](evidence/20261121-repository-and-routes/github-consolidation.json)。
-
-[此前逐批交接原文](https://github.com/KAtOReNA7/idol/blob/0e77838a88f9ff9b14fb67f803156534c7c651e1/docs/codex/RESUME.md)
+[首次运行](CODEX-FIRST-RUN.md) · [换机检查](NEXT-COMPUTER-HANDOFF.md) · [协作要求](../../AGENTS.md) · [工程说明](../../apps/idol-site/README.md)

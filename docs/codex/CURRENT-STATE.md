@@ -1,6 +1,8 @@
 # Codex 迁移状态快照（2026-10-22）
 
-## 最新执行决定：IZ*ONE Panorama 重设计 v8 待确认（2026-10-25）
+> **历史资料**　本页保留 2026 年 10 月的原有交接语境。接续开发请看[当前状态](STATUS.md)和[现行 PRD](PRD.md)。当时的分支、人员分工、启动顺序和等待项不再指导当前开发。
+
+## 当时的 IZ*ONE Panorama 重设计 v8 待确认记录（2026-10-25）
 
 用户明确否决 v6 奶油玫瑰/Bodoni 展册视觉。本轮依据 [Panorama 时期韩国官网存档](https://web.archive.org/web/20210103153505/http://iz-one.co.kr/)实际取得的 HTML、CSS、原字标、字体与具名原图重写黑银页面；[BLOOM*IZ 预告历史镜像](https://iz-one.co.kr/20191103/)和 [Melon 官方专题](https://www.melon.com/musicstory/inform.htm?mstorySeq=10961)为辅助参考。原存档浏览器停在 loading，不冒称完整原站加载成功；依据是实际读取的源码、资产及辅助页面。
 

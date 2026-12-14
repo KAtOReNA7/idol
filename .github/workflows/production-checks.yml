@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: production-checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 defaults:
   run:
     working-directory: apps/idol-site
@@ -17,33 +20,43 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
         working-directory: .
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: apps/idol-site/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+      - name: Report free space before install
+        shell: python
+        continue-on-error: true
+        run: &report_disk_space |
+          import os
+          import shutil
+
+          for label, location in (("workspace", "."), ("temp", os.environ["RUNNER_TEMP"])):
+              usage = shutil.disk_usage(location)
+              print(f"{label} free {usage.free:,} bytes ({usage.free / 2**30:.2f} GiB of {usage.total / 2**30:.2f} GiB)")
       - run: npm run install:ci
+      - name: Report free space before verify
+        shell: python
+        continue-on-error: true
+        run: *report_disk_space
       - run: npm run verify
-  full-suite:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: npm run install:ci
-      - run: npm run build
-      - run: python -m pip install -r scripts/archive/requirements.txt
-      - run: npm test
+        env:
+          IDOL_CI_LOCAL_ASSETS_ONLY: '1'
+      - name: Report free space after verify or failure
+        if: ${{ !cancelled() }}
+        shell: python
+        continue-on-error: true
+        run: *report_disk_space
+      - name: Run historical and current tests on the verified build
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install -r scripts/archive/requirements.txt
+          npm test

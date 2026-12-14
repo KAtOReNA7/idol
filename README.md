@@ -1,54 +1,20 @@
 # Idol Lens
 
-正式工程位于 `apps/idol-site/`。GitHub 的 `main` 保存用户验收版本，`codex/project-optimization-20261121` 承接后续开发。正式站为 v204，可通过标签 `site/v204` 定位发布代码。[当前状态](docs/codex/STATUS.md) · [运行与测试](apps/idol-site/README.md) · [开发路线图](docs/codex/PROJECT-AUDIT-AND-ROADMAP-20261121.md)
+[打开正式站](https://idol-lens-private.wuke40758.chatgpt.site) · [当前状态及最近实测](docs/codex/STATUS.md) · [本机运行](apps/idol-site/README.md)
 
-## 开发与交接
+Idol Lens 收录 51 个团体的成员、作品、舞台和时间轴。访客可以从团页或作品库按具体版本观看，所有者可记录个人评分、备注和观看状态。成员改名、跨团或退出后仍保留历史关联。
 
-- [从新电脑接续](docs/codex/NEXT-COMPUTER-HANDOFF.md) · [协作约定](AGENTS.md)
-- [本轮开发记录](docs/codex/worklogs/20261121-repository-and-routes.md) · [代码分支与恢复标签](docs/codex/evidence/20261121-repository-and-routes/github-consolidation.json)
-- [内容研究的逐项决定](docs/codex/evidence/20261121-repository-and-routes/content-disposition.json) · [原始审查](docs/codex/FEASIBILITY-REVIEW-20261101.md)
+## 从哪里开始
 
-## 历史文件的范围
+- 修改网页请进入 [`apps/idol-site/`](apps/idol-site/)。[正式工程说明](apps/idol-site/README.md)包括安装、生产构建、隔离预览和逐团检查。
+- 了解产品要求请看[现行 PRD](docs/codex/PRD.md)和[验收清单](docs/codex/ACCEPTANCE.md)。[开发路线图](docs/codex/PROJECT-AUDIT-AND-ROADMAP-20261121.md)按访客实际遇到的问题排优先级。
+- 换电脑或接手续做请先看[协作入口](AGENTS.md)、[当前状态](docs/codex/STATUS.md)及所列任务记录。[新电脑接续](docs/codex/NEXT-COMPUTER-HANDOFF.md) · [历史分支与恢复标签](docs/codex/evidence/20261121-repository-and-routes/github-consolidation.json)
+- GitHub 的 `main` 保留用户验收版。开发提交和线上部署分别记录。正式发布、私人写入及新私人资料的公开范围以当次授权为准。
 
-根 [`SOURCE-MANIFEST.json`](SOURCE-MANIFEST.json) 和 [`docs/FILE-MANIFEST.json`](docs/FILE-MANIFEST.json) 是旧 sandbox 的历史清单，不能作为当前整个仓库的完整索引。原生 v186 的唯一基线清单是 [`docs/codex/SOURCE-MANIFEST.json`](docs/codex/SOURCE-MANIFEST.json)，只覆盖 `apps/idol-site` 内指定的 3954 文件。候选各用自己的清单；不要把候选或历史证据当成已上线状态。
+## 目录和资料边界
 
-以下内容仅说明保留的根 sandbox；其中运行命令、合成数据和历史测试结论不适用于正式工程。两套工程保留各自依赖/锁，根 tsconfig 已排除 `apps/idol-site` 和 `handoffs/codex-20261022`，不建立 workspace 或混编。
+根目录的 Next.js 工程是早期独立沙盒，保留自己的依赖和锁文件。只需复验沙盒时，在根目录依次运行 `npm ci --ignore-scripts`、`npm run verify` 和 `npm run build`。交互预览用 `npm run dev`。这些命令只覆盖沙盒。[历史交接原文](https://github.com/KAtOReNA7/idol/blob/61180b5b7c9710b6d4ae79fa86f5304d05e86fe5/README.md)
 
----
+根 [SOURCE-MANIFEST.json](SOURCE-MANIFEST.json) 和 [docs/FILE-MANIFEST.json](docs/FILE-MANIFEST.json) 仅描述旧沙盒。[正式工程首次导入清单](docs/codex/SOURCE-MANIFEST.json)仅覆盖当时指定的 3,954 个文件。候选包各有独立清单，查当前源码用 Git，查线上版本用发布回执。
 
-# 历史根 Next sandbox（2026-10-15）
-
-Code-only mainline combining the reviewed core toolkit, duplicate-score fixes, and accepted UI integration. This repository is not the production deployment; publishing this source does not update the live site.
-
-## Run
-Node >=22.13. npm ci --ignore-scripts, npm run verify, npm run dev.
-
-This sandbox contains the six released artist page components and shared UI logic, not the full production backend. Its catalog route returns a clearly labelled synthetic fixture of six groups, twelve fictional members and eighteen fictional works; add typed synthetic fixtures for UI testing, never export real user scores or notes. Official image files are excluded and image references replaced with a neutral SVG. Public researched editorial facts remain in artist content JSON; they are historical data, not fresh verification.
-
-The /api/save route always returns HTTP 403; it never persists data. No production credentials, database snapshots, backup archives, management API, deployment workflow, or production write API are included. Do not deploy this sandbox over production. Work on independent branches and submit patches for integration into the maintained production source.
-
-Bundled webfonts are excluded; system font fallback is expected. Member birthday values are omitted from the sandbox. No credentials or production environment variables are required.
-
-## Member MV image preview
-
-Member MV cards share a 4:5 frame, display the complete image with `object-fit: contain`, and open an accessible lightbox with Escape, close-button and backdrop dismissal. The close button receives focus; closing restores focus and page scrolling. Mobile cards stack without horizontal overflow.
-
-The fixture has generated portrait (400×600), landscape (900×500), and missing-image cases. `/api/media` serves SVG drawings only for exact registered synthetic photo references; unknown records return 404. It performs no upstream image requests or production storage access. The fixture stays in snapshot mode and `/api/save` still returns 403.
-
-Original member-image validation: `npm run verify` (12 tests and typecheck), `npm run build`, and Playwright checks of the shared member page plus all six artist pages at desktop and mobile widths. Bundled fonts remain intentionally excluded as above; font and favicon 404s are baseline asset omissions, not image-interaction failures.
-
-## Integrated mainline (2026-10-15)
-
-- Core source: PR #1, 1a3b8629de688a9aca844eac309bfb5056c7f5be. All 70 core/tool tests are retained.
-- UI base: PR #2, b65bb8a666a03f8ea3044295cc4c7bc915efce1d.
-- Accepted UI patch: local source commit 3f0527bcd97a1138d0595543aec4bda1d925c08a, SHA-256 c59c2d26092187c9b25b1d02babaa1aa0d1a189b1df5c76eb8bca14450cd8a86. Adds home rotation stability, group filtering, library state restoration, independent player lifecycle, and member return focus.
-- Core conflict resolution: group-detail.ts and member-works.ts retain reviewed per-dimension duplicate-score resolution; all other accepted UI behavior is retained. Combined suite: 100 tests.
-- Historical execution arrangement (2026-10-15): direct dot development and cloud-only validation has been superseded by the Codex migration trial and shared GitHub worklogs. This paragraph does not restrict current Codex development.
-- Synthetic APIs are development-only: save is blocked (403), media is a closed synthetic registry, and no real ratings, photos, credentials, or production backend are included.
-- Source manifests exclude themselves to avoid circular hashes. Historical core-only documentation below is explicitly marked as historical.
-
-Duplicate stage-score follow-up: duplicate works aggregate stage scores only when every row has a valid binding to the same full video/clip source key. Cross-video, cross-clip, missing and invalid bindings remain unscored. Three regression tests cover permutations, zero/null and conflicts.
-
-## Cross-session collaboration / 跨会话协作
-
-Before preparing tasks for Sol, Astra or another session, read [AGENTS.md](AGENTS.md) and the [跨会话派工与验收手册](docs/collaboration-playbook.md). The playbook records the 2026-10-21 source-handoff, preview-environment, image-verification and Figma lessons, with a reusable task template and evidence gates. It does not grant permissions or turn this sandbox into production source.
+[资料研究的逐项决定](docs/codex/evidence/20261121-repository-and-routes/content-disposition.json) · [舞台导入和评分保护](docs/codex/STAGE-OWNER-PREFLIGHT.md)

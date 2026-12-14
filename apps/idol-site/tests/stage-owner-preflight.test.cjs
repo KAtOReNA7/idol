@@ -53,6 +53,51 @@ function envelope(fresh,edit=()=>{},editEnvelope=()=>{}){
  journalCheck:{complete:true,totalRows:fresh.journal.length,matches:fresh.journal.filter(r=>ids.includes(r.record_id))},stageVideos:Object.fromEntries(ids.map(id=>[id,fresh.siteMetadata.stageVideos[id]??null]))};edit(p);
  const bytes=Buffer.from(JSON.stringify(p)),e={formatVersion:'idol.stage-preflight-envelope.v1',byteLength:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),payloadBase64:bytes.toString('base64')};editEnvelope(e);return e;
 }
+function expectRejectedBatch(input,options,reason){
+ const result=merge(input,options);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,reason);
+ assert.equal(result.artifact,false);
+ assert.deepEqual(result.beforeFiles,result.afterFiles);
+}
+test('each owner input accepts up to five proposed targets even when the full export contains more',()=>{
+ const works=Array.from({length:6},(_,i)=>({recordId:i?'recBatch'+i:workId,song:'Fixture '+i}));
+ const items=works.map(({recordId},i)=>{
+  const videoId='testvideo0'+i,selected=base({videoId,url:'https://www.youtube.com/watch?v='+videoId});
+  return {recordId,status:'verified',selected,selectedVideoId:videoId,selectedSourceKey:videoId,
+   candidates:[selected],reason:'Synthetic reviewed source',checkedAt:selected.checkedAt};
+ });
+ const input={formatVersion:'idol.stage-evidence.v1',items};
+ const formats={
+  preflight:envelope,native:f=>f,
+  v2:f=>({...f,formatVersion:'idol.native-data-export.v2',personalMvRatings:[{id:'recSyntheticRating'}]}),
+  legacy:f=>({...f,source:'feishu',formatVersion:'idol.live-backup.v1'}),
+ };
+ for(const [format,transformExport] of Object.entries(formats)){
+  const options={additionalWorks:works.slice(1),transformExport};
+  for(const bad of [[],items,{}])expectRejectedBatch({...input,items:bad},options,/list of 1 to 5 items/);
+  // A scoped preflight must match exactly. Full exports can include unrelated works.
+  if(format==='preflight')options.additionalWorks=works.slice(1,5);
+  const five=items.slice(0,5),result=merge({...input,items:five},options);
+  assert.equal(result.status,0,result.stderr);
+  const summary=JSON.parse(result.stdout);
+  if(format==='legacy'){
+   // No separate journal supplied in this fixture, so no legacy binding may change.
+   assert.equal(summary.retainedExistingSources.length,5);
+   assert.deepEqual(result.videos,{});
+  }else{
+   assert.deepEqual(summary.sourceIds,five.map(item=>item.recordId));
+   for(const item of five)assert.equal(result.videos[item.recordId].videoId,item.selectedVideoId);
+  }
+ }
+});
+test('invalid evidence shapes and duplicate targets cannot alter existing sources or create evidence',()=>{
+ const input=batch(),item=input.items[0];
+ for(const invalid of [null,[],{...input,formatVersion:'other'}])expectRejectedBatch(invalid,{previous},/Invalid stage evidence format/);
+ for(const items of [undefined,null,'one'])expectRejectedBatch({...input,items},{previous},/list of 1 to 5 items/);
+ for(const invalid of [null,{}, {recordId:'bad'}])expectRejectedBatch({...input,items:[invalid]},{previous},/Invalid stage batch work ID/);
+ for(const transformExport of [f=>f,envelope])expectRejectedBatch({...input,items:[item,item]},{previous,transformExport},/Duplicate stage batch work ID/);
+});
 test('guarded importer accepts scoped owner evidence while retaining zero-score and all-status journal protection',()=>{
  const empty=merge(batch(),{previous,transformExport:envelope});assert.equal(empty.status,0,empty.stderr);assert.equal(empty.videos[workId].bilibili.page,2);
  for(const options of [{score:0},{score:9},{journal:[{record_id:workId,table_key:'works',status:'unknown'}]}]){const r=merge(batch(),{previous,...options,transformExport:envelope});assert.equal(r.status,0,r.stderr);assert.deepEqual(r.videos[workId],previous);}

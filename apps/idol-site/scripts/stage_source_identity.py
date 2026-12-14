@@ -44,7 +44,51 @@ def source_key(source):
     require_stage(re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id), 'Invalid YouTube identity')
     require_stage(source.get('bilibili') is None and source.get('xMedia') is None, 'YouTube identity cannot contain another platform media identity')
     clip = source.get('clip')
-    return video_id + (f"@{clip['startSeconds']}-{clip['endSeconds']}" if clip else '')
+    if clip is None:
+        return video_id
+    require_stage(isinstance(clip, dict), 'Invalid YouTube clip')
+    start, end = clip.get('startSeconds'), clip.get('endSeconds')
+    require_stage(type(start) is int and type(end) is int and 0 <= start < end <= 86400,
+                  'Invalid YouTube clip bounds')
+    # During normalization the verified duration may still be on the source row.
+    duration = clip.get('sourceDurationSeconds', source.get('fullVideoDurationSeconds'))
+    if duration is not None:
+        require_stage(type(duration) is int and end <= duration <= 86400, 'Invalid YouTube duration')
+    return f'{video_id}@{start}-{end}'
+
+
+def _youtube_seconds(value):
+    if re.fullmatch(r'[0-9]+', value):
+        return int(value)
+    duration = re.fullmatch(r'(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?', value)
+    require_stage(value and duration, 'Invalid YouTube time')
+    hours, minutes, seconds = (int(part or 0) for part in duration.groups())
+    return hours * 3600 + minutes * 60 + seconds
+
+
+def _check_youtube_url(parsed, query, source):
+    # Keep the same URL and clock rules as youtubeStageVideoId in stage-source.ts.
+    ids = query.get('v', [])
+    actual = None
+    if parsed.hostname == 'youtu.be' and not ids:
+        actual = parsed.path[1:]
+    elif parsed.hostname in ('youtube.com', 'www.youtube.com', 'm.youtube.com'):
+        if parsed.path in ('/watch', '/watch/') and len(ids) == 1:
+            actual = ids[0]
+        elif not ids:
+            match = re.fullmatch(r'/(?:shorts|embed)/([^/]+)/?', parsed.path)
+            actual = match[1] if match else None
+    require_stage(not parsed.fragment and actual == source['videoId'], 'YouTube URL/video ID mismatch')
+    starts = query.get('t', []) + query.get('start', []) + query.get('time_continue', [])
+    ends = query.get('end', [])
+    require_stage(len(starts) <= 1 and len(ends) <= 1, 'Ambiguous YouTube interval')
+    clip = source.get('clip')
+    if starts:
+        require_stage(_youtube_seconds(starts[0]) == (clip['startSeconds'] if clip else 0),
+                      'YouTube URL/clip start mismatch')
+    if ends:
+        require_stage(clip and _youtube_seconds(ends[0]) == clip['endSeconds'],
+                      'YouTube URL/clip end mismatch')
 
 
 def checked_identity(source):
@@ -65,9 +109,7 @@ def checked_identity(source):
             expected['cid'] = [source['bilibili']['cid']]
         require_stage(query == expected and not parsed.fragment, 'Bilibili URL must explicitly identify the exact page and CID')
     else:
-        host = parsed.hostname
-        actual = parsed.path[1:] if host == 'youtu.be' else query.get('v', [None])[0] if host in ('youtube.com', 'www.youtube.com', 'm.youtube.com') else None
-        require_stage(actual == source['videoId'] and len(query.get('v', [actual])) == 1, 'YouTube URL/video ID mismatch')
+        _check_youtube_url(parsed, query, source)
     return key
 
 

@@ -3,6 +3,25 @@ const root=path.resolve(__dirname,'..'),validator=path.join(root,'scripts/valida
 function run(edit){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'idol-stage-validate-'));try{fs.mkdirSync(path.join(tmp,'data/stages'),{recursive:true});for(const f of ['data/stage-videos.json','data/stages/inventory.json','data/stages/status.json','data/stages/selection-policy-baseline-20261028.json'])fs.copyFileSync(path.join(root,f),path.join(tmp,f));const videos=JSON.parse(fs.readFileSync(path.join(tmp,'data/stage-videos.json'))),status=JSON.parse(fs.readFileSync(path.join(tmp,'data/stages/status.json'))),baseline=JSON.parse(fs.readFileSync(path.join(tmp,'data/stages/selection-policy-baseline-20261028.json')));edit?.(videos,status,baseline);fs.writeFileSync(path.join(tmp,'data/stage-videos.json'),JSON.stringify(videos));fs.writeFileSync(path.join(tmp,'data/stages/status.json'),JSON.stringify(status));fs.writeFileSync(path.join(tmp,'data/stages/selection-policy-baseline-20261028.json'),JSON.stringify(baseline));return cp.spawnSync(process.execPath,[validator],{cwd:tmp,encoding:'utf8'});}finally{fs.rmSync(tmp,{recursive:true,force:true});}}
 const id='rec28ldfRTrArg';
 test('current stage catalog validates',()=>assert.equal(run().status,0));
+test('validator checks the YouTube source, clip and candidate URLs against the same identity',()=>{
+ for(const change of [
+  s=>s.url+='&v=OtherVideo1',
+  s=>s.url=s.url.replace('/watch?', '/embed/OtherVideo1?'),
+  s=>s.url=s.url.replace('t=1981s','t=1982s'),
+  s=>s.url+='&end=2200',
+ ]){
+  const r=run(v=>{
+   const s=v.recvxyHuKMEruy;
+   change(s);
+   s.candidates[0].url=s.url;
+  });
+  assert.notEqual(r.status,0);
+  assert.match(r.stderr,/URL\/video ID mismatch/);
+ }
+ const other=run(v=>v[id].candidates[1].url+='&v=OtherVideo1');
+ assert.notEqual(other.status,0);
+ assert.match(other.stderr,/malformed or duplicate candidate/);
+});
 test('validator rejects rounded likes masquerading as exact',()=>{const r=run(v=>v[id].likes.precision='rounded');assert.notEqual(r.status,0);assert.match(r.stderr,/nonexact likes/)});
 test('validator rejects future timestamps',()=>{const r=run(v=>v[id].checkedAt='2099-01-01T00:00:00Z');assert.notEqual(r.status,0);assert.match(r.stderr,/invalid source time/)});
 test('validator rejects original MV used as stage',()=>{const r=run(v=>{v[id].videoId='olDWm2veCrM';v[id].url='https://www.youtube.com/watch?v=olDWm2veCrM'});assert.notEqual(r.status,0);assert.match(r.stderr,/original MV/)});

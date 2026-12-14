@@ -1,45 +1,32 @@
-# Stage source maintenance
+# 舞台来源维护
 
-This directory is server-only editorial metadata, not a second score store. Original Feishu work IDs are immutable keys. Never update Feishu scores, notes, relations, schema or rows during source maintenance.
+维护时以[舞台保护与导入协议](../../../../docs/codex/STAGE-OWNER-PREFLIGHT.md)、[现行需求](../../../../docs/codex/PRD.md)和[正式工程运行说明](../../README.md)为准。来源按原作品 ID 关联。这里只改公开来源及研究记录，不改私人评分、备注、观看状态、作品关联或存储结构。
 
-- `inventory.json`: latest original work identity/version metadata, with no user scores or notes.
-- `status.json`: every inventoried record has a machine state and explicit reason. `pending`, `blocked`, `likes_unverified`, `not_found` and `version_mismatch` are not complete selections. `not_found` means the recorded search found no eligible source; it is not a claim no performance exists.
-- `evidence/`: immutable public-source research batches with URLs and observation time. No private user data belongs here.
-- `../stage-videos.json`: compiled, selected sources used by the player, keyed only by work record ID. Existing video IDs and score bindings are not silently replaced when popularity changes.
+## 先准备公开候选
 
-An accepted performance must match the original song and precise language/version/performer scope. New adoptions prioritize regular music-program stages, then documented official full-song practice-room versions. A same-group different song, official MV, relay dance or member fancam does not qualify. Produced performances, studio-live sessions and special/event stages remain separate research types unless explicitly approved. Practice footage does not establish live vocals. Existing alternate-version candidates can remain in evidence but must not win the original-version ranking.
+- `inventory.json` 保留原目录里的作品身份、版本及视频信息。对照当前作品核准团体、曲名、MV、具体语言和出镜范围。缺少可核对的标题和原视频时使用 `missing_song_identity`。仅 `group-placeholders.json` 核准的 9 个 ID 可按团体占位处理。新增身份、关系、个人值或 0 分都会触发重新判断，原记录和关联仍须保留。
+- `status.json` 记录每条作品的状态和原因。`pending`、`blocked`、`likes_unverified`、`not_found`、`version_mismatch` 都表示尚未选定合格来源。`not_found` 仅表示本次检索未命中。新检索没有结果时保留仍有效的来源。
+- `evidence/` 保存公开来源 URL、核对时间与证据。已提交批次保持原样，修正使用新批次。优先打歌节目，再核对官方完整练习室版本。另行获准的棚拍、特别节目及同曲后备须注明实际版本、阵容或节选。练习室画面不能证明现场演唱。不同歌曲、官方 MV、接力舞及个人直拍不得计作目标舞台。
+- 点赞保留原显示、精度与 UTC 观察时间。未知值留空。仅在已核合格、同口径候选中比较，整场或整帖点赞不能作为单曲最高赞。保留无法比较时的选择证据。
+- `../stage-videos.json` 存放选中来源和绑定。原收录本身就是合格的官方表演或练习视频时，保留 `reusesOriginalVideo:true` 并说明与 MV 栏为同一视频，不能算第二支视频。已批准的同曲后备按真实差异单独标明。
 
-Record raw like display, precision and checked-at UTC. Unknown likes are not zero. A highest-liked claim refers only to eligible, comparable, verified candidates in the documented search. Do not turn rounded counts into fake exact integers.
+## 再核对 owner 和导入
 
-`scoreBinding` is created only after a fresh owner-authenticated read confirms the original work stage score is empty. It remains fixed after scores appear. Nonempty legacy scores without a source binding stay labelled pending confirmation; never associate them silently with a newly selected video.
+从正式工程根目录执行，带空格的路径保留引号。以下示例使用 `python`，只装有 `python3` 的环境在导入和恢复时均用 `python3`。
 
-All untrusted source titles/reasons are rendered as text. Source URLs must use HTTPS; player video IDs must match a youtube.com/watch or youtu.be URL. Do not add remote fetch or arbitrary URL proxy endpoints.
+1. 完成候选核对、页面实现和测试后，将已批准的目标按每批 1–5 项准备成 `idol.stage-evidence.v1`。通过私人手帐的 `idol_stage_owner_preflight` 核对同一批作品 ID，使用真实 owner 鉴权。仅在仓库外保存工具返回的完整 `structuredContent`、私人导出和备份。研究材料只含公开字段。
+2. 核对目标舞台分为空、完整保存日志无目标记录、线上来源与本地前像一致。0 分是有效评分。已有分数、保存记录或证据不全时保留原绑定。原 BATTER UP 来源固定。已有分数但未绑定的记录仍待确认，不能按新视频解释旧分。
+3. 将 `python scripts/merge-stage-batch.py "已批准的公开批次.json" "仓库外的真实核对响应.json"` 中两个文件名替换为实际路径后运行。替换须在 300 秒内完成，新增须在 900 秒内完成。过期重新核对，禁止手改时间。核对工具不可用时按[协议](../../../../docs/codex/STAGE-OWNER-PREFLIGHT.md)处理整批备用导出。原生导出须包含作品字段、完整日志及线上舞台元数据，v2 还须保留独立的个人 MV 评分。公共目录和只读快照不能代替 owner 核对。
+4. 替换须有适用的节目、版本与选择依据，保留 `previousSources` 中的旧网址、标题、点赞、评分绑定、历史和变更时间。旧批次的一次性授权不延续。核对导入回执中的实际新增、替换和保留项目。失败后先检查文件事务和回执，必要时用 `python scripts/merge-stage-batch.py --recover` 恢复，再重新核对。
 
-## Bounded update sequence
-1. Read the latest authenticated work inventory; keep the raw export checkout-local under ignored `outputs/` and send researchers only public work fields. Missing song, official title and exact original MV ID is `missing_song_identity`, not a made-up song.
-2. Review and preserve public evidence with per-work language/version/performer matching. Keep failed attempts as explicit statuses; never remove a still-valid existing source just because a new search fails.
-3. Before binding any new selection, use a fresh authenticated read. If the existing stage score is not empty, leave `scoreBinding:null` and keep its old meaning unknown. Never change an existing source/binding without the owner's explicit version choice when a score exists.
-4. Run `node scripts/validate-stages.mjs`, repository tests and type/build checks. Check source reuse across distinct song identities. Publication uses the existing Site's official source workflow and preserves its actual current audience and environment revision (currently public with one owner, no external users or groups).
-5. Read back protected fields after publishing. Source metadata changes do not authorize any production score update. Mark unfinished coverage honestly; never call all records complete simply because they have a status.
+## 观看、评分和验证
 
-If the original work already contains an eligible official performance or documented practice video (not a music video), the highest verified candidate may be that same ID. Preserve it with `reusesOriginalVideo:true` and visibly state “原收录即表演版，与 MV 栏为同一视频”. Count it toward verified source coverage, but not as a newly added independent video. Keep any independently researched alternatives in evidence.
+所有来源使用 HTTPS，标题与原因按文本渲染。YouTube 网址须指向同一视频，带有起止时间时须与核准片段一致。完整视频沿用原视频 ID，片段附加 `@起点秒数-终点秒数`。B 站同时核对 BV、分 P 与 CID，X 核对原帖和视频序号。历史章节保留起止依据与独立整片时长，不能超出整片。章节变化不能静默改绑。评分草稿从第一次编辑起保留当时的来源键，保存时拒绝过时的视频和区间。
 
-During the initially authorized completion pass only, a newly introduced binding with a still-empty live stage score and no user save-journal entry may move to a newly verified strictly-higher-liked eligible source. This needs a fresh complete save-journal snapshot and live score preimage. Preserve `previousSources` including old URL/title/likes/binding and change time. The original BATTER UP binding is always frozen. Scored/saved sources remain unchanged and can expose a `higherCandidate` hint instead. An unreviewed local draft selection never published to the Site may be retired when the final evidence invalidates it; do not confuse that with deleting a published/user-scored binding.
+`supplements.json` 保留只读选项、相关演出线索与检索证据。可在站内观看的 YouTube 只读选项仍为 `view_only`，不生成评分绑定，也不自动顶替已选舞台。节目线索时间只用于定位。官方节选注明片长和短版，其他语言、阵容或录音差异明确标出。观众原拍须核对演出日期、具名表演者、范围及原始出处，不能凭脸推断。禁止代理任意网址或嵌入未核准的页面。
 
-Client drafts retain the source key active at their first score edit. A full video keeps its original video ID key; a chapter segment uses `videoId@startSeconds-endSeconds`. Updating catalog metadata does not silently rebind a dirty stage draft. The server rejects stale video IDs or chapter bounds before issuing any Feishu write. All these checks are best-effort against external native Feishu edits, which have no shared atomic transaction with a Site deployment; compare protected fields again after publication.
+在正式工程运行 `node scripts/validate-stages.mjs`、`node scripts/validate-supplements.mjs`、`npm run verify` 和 `npm test`。横查跨作品复用的节目与来源键。在 Codex 自带浏览器按[验收要求](../../../../AGENTS.md)静音短测，记录两次递增进度、实际解码尺寸、默认和最高档、选档是否外跳及可取得的码率。B 站禁用低清起播和降档。播放前核对作品 ID，沿用《BILLIONAIRE》既有结果，只有新故障反馈或换源时才针对变化复测。正式发布须有用户当次授权。发布后分别记录正式站结果与保护字段回读情况，不写入私人评分。
 
-## Supplement source metadata
-The optional `supplements.json` file only provides external viewing links and bounded search evidence. It never creates a score binding or falls back into the formal player. Official and audience-original identities are explicit. A nonofficial original must match the original work performer scope exactly, with named performers, event/date and original-source evidence; no identity is inferred from faces. Official excerpts require an explicit duration and short-version label.
+## 历史批次
 
-Only the nine corroborated IDs in group-placeholders.json may leave the named-work denominator; all source rows and relations remain exported. The classifier checks the known source fingerprint on every catalog projection and restores ordinary visibility for any new identity, relationship or user value, including zero.
-
-Validate with node scripts/validate-supplements.mjs plus the regular tests/type/build checks. Evidence files are public-source editorial data, while live exports and private preimages stay in ignored outputs/.
-
-## Historical concert chapters (not eligible for new adoptions)
-Formal chapter sources require explicit start/end evidence, a separately verified full-video duration, and end no later than that duration. Their score binding and save journal include the canonical source key, never just video ID. Embedded playback uses start/end; the YouTube external link can only jump to the start, so viewers must observe the displayed endpoint. Whole-video likes are labelled as such and cannot win a single-song ranking. Existing full-video legacy bindings remain compatible; changing an already selected chapter scope does not automatically rebind a source.
-
-## Current native storage and practice increment
-
-The source merger accepts original authenticated `idol.native-data-export.v1` exports from native storage and legacy `idol.live-backup.v1` exports from Feishu. Do not relabel the source, synthesize a fresh capture timestamp, or substitute the public catalog. Native exports must include the work-field schema, save journal and published stage metadata. The 15-minute preimage freshness and empty-score checks remain mandatory; zero is a real score. Local exports stay under ignored outputs/.
-
-The 2026-10-28 practice increment adds eleven sources after an authenticated owner export and leaves all 482 prior source objects and bindings unchanged. Completeness and version correspondence use documented official single-song publications; the public verification note explicitly discloses no full playback or independent audio comparison. Full evidence: `docs/codex/evidence/20261028-stage-fill/` at repository root. Do not rerun these batches.
+[2026 年 10 月 28 日练习室批次](../../../../docs/codex/evidence/20261028-stage-fill/)新增 11 条，保留当时 482 条来源及绑定。该批只核对官方发布资料，未完整播放或独立比对音频。沿用当时回执，不重跑。

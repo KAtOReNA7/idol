@@ -50,15 +50,53 @@ export function stageSourceKey(stage:StageVideo|null|undefined):string|null{
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||!Number.isSafeInteger(total)||total<=0||total>86400||end>total)return null;
  return `${stage.videoId}@${start}-${end}`;
 }
+function youtubeSeconds(value:string):number|null {
+ if(/^\d+$/.test(value))return Number(value);
+ const duration=value.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+ if(!duration||!value)return null;
+ return Number(duration[1]??0)*3600+Number(duration[2]??0)*60+Number(duration[3]??0);
+}
+
+// The original-source link, embedded clip and score must describe the same edit.
+// Share links may omit bounds. Any bounds they do declare must agree with the clip.
+export function youtubeStageVideoId(raw:string,clip?:StageVideo['clip']):string|null {
+ let url:URL;
+ try{url=new URL(raw);}catch{return null;}
+ if(url.protocol!=='https:'||url.username||url.password||url.port||url.hash)return null;
+ const params=url.searchParams;
+ const videoIds=params.getAll('v');
+ let id:string|undefined;
+ if(url.hostname==='youtu.be'){
+  if(videoIds.length)return null;
+  id=url.pathname.slice(1);
+ }else if(['youtube.com','www.youtube.com','m.youtube.com'].includes(url.hostname)){
+  if(/^\/watch\/?$/.test(url.pathname)){
+   if(videoIds.length!==1)return null;
+   id=videoIds[0];
+  }else{
+   if(videoIds.length)return null;
+   id=url.pathname.match(/^\/(?:shorts|embed)\/([^/]+)\/?$/)?.[1];
+  }
+ }
+ if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
+ const starts=[...params.getAll('t'),...params.getAll('start'),...params.getAll('time_continue')];
+ const ends=params.getAll('end');
+ if(starts.length>1||ends.length>1)return null;
+ if(starts.length&&youtubeSeconds(starts[0])!==(clip?.startSeconds??0))return null;
+ if(ends.length&&(!clip||youtubeSeconds(ends[0])!==clip.endSeconds))return null;
+ return id;
+}
+
 export function stageSourceMatchesUrl(stage:StageVideo):boolean{
  if(stage.platform==='x')return validXSource(stage);
  if(stage.platform==='bilibili')return validBilibiliSource(stage);
- try{const u=new URL(stage.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&(u.hostname==='youtu.be'?u.pathname.slice(1):['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)?u.searchParams.get('v')??u.pathname.match(/^\/(?:shorts|embed)\/([^/]+)/)?.[1]:null)===stage.videoId;}catch{return false;}
+ const id=youtubeStageVideoId(stage.url,stage.clip);
+ return !!id&&id===stage.videoId;
 }
 export function stageRequiresSourceKey(stage:StageVideo|null|undefined){return !!stage&&(!!stage.clip||stage.platform==='bilibili'||stage.platform==='x');}
 export function stageHasValidBinding(stage:StageVideo|null|undefined):boolean{
  const key=stageSourceKey(stage),b=stage?.scoreBinding;
- return !!key&&!!b&&b.videoId===stage?.videoId&&b.initialScore===null&&!!b.initializedAt&&Number.isFinite(Date.parse(b.initializedAt))&&(stageRequiresSourceKey(stage)?b.sourceKey===key:!b.sourceKey||b.sourceKey===key);
+ return !!key&&!!b&&stageSourceMatchesUrl(stage)&&b.videoId===stage.videoId&&b.initialScore===null&&!!b.initializedAt&&Number.isFinite(Date.parse(b.initializedAt))&&(stageRequiresSourceKey(stage)?b.sourceKey===key:!b.sourceKey||b.sourceKey===key);
 }
 export function stageMatchesAlternative(stage:StageVideo,a:StageAlternative){
  if(stage.clip||a.sourceId!==stage.videoId||a.platform!==(stage.platform??'youtube'))return false;
@@ -83,5 +121,11 @@ export function stageWatchUrl(stage:StageVideo){
   if(stage.clip)url.searchParams.set('t',String(stage.clip.startSeconds));
   return url.href;
  }
- const url=new URL(stage.url);if(stage.clip)url.searchParams.set('t',String(stage.clip.startSeconds));return url.href;
+ const url=new URL(stage.url);
+ if(stage.clip){
+  url.searchParams.delete('start');
+  url.searchParams.delete('time_continue');
+  url.searchParams.set('t',String(stage.clip.startSeconds));
+ }
+ return url.href;
 }

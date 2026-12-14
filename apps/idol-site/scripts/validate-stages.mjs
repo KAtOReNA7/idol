@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { stageSourceMatchesUrl, youtubeStageVideoId } from '../lib/idol/stage-source.ts';
 const root=process.cwd();
 const read=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));
 const inventory=read('data/stages/inventory.json');
@@ -39,12 +40,15 @@ const sameSongFallback=(s,id)=>{
  return !!f&&typeof f==='object'&&f.sameSong===true&&f.targetWorkId===id&&w?.groupIds.includes(f.groupId)&&typeof f.targetSong==='string'&&f.targetSong.trim().toLowerCase()===String(w.song??'').trim().toLowerCase()&&typeof f.performedSong==='string'&&!!f.performedSong.trim()&&typeof f.reason==='string'&&!!f.reason.trim()&&['full','excerpt'].includes(f.completeness)&&f.completeness===s.completeness&&['exact','different','unconfirmed'].includes(f.version)&&(f.completeness==='excerpt'||f.version!=='exact')&&['full_group','subunit','solo'].includes(f.performerScope)&&f.originalPerformerScope===f.performerScope&&Array.isArray(f.differences)&&f.differences.length>0&&f.differences.length<=8&&f.differences.every(x=>typeof x==='string'&&x.trim()&&x.length<=300)&&(f.version!=='unconfirmed'||f.differences.some(x=>x.includes('具体录音版本未核')))&&evidence(f.evidence)&&s.versionMatch!==true&&s.versionMatch!=='exact';
 };
 const documentedSelection=s=>['music_program','practice_room','produced_performance'].includes(s?.occasion)&&evidence(s.evidence)&&(s.camera===undefined||!!s.camera&&['fixed','moving','mixed'].includes(s.camera.mode)&&evidence(s.camera.evidence));
-const videoID=v=>{try{const u=new URL(v);if(u.protocol!=='https:')return null;const id=u.hostname==='youtu.be'?u.pathname.slice(1):['youtube.com','www.youtube.com'].includes(u.hostname)?u.searchParams.get('v'):null;return /^[\w-]{11}$/.test(id??'')?id:null}catch{return null}};
-const candidateKey=c=>{
+const candidateKey=(c, selected)=>{
  if(c.platform==='x')return sourceKey(c);
  if(c.platform==='bilibili')return sourceKey(c);
  if(c.platform!==undefined&&c.platform!=='youtube'||c.bilibili||c.xMedia!==undefined)return null;
- const id=videoID(c.url);return id&&(c.videoId===undefined||c.videoId===id)?id:null;
+ // Two historical YouTube candidates store bounds on the selected row only.
+ const isSelected=c.url===selected.url;
+ if(isSelected&&c.clip&&(c.clip.startSeconds!==selected.clip?.startSeconds||c.clip.endSeconds!==selected.clip?.endSeconds))return null;
+ const id=youtubeStageVideoId(c.url,c.clip??(isSelected?selected.clip:undefined));
+ return id&&(c.videoId===undefined||c.videoId===id)?id:null;
 };
 const claimsMaximum=s=>/点赞最高|最高赞|highest\s+likes|most\s+liked/i.test(s.selectionNote??'');
 if(ids.size!==inventory.works.length)fail('Duplicate work identity in inventory');
@@ -78,7 +82,7 @@ for(const [id,s] of Object.entries(videos)){
  }
  if(('sourceClass' in s||'platform' in s||'completeness' in s)&&(!sourceClasses.has(s.sourceClass)||!platforms.has(s.platform)||s.completeness!=='full'&&!songFallback)||s.scorePolicy==='view_only')fail(`${id}: ineligible source cannot become a formal player`);
  if(s.sourceClass!==undefined&&s.sourceClass!=='official'&&!evidence(s.sourceEvidence))fail(`${id}: third-party upload provenance evidence absent`);
- if(s.platform==='x'?!validXSource(s):s.platform==='bilibili'?!validBilibiliSource(s):videoID(s.url)!==s.videoId||!!s.bilibili||s.xMedia!==undefined)fail(`${id}: URL/video ID mismatch or invalid exact Bilibili CID/page identity or X post/video identity`);
+ if(s.platform==='x'?!validXSource(s):s.platform==='bilibili'?!validBilibiliSource(s):!stageSourceMatchesUrl(s)||!!s.bilibili||s.xMedia!==undefined)fail(`${id}: URL/video ID mismatch or invalid exact Bilibili CID/page identity or X post/video identity`);
  if(s.platform==='x'&&(s.likesScope!=='whole_post'||claimsMaximum(s)))fail(`${id}: X whole-post likes cannot claim per-video highest likes`);
  if(!s.title?.trim()||!s.channel?.trim()||!s.kind?.trim()||!s.typeNote?.trim())fail(`${id}: incomplete source description`);
  if(!utc(s.checkedAt))fail(`${id}: invalid source time`);
@@ -90,7 +94,16 @@ for(const [id,s] of Object.entries(videos)){
  if(s.likes?.metric!==undefined&&s.likes.metric!=='likes')fail(`${id}: non-like metric cannot be used as likes`);
  if(s.likes?.precision!=='exact'&&claimsMaximum(s))fail(`${id}: unknown or rounded likes cannot claim highest likes`);
  if(s.candidateCount!==s.candidates?.length||!s.candidateCount)fail(`${id}: candidate count mismatch`);
- const urls=new Set(),candidateKeys=new Set(),candidatePlatforms=new Set();for(const c of s.candidates??[]){const key=candidateKey(c);if(!key||urls.has(c.url)||c.platform==='bilibili'&&candidateKeys.has(key))fail(`${id}: malformed or duplicate candidate`);if(rejectedIds.has(videoID(c.url)))fail(`${id}: user-rejected exact source in runtime candidates`);urls.add(c.url);if(key)candidateKeys.add(key);candidatePlatforms.add(c.platform??'youtube');if(!c.title?.trim()||!c.kind?.trim()||!c.likesDisplay?.trim())fail(`${id}: candidate description absent`)}
+ const urls=new Set(),candidateKeys=new Set(),candidatePlatforms=new Set();
+ for(const c of s.candidates??[]){
+  const key=candidateKey(c,s);
+  if(!key||urls.has(c.url)||c.platform==='bilibili'&&candidateKeys.has(key))fail(`${id}: malformed or duplicate candidate`);
+  if(rejectedIds.has(key))fail(`${id}: user-rejected exact source in runtime candidates`);
+  urls.add(c.url);
+  if(key)candidateKeys.add(key);
+  candidatePlatforms.add(c.platform??'youtube');
+  if(!c.title?.trim()||!c.kind?.trim()||!c.likesDisplay?.trim())fail(`${id}: candidate description absent`);
+ }
  if(s.platform==='bilibili'?!candidateKeys.has(sourceKey(s)):!urls.has(s.url))fail(`${id}: selected source absent from evidence candidates`);
  if(candidatePlatforms.size>1&&claimsMaximum(s))fail(`${id}: cross-platform candidates cannot claim a direct highest-likes ranking`);
  if(s.clip){const c=s.clip;const key=sourceKey(s);if(!Number.isSafeInteger(c.startSeconds)||!Number.isSafeInteger(c.endSeconds)||c.startSeconds<0||c.endSeconds<=c.startSeconds||!Number.isSafeInteger(c.sourceDurationSeconds)||c.sourceDurationSeconds<=0||c.sourceDurationSeconds>86400||c.endSeconds>c.sourceDurationSeconds||!c.evidence?.note?.trim()||!c.evidence?.urls?.length||!c.evidence.urls.every(https))fail(`${id}: invalid clip boundaries or missing evidence`);if(s.likesScope!=='whole_video'||s.selectionNote?.includes('点赞最高'))fail(`${id}: concert likes misrepresented as single-song ranking`);if(s.scoreBinding&&s.scoreBinding.sourceKey!==key)fail(`${id}: clip score binding lacks exact source key`);}

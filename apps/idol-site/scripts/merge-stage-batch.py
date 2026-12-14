@@ -1,4 +1,4 @@
-"""Merge a reviewed public evidence batch. No network, Feishu write, or publication.
+"""Merge 1–5 reviewed public evidence items. No network, Feishu write, or publication.
 Usage: python3 scripts/merge-stage-batch.py EVIDENCE_JSON FRESH_PRIVATE_EXPORT_JSON
 Rated, saved or uncertain bindings are retained. Documented replacements require
 a fresh empty score, complete journal and exact published source preimage.
@@ -36,9 +36,25 @@ def shares_same_song_source_root(rid,source,other_id,other,inventory,sources):
  if current['performerScope']!=existing['performerScope']:return False
  if any(original.get(field) not in (None,current['performerScope']) for field in ('performerScope','originalPerformerScope')):return False
  return True
+def checked_batch_ids(batch):
+ # Full exports can contain the entire library. Limit the proposed changes,
+ # independently of the owner response and before reading any private input.
+ require_stage(isinstance(batch,dict) and batch.get('formatVersion')=='idol.stage-evidence.v1', 'Invalid stage evidence format')
+ items=batch.get('items')
+ require_stage(isinstance(items,list) and 1<=len(items)<=5, 'Stage batch requires a list of 1 to 5 items')
+ ids=set()
+ for item in items:
+  rid=item.get('recordId') if isinstance(item,dict) else None
+  require_stage(isinstance(rid,str) and re.fullmatch(r'rec[A-Za-z0-9]+',rid), 'Invalid stage batch work ID')
+  require_stage(rid not in ids, 'Duplicate stage batch work ID')
+  ids.add(rid)
+ return ids
+
 def merge(files):
  now=datetime.datetime.now(datetime.timezone.utc)
- batch=load(sys.argv[1]);fresh=load(sys.argv[2]);require_stage(batch['formatVersion']=='idol.stage-evidence.v1', "Invalid stage input for batch['formatVersion'] == 'idol.stage-evidence.v1'")
+ batch=load(sys.argv[1])
+ batch_ids=checked_batch_ids(batch)
+ fresh=load(sys.argv[2])
  if fresh.get('formatVersion')=='idol.stage-preflight-envelope.v1':
   # Transport checksum detects truncated/altered tool output, not a signature.
   # Only use the actual authenticated owner tool response, never a constructed one.
@@ -47,7 +63,7 @@ def merge(files):
   check=json.loads(raw)
   require_stage(check.get('formatVersion')=='idol.stage-owner-preflight.v1' and check.get('source')=='native' and check.get('complete') is True, 'Incomplete owner preflight')
   ids=check.get('workIds');require_stage(isinstance(ids,list) and 1<=len(ids)<=5 and all(isinstance(i,str) and re.fullmatch(r'rec[A-Za-z0-9]+',i) for i in ids) and len(set(ids))==len(ids), 'Invalid preflight target scope')
-  require_stage(set(ids)=={i['recordId'] for i in batch['items']}, 'Preflight must cover exactly this prepared batch')
+  require_stage(set(ids)==batch_ids, 'Preflight must cover exactly this prepared batch')
   rows=check.get('works');require_stage(isinstance(rows,list) and len(rows)==len(ids) and {r.get('recordId') for r in rows}==set(ids) and all(type(r.get('scoreEmpty')) is bool for r in rows), 'Incomplete preflight score checks')
   journal_check=check.get('journalCheck',{});matches=journal_check.get('matches')
   require_stage(journal_check.get('complete') is True and type(journal_check.get('totalRows')) is int and journal_check['totalRows']>=0 and isinstance(matches,list) and len(matches)<=journal_check['totalRows'], 'Incomplete journal scan')
@@ -97,10 +113,10 @@ def merge(files):
   require_stage(json.loads(existing)==artifact, 'Evidence batch names are immutable; use a new batch ID for a corrected/researched revision.')
  completed=files.completed(name,batch_hash)
  if completed is not None:return completed
- seen=set();added=[];held=[];changed=[];replaced=[];metadata_updated=[]
+ added=[];held=[];changed=[];replaced=[];metadata_updated=[]
  for item in batch['items']:
-  rid=item['recordId'];require_stage(rid in inv and rid in freshworks and rid not in seen, f'Unknown/duplicate/missing live record {rid}')
-  seen.add(rid);state='missing_song_identity' if item['status']=='insufficient_metadata' else item['status'];require_stage(state in allowed, f'Unrecognized status {state}')
+  rid=item['recordId'];require_stage(rid in inv and rid in freshworks, f'Unknown or missing live record {rid}')
+  state='missing_song_identity' if item['status']=='insufficient_metadata' else item['status'];require_stage(state in allowed, f'Unrecognized status {state}')
   previous=videos.get(rid)
   # A research status cannot retire an already adopted, unpublished local source.
   if rid=='rec28ldfRTrArg' or (previous and (state!='verified' or not item.get('selected'))):

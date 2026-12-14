@@ -1,4 +1,5 @@
 const test=require('node:test');
+const python = require('../scripts/python-command.cjs');
 const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
@@ -17,8 +18,8 @@ function reviewed(selected,candidates=[selected]){
  return {checkedAt:now,items:[{recordId:workId,status:'verified',selected,candidates,reason:'Synthetic reviewed evidence',checkedAt:now}]};
 }
 function temporary(fn){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'idol-stage-policy-'));try{return fn(tmp);}finally{fs.rmSync(tmp,{recursive:true,force:true});}}
-function check(override){return spawnSync('python',['-c','import sys,json;sys.path.insert(0,"scripts");from stage_selection_policy import checked_selection;checked_selection(json.load(sys.stdin))'],{cwd:root,env,input:JSON.stringify(candidate('abcdefghijk','practice_room',10,override)),encoding:'utf8'});}
-function normalize(batch){return temporary(tmp=>{const input=path.join(tmp,'reviewed.json');fs.writeFileSync(input,JSON.stringify(batch));return spawnSync('python',[path.join(root,'scripts/normalize-stage-patch.py'),input],{cwd:root,env,encoding:'utf8'});});}
+function check(override){return spawnSync(python,['-c','import sys,json;sys.path.insert(0,"scripts");from stage_selection_policy import checked_selection;checked_selection(json.load(sys.stdin))'],{cwd:root,env,input:JSON.stringify(candidate('abcdefghijk','practice_room',10,override)),encoding:'utf8'});}
+function normalize(batch){return temporary(tmp=>{const input=path.join(tmp,'reviewed.json');fs.writeFileSync(input,JSON.stringify(batch));return spawnSync(python,[path.join(root,'scripts/normalize-stage-patch.py'),input],{cwd:root,env,encoding:'utf8'});});}
 function normalized(batch){const r=normalize(batch);assert.equal(r.status,0,r.stderr);return JSON.parse(r.stdout);}
 function merge(batch,{previous,score=null,native=false,formatOverride,omitSchema=false,journalRows=[],publishedOverride,capturedAt=now,externalJournal=false}={}){return temporary(tmp=>{
  fs.mkdirSync(path.join(tmp,'scripts'),{recursive:true});fs.mkdirSync(path.join(tmp,'data/stages'),{recursive:true});
@@ -30,7 +31,7 @@ function merge(batch,{previous,score=null,native=false,formatOverride,omitSchema
  const before=fs.readFileSync(path.join(tmp,'data/stage-videos.json'),'utf8');
  write('batch.json',batch);write('fresh.json',{source:native?'native':'feishu',formatVersion:formatOverride??(native?'idol.native-data-export.v1':'idol.live-backup.v1'),capturedAt,tables:{works:{fields:omitSchema?[]:[{field_id:'fld641ausT'}],records:[{recordId:workId,fields:{fld641ausT:score}}]}},siteMetadata:{stageVideos:publishedOverride??(previous?{[workId]:previous}:{})},...(native?{journal:journalRows}:{})});
  if(externalJournal)write('journal.json',{complete:true,capturedAt,records:[]});
- const r=spawnSync('python',[path.join(tmp,'scripts/merge-stage-batch.py'),path.join(tmp,'batch.json'),path.join(tmp,'fresh.json'),...(externalJournal?[path.join(tmp,'journal.json')]:[])],{cwd:tmp,env,encoding:'utf8'});
+ const r=spawnSync(python,[path.join(tmp,'scripts/merge-stage-batch.py'),path.join(tmp,'batch.json'),path.join(tmp,'fresh.json'),...(externalJournal?[path.join(tmp,'journal.json')]:[])],{cwd:tmp,env,encoding:'utf8'});
  const after=fs.readFileSync(path.join(tmp,'data/stage-videos.json'),'utf8');const archived=path.join(tmp,'data/stages/evidence/batch.json');
  return {...r,before,after,videos:JSON.parse(after),artifact:fs.existsSync(archived)?JSON.parse(fs.readFileSync(archived)):null};
 });}

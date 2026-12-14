@@ -1,4 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
+const python = require('../scripts/python-command.cjs');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), crypto = require('node:crypto');
 const {spawnSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..'), now = new Date().toISOString(), id = 'recMultiPlatformFixture';
@@ -43,12 +44,12 @@ function temporary(fn) {
 function normalize(input) {
   return temporary(directory => {
     const file = path.join(directory, 'review.json'); fs.writeFileSync(file, JSON.stringify(input));
-    return spawnSync('python', [path.join(root, 'scripts/normalize-stage-patch.py'), file], {cwd: root, env, encoding: 'utf8'});
+    return spawnSync(python, [path.join(root, 'scripts/normalize-stage-patch.py'), file], {cwd: root, env, encoding: 'utf8'});
   });
 }
 function normalized(input) {const result = normalize(input); assert.equal(result.status, 0, result.stderr); return JSON.parse(result.stdout);}
 function identity(source) {
-  return spawnSync('python', ['-c', 'import sys,json;sys.path.insert(0,"scripts");from stage_source_identity import checked_identity;print(checked_identity(json.load(sys.stdin)))'],
+  return spawnSync(python, ['-c', 'import sys,json;sys.path.insert(0,"scripts");from stage_source_identity import checked_identity;print(checked_identity(json.load(sys.stdin)))'],
     {cwd: root, env, encoding: 'utf8', input: JSON.stringify(source)});
 }
 function merge(batch, options = {}) {
@@ -68,7 +69,7 @@ function merge(batch, options = {}) {
         records: [{recordId: id, fields: {fld641ausT: options.score ?? null}}]}},
       siteMetadata: {stageVideos: options.published ?? videos}, journal: options.journal ?? []});
     const before = fs.readFileSync(path.join(directory, 'data/stage-videos.json'), 'utf8');
-    const result = spawnSync('python', [path.join(directory, 'scripts/merge-stage-batch.py'), path.join(directory, 'batch.json'), path.join(directory, 'fresh.json')], {cwd: directory, env, encoding: 'utf8'});
+    const result = spawnSync(python, [path.join(directory, 'scripts/merge-stage-batch.py'), path.join(directory, 'batch.json'), path.join(directory, 'fresh.json')], {cwd: directory, env, encoding: 'utf8'});
     const after = fs.readFileSync(path.join(directory, 'data/stage-videos.json'), 'utf8');
     return {...result, before, after, videos: JSON.parse(after), artifact: fs.existsSync(path.join(directory, 'data/stages/evidence/batch.json'))};
   });

@@ -46,7 +46,28 @@ const nav:[ArtistSection,string,string][]=[['overview','HOME','首页'],['member
 const subscribe=(fn:()=>void)=>{window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};};
 const emptyMembers: Member[] = [];
 const normalize=(s:string)=>s.toLocaleLowerCase().replace(/\s/g,'');
-function Picture({src,alt,priority=false}:{src?:string|null;alt:string;priority?:boolean}){return <ReliableImage src={src} identityKey={src??alt} alt={alt} priority={priority} referrerPolicy="no-referrer" missing={<span className="sr-missing">{alt} · 暂无照片</span>} errorFallback={<span className="sr-missing">{alt} · 图片未加载，请重试</span>}/>;}
+// Reserve each known asset's proportions before decode. Header, hero and footer
+// still size the same artwork independently through their existing CSS.
+const homeArtworkSize:Partial<Record<string,readonly [width:number,height:number]>>={
+ '/artist/ive/love-dive/official-mark.png':[140,189],
+ '/artist/qwer/redesign-20261025/logo.png':[1250,1250],
+ '/artist/qwer/redesign-20261025/hero-band.jpeg':[5000,2917],
+ '/artist/triples/redesign-20261025/typo.svg':[837,250], // viewBox 133.92 × 40
+ '/artist/illit/redesign-20261025/real-me-41.jpg':[1500,1003],
+ '/artist/illit/redesign-20261025/official-mark.svg':[126,40],
+ '/artist/madein/redesign-20261025/logo-white.png':[1550,237],
+ '/artist/purplekiss/redesign-20261025/official-mark.png':[290,178],
+ '/artist/purplekiss/redesign-20261025/official-group-01.jpg':[736,491],
+ '/artist/purplekiss/redesign-20261025/hide-seek-cover-art.jpg':[500,755],
+ '/artist/rescene/redesign-20261025/official-emblem.webp':[280,202],
+};
+function Picture({src,alt,priority=false}:{src?:string|null;alt:string;priority?:boolean}){
+ const size=src?homeArtworkSize[src]:undefined;
+ return <ReliableImage src={src} identityKey={src??alt} alt={alt} priority={priority}
+  width={size?.[0]} height={size?.[1]} referrerPolicy="no-referrer"
+  missing={<span className="sr-missing">{alt} · 暂无照片</span>}
+  errorFallback={<span className="sr-missing">{alt} · 图片未加载，请重试</span>}/>;
+}
 function External({href,children}:{href?:string|null;children:React.ReactNode}){const safe=safeGroupLink(href??undefined);return safe?<a href={safe} target="_blank" rel="noopener noreferrer">{children} ↗</a>:null;}
 
 /** New 2026-10-25 presentation. Stable catalog, navigation and permission APIs
@@ -126,7 +147,7 @@ export default function SevenArtist({initialSearch='',slug,initialHome=false,rea
   return w&&artistStageHref(data,config.groupId,id,returnTo,w.id)?w:undefined;
  }
  function filmCard(f:Film){const w=exactFilm(f),href=w?artistWorkUrl(w,f.kind==='stage',returnTo):undefined;return <article className="sr-work" key={f.id}><button className="sr-film-art" aria-label={'查看'+f.title} data-artist-work-href={href} onClick={()=>href?location.assign(href):go('works',{media:f.id,...(['triples','purplekiss','rescene'].includes(slug)?{format:f.kind}: {})})}><Picture src={f.image} alt={f.title}/><span className="sr-play">↗</span></button><div className="sr-work-copy"><small>{f.kind.toUpperCase()} · {f.date}</small><h3>{f.title}</h3><button data-artist-work-href={href} onClick={()=>href?location.assign(href):go('works',{media:f.id,...(['triples','purplekiss','rescene'].includes(slug)?{format:f.kind}: {})})}>{w?'观看与记录':'影像详情'} →</button></div></article>;}
- function releaseCard(r:Release){return <article className="sr-release" key={r.id}><button className="sr-cover" onClick={()=>go('works',{release:r.id})} aria-label={'查看'+r.title+'发行详情'}>{r.image?<Picture src={r.image} alt={r.title+'封面'}/>:<span className="sr-text-cover">{r.title}<small>发行档案</small></span>}</button><small>{r.date} · {r.type||'RELEASE'}</small><h3><button onClick={()=>go('works',{release:r.id})}>{r.title} ↗</button></h3></article>;}
+ function releaseCard(r:Release){return <article className="sr-release" key={r.id}><button className="sr-cover" data-artist-release={r.id} data-release-action="cover" onClick={()=>go('works',{release:r.id})} aria-label={'查看'+r.title+'发行详情'}>{r.image?<Picture src={r.image} alt={r.title+'封面'}/>:<span className="sr-text-cover">{r.title}<small>发行档案</small></span>}</button><small>{r.date} · {r.type||'RELEASE'}</small><h3><button data-artist-release={r.id} data-release-action="title" onClick={()=>go('works',{release:r.id})}>{r.title} ↗</button></h3></article>;}
  function releases(home=false){const rows=config.releases.filter(r=>home||normalize(r.title).includes(normalize(route.search)));return rows.length?<section className="sr-section sr-releases">{heading('DISCOGRAPHY','发行目录')}<div className="sr-release-grid">{(home?rows.slice(0,3):rows).map(releaseCard)}</div>{home&&<button className="sr-more" onClick={()=>go('works')}>全部发行 / VIEW ALL <span>↗</span></button>}</section>:null;}
  function library() {
   const title=libraryTitles[slug], stage=route.format==='stage';
@@ -181,7 +202,7 @@ export default function SevenArtist({initialSearch='',slug,initialHome=false,rea
     {w?<a className="sr-cta sr-watch" data-film-primary="onsite" href={artistWorkUrl(w,stage,returnTo)} onClick={()=>rememberScroll()}>
      {stage?'观看舞台与评分':'观看与评分'}
     </a>:viewOnly}
-    {releaseId&&<button className="sr-cta" onClick={()=>go('works',{release:releaseId})}>相关发行 →</button>}
+    {releaseId&&<button className="sr-cta" data-artist-release={releaseId} data-release-action="related" onClick={()=>go('works',{release:releaseId})}>相关发行 →</button>}
    </div>
    <div className="sr-film-source"><External href={f.sourceUrl}>YouTube 原片出处</External></div>
   </article>;

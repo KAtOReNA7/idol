@@ -38,7 +38,7 @@ type Person=typeof design.members[number];
 const Navigation=createContext<(event:MouseEvent<HTMLAnchorElement>,target:string)=>void>(()=>{});
 function Link({to,children,className,memberId}:{to:string;children:ReactNode;className?:string;memberId?:string}){const go=useContext(Navigation);return <a href={to} className={className} data-artist-member-trigger={memberId} onClick={e=>go(e,to)}>{children}</a>;}
 function Arrow({back=false}:{back?:boolean}){return <svg aria-hidden="true" viewBox="0 0 24 24" className={'idol-geenius-arrow'+(back?' is-back':'')}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;}
-function Picture({src,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean}){return <ReliableImage src={src} identityKey={src} alt={alt} className={'idol-geenius-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
+function Picture({src,alt,className='',priority=false,width,height}:{src:string;alt:string;className?:string;priority?:boolean;width?:number;height?:number}){return <ReliableImage src={src} width={width} height={height} identityKey={src} alt={alt} className={'idol-geenius-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
 function subscribe(cb:()=>void){window.addEventListener('popstate',cb);window.addEventListener('artist-location-change',cb);return()=>{window.removeEventListener('popstate',cb);window.removeEventListener('artist-location-change',cb);};}
 const score=(n:number|null|undefined)=>n==null?'未评分':n.toFixed(1);
 
@@ -140,12 +140,12 @@ export default function GeeniusArtist({content,initialSearch=''}:{content:Candid
  <header className="ge-home-title"><h1><img src="/artist/geenius/identity/official-mark.png" alt="" width={66} height={66}/>GEENIUS,</h1></header>
  <div className="ge-home-body">
   <figure className="ge-home-portrait">
-   <OriginalPhotoLink className="idol-geenius-photo-button" aria-label="查看团体原图" href={originalPhoto(content.hero.image!)} onOpen={src=>setLightbox({src,label:'Geenius · HOMe 官网五人团照'})}><Picture src={content.hero.image!} alt="HOMe 艺人页上的 Geenius 五人团照" priority/></OriginalPhotoLink>
+   <OriginalPhotoLink className="idol-geenius-photo-button" aria-label="查看团体原图" href={originalPhoto(content.hero.image!)} onOpen={src=>setLightbox({src,label:'Geenius · HOMe 官网五人团照'})}><Picture src={content.hero.image!} alt="HOMe 艺人页上的 Geenius 五人团照" width={1278} height={1600} priority/></OriginalPhotoLink>
    <figcaption><a href={content.hero.sourceUrl??undefined} target="_blank" rel="noopener noreferrer">HOMe 艺人官网 ↗</a></figcaption>
   </figure>
   <div className="ge-home-copy">
    {voyageMv&&<article className="ge-home-mv idol-geenius-introduction" data-video-key={voyageMv.key}>
-    <h2><Link to={videoHref(voyageMv)}><span>Voyage <small>官方 MV ↗</small></span><Picture src={voyageMv.preview} alt="Voyage 官方 MV 封面"/></Link></h2>
+    <h2><Link to={videoHref(voyageMv)}><span>Voyage <small>官方 MV ↗</small></span><Picture src={voyageMv.preview} alt="Voyage 官方 MV 封面" width={1280} height={720}/></Link></h2>
     {voyageRelease&&<Link className="ge-home-sleeve" to={releaseHref(voyageRelease)}>2024 单曲发行 ↗</Link>}
    </article>}
    <p data-home-introduction="geenius"><span className="group-intro-label">团体介绍</span>Geenius 的五位成员是芮英、始温、米卡、佐伊与安达米罗。她们以首支单曲《Voyage》出道，并共同参与了这首歌的韩语歌词创作。</p>

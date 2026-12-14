@@ -26,6 +26,34 @@ test('routed Space Grotesk faces prefer the complete WOFF2, retain the TTF and u
   assertFace(journalStyle('nmixx', false), 'NMixxDisplay', urls, '200 700');
 });
 
+test('VCHA and GIRLSET alone use the inline Space Grotesk Bold fallback after the full face', () => {
+  const home = artistStyle('vcha', '@/components/vcha-artist', './vcha-artist.css');
+  assertFace(home, 'VchaDisplay', ['/fonts/SpaceGrotesk.woff2']);
+  const faces = [];
+  home.walkAtRules('font-face', rule => {
+    const face = Object.fromEntries(rule.nodes.filter(n => n.type === 'decl').map(n => [n.prop,n.value]));
+    if (face['font-family'] === 'VchaHeadlineFallback') faces.push(face);
+  });
+  assert.equal(faces.length, 1);
+  assert.equal(faces[0]['font-weight'], '700');
+  const payload = /^url\('data:font\/woff2;base64,([a-zA-Z0-9+/]+=*)'\) format\('woff2'\)$/.exec(faces[0].src);
+  assert.ok(payload, 'the fallback must work without another request or a locally installed font');
+  const bytes = Buffer.from(payload[1], 'base64');
+  assert.equal(bytes.toString('ascii', 0, 4), 'wOF2');
+  assert.equal(bytes.readUInt32BE(8), bytes.length);
+  // Match the verified 11-letter subset without requiring fontTools during npm test.
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),
+    '9a3b572d8e2b03d282ff148a36b0d925bea33da2c7f18980b48da42d8defb094');
+  const selectors = [];
+  home.walkDecls(decl => {
+    if (decl.parent.type !== 'rule' || !decl.value.includes('VchaHeadlineFallback')) return;
+    assert.equal(decl.prop, 'font-family');
+    assert.equal(decl.value.replace(/\s/g,''), 'VchaDisplay,VchaHeadlineFallback,Arial');
+    selectors.push(...decl.parent.selectors);
+  });
+  assert.deepEqual(selectors.sort(), ['.vc-hero h1','.vc-related>strong']);
+});
+
 test('KATSEYE uses its licensed Nimbus Sans Narrow on its home and work page', () => {
   const urls = ['/fonts/Katseye-NimbusSansNarrow-Bold.otf'];
   const home = artistStyle('katseye', './katseye-artist.css');

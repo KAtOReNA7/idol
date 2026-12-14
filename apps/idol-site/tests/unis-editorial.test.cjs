@@ -24,8 +24,35 @@ test('unis: contain scaled decoration inside its box without clipping the contro
     assert.equal(design[screen].narrow.slots[slot].width, 350);
   }
   assert.match(css, /\.unis-figma \.uf-main \.uf-native-surface\s*\{\s*overflow-x:\s*clip\s*;?\s*\}/);
+  // A scrollbar can narrow the page before the first ResizeObserver
+  // measurement. Contain the original artwork and leave navigation live.
+  for(const screen of Object.values(design)){
+    assert.equal(screen.phone.slots['header-bg'].width,390);
+    assert.equal(screen.desktop.slots['header-bg'].width,1440);
+  }
+  assert.match(css,/\.unis-figma \.uf-header-surface\s*\{[^}]*overflow-x:\s*clip\b/);
+  assert.doesNotMatch(css,/\.unis-figma \.uf-header\s*\{[^}]*overflow(?:-x)?:\s*(?:clip|hidden)/);
+  const page=fs.readFileSync('components/design-review/unis-design-review.tsx','utf8');
+  assert.match(page,/<span className="uf-header-surface"><UnisNativeSurface slot="header-bg"\/><\/span>\s*<header/);
   assert.doesNotMatch(css, /\.unis-figma(?: \.uf-main| \.uf-bottom)?\s*\{[^}]*\boverflow(?:-x)?\s*:\s*(?:hidden|clip)\b/);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:3px solid[^}]*outline-offset:5px/);
+});
+test('unis: header and footer rules stay inside their hosts before scripts resize the SVG layers',()=>{
+  const css=fs.readFileSync('components/design-review/unis-design-review.css','utf8');
+  const design=require('../data/design-review/unis-native-primitives.json').screens;
+  for(const screen of Object.values(design))for(const frame of Object.values(screen)){
+    for(const name of ['header-rule','footer-rule']){
+      const rule=frame.slots[name];
+      assert.equal(rule.height,1);
+      assert.ok(rule.layers.length>0);
+    }
+  }
+  const page=fs.readFileSync('components/design-review/unis-design-review.tsx','utf8');
+  for(const name of ['header-rule','footer-rule']){
+    assert.match(page,new RegExp('slot="'+name+'" className="uf-native-rule[ "]+'));
+  }
+  assert.match(css,/\.unis-figma \.uf-native-rule\s*\{[^}]*overflow-x:\s*clip\b/);
+  assert.doesNotMatch(css,/\.unis-figma \.uf-(?:header|footer)\s*\{[^}]*overflow(?:-x)?:\s*(?:clip|hidden)/);
 });
 function dimensions(bytes) {
   if (bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])))

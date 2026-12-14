@@ -61,7 +61,7 @@ class Observer {observe() {} unobserve() {} disconnect() {}}
 const storage = {getItem:() => null, setItem:noop, removeItem:noop};
 const environment = {
   window:dom, document:dom.document, Element:dom.Element, HTMLElement:dom.HTMLElement,
-  HTMLInputElement:dom.HTMLInputElement, Event:dom.Event, CustomEvent:dom.CustomEvent,
+  HTMLInputElement:dom.HTMLInputElement, HTMLAnchorElement:dom.HTMLAnchorElement, Event:dom.Event, CustomEvent:dom.CustomEvent,
   IS_REACT_ACT_ENVIRONMENT:true, location, history,
   addEventListener:dom.addEventListener.bind(dom), removeEventListener:dom.removeEventListener.bind(dom),
   scrollTo:noop, scrollBy:noop, scrollY:0, scrollX:0, innerWidth:1100, innerHeight:800,

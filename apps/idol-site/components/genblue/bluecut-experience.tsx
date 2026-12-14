@@ -98,6 +98,14 @@ function useBluecutPage(initialSearch:string){
   const route=useMemo(()=>readGenblueRoute(url),[url]);
   const returnTo=genblueHref(route),rememberScroll=useArtistScroll(true,url);
   useGenblueLinkReturnFocus(url);
+  // Focus only the committed destination. A delayed frame can run after Back,
+  // when focusing the main element would cancel the original link's return.
+  const focusMainFor=useRef<string|null>(null);
+  useLayoutEffect(()=>{
+    const destination=focusMainFor.current;
+    focusMainFor.current=null;
+    if(destination===url)document.getElementById('genblue-main')?.focus({preventScroll:true});
+  },[url]);
   useEffect(()=>{if(route.section==='updates'&&route.event&&!linkFocusTarget(url)){const frame=requestAnimationFrame(()=>{const target=document.getElementById(route.event!);target?.scrollIntoView({block:'start',behavior:'instant'});target?.focus({preventScroll:true});});return()=>cancelAnimationFrame(frame);}},[route.section,route.event,route.year,url]);
   const {catalog:data,loading,error,onRetry:retry}=useCatalogRequest(host,readGenblueCatalog,'资料库暂时不可用。');
   const state={data,loading,error};
@@ -109,8 +117,9 @@ function useBluecutPage(initialSearch:string){
     const focus=readGenblueLinkFocus({path:returnTo,href,key:focusKey},returnTo);
     if(focus)source.genblueLinkFocus=focus;
     history.replaceState(source,'',location.href);
+    focusMainFor.current=scroll?href:null;
     const next=newArtistHistoryState(source);delete next.genblueOrigin;delete next.genblueLinkFocus;const target=readGenblueRoute(href);if(!replace&&target.valid&&(target.member||target.release||target.media))next.genblueOrigin={path:href,from:returnTo};history[replace?'replaceState':'pushState'](next,'',href);dispatchEvent(new Event('artist-location-change'));
-    if(scroll){window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>document.getElementById('genblue-main')?.focus({preventScroll:true}));}
+    if(scroll)window.scrollTo({top:0,behavior:'instant'});
   }
   function localLink(event:MouseEvent<HTMLAnchorElement>,href:string,focusKey?:string){if(href.startsWith('/?')){rememberScroll();return;}if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();navigate(href,false,true,focusKey);}
   return {url,route,returnTo,state,rememberScroll,navigate,localLink,retry};

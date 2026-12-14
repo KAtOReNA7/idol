@@ -131,7 +131,7 @@ export default function UnisDesignReview({initialSearch='',content, basePath = U
   }
 
   function releaseRows(list: readonly UNISEditorialRelease[], homeList = false) {
-    return <div className={homeList ? 'uf-home-release-list' : 'uf-release-list'}>{list.map((item, index) => <button type="button" key={item.releaseKey} className="uf-release-row uf-native-host" data-release-key={item.releaseKey} onClick={() => navigate({section: 'works', member: null}, item.releaseKey)}>
+    return <div className={homeList ? 'uf-home-release-list' : 'uf-release-list'}>{list.map((item, index) => <button type="button" key={item.releaseKey} className="uf-release-row uf-native-host" data-release-key={item.releaseKey} data-artist-release={item.releaseKey} data-release-action="row" onClick={() => navigate({section: 'works', member: null}, item.releaseKey)}>
       {!homeList&&<UnisNativeSurface slot={`release-row-${index}`}/>}<ReleaseImage release={item}/><span className="uf-release-copy"><strong>{item.title}</strong><time dateTime={item.eventDate?.value}>{unisReleaseDate(item)}</time></span><span className="uf-release-arrow" aria-hidden="true">↗</span><UnisNativeSurface slot="rule" className="uf-native-rule uf-release-rule"/>
     </button>)}</div>;
   }
@@ -205,7 +205,7 @@ export default function UnisDesignReview({initialSearch='',content, basePath = U
   {featuredRelease && <div className="uf-featured-release">
     <ReleaseImage release={featuredRelease}/>
     <div><h3>{featuredRelease.title}</h3><p>第二张迷你专辑</p>
-      <button type="button" className="uf-button" onClick={() => navigate({section:'works',member:null},featuredRelease.releaseKey)}>查看发行 ↗</button>
+      <button type="button" className="uf-button" data-artist-release={featuredRelease.releaseKey} data-release-action="featured" onClick={() => navigate({section:'works',member:null},featuredRelease.releaseKey)}>查看发行 ↗</button>
     </div>
   </div>}
   {releaseRows(releases.filter(item => item.releaseKey !== UNIS_FEATURED_RELEASE && !!item.cover).slice(0,4),true)}

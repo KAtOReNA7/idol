@@ -38,7 +38,7 @@ type Person=typeof design.members[number];
 const Navigation=createContext<(event:MouseEvent<HTMLAnchorElement>,target:string)=>void>(()=>{});
 function Link({to,children,className,memberId}:{to:string;children:ReactNode;className?:string;memberId?:string}){const go=useContext(Navigation);return <a href={to} className={className} data-artist-member-trigger={memberId} onClick={e=>go(e,to)}>{children}</a>;}
 function Arrow({back=false}:{back?:boolean}){return <svg aria-hidden="true" viewBox="0 0 24 24" className={'cs-arrow'+(back?' is-back':'')}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;}
-function Picture({src,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean}){return <ReliableImage src={src} identityKey={src} alt={alt} className={'cs-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
+function Picture({src,width,height,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean;width?:number;height?:number}){return <ReliableImage src={src} width={width} height={height} identityKey={src} alt={alt} className={'cs-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
 function subscribe(cb:()=>void){window.addEventListener('popstate',cb);window.addEventListener('artist-location-change',cb);return()=>{window.removeEventListener('popstate',cb);window.removeEventListener('artist-location-change',cb);};}
 const score=(n:number|null|undefined)=>n==null?'未评分':n.toFixed(1);
 
@@ -206,7 +206,7 @@ export default function CandyshopArtist({content,initialSearch=''}:{content:Cand
  else body=<>
 <section className="cs-japan-opening">
  <OriginalPhotoLink className="cs-photo-button" aria-label="查看团体原图" href={originalPhoto(content.hero.image!)} onOpen={src=>setLightbox({src,label:'Candy Shop · 日本官网四人主视觉'})}>
-  <Picture src={content.hero.image!} className="cs-japan-photo" alt="日本官网主视觉中的 Candy Shop 四位成员" priority/>
+  <Picture src={content.hero.image!} width={1520} height={1014} className="cs-japan-photo" alt="日本官网主视觉中的 Candy Shop 四位成员" priority/>
  </OriginalPhotoLink>
  <div className="cs-japan-profile">
   <div className="cs-signature-band">

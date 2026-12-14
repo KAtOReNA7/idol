@@ -118,3 +118,35 @@ export function restoreEditorialMvFocus(root,key) {
   if(!link)return false;
   link.focus({preventScroll:true});return true;
 }
+
+// A release card and a timeline entry can share the same public URL. Keep
+// their position within the current artist's usable links, not the entire page.
+function releaseLinks(root,value) {
+  const slug=root.dataset?.astraReviewRoot;
+  if(!slug||typeof value!=='string'||!value.startsWith('/artists/'+slug+'?section=works&release='))return null;
+  return [...root.querySelectorAll('a[data-ifeye-route],a[data-izna-route]')].filter(link=>
+    link.getAttribute('href')===value&&!link.disabled&&
+    !link.closest('[hidden],[inert],[aria-hidden="true"]')&&
+    link.checkVisibility?.({visibilityProperty:true})!==false);
+}
+
+export function editorialReleaseFocus(root,link) {
+  const value=link?.getAttribute?.('href'),links=releaseLinks(root,value);
+  if(!links)return undefined;
+  const releaseIndex=links.indexOf(link);
+  if(releaseIndex<0)return null;
+  return links.length===1?{kind:'href',value}:{kind:'href',value,releaseIndex,releaseCount:links.length};
+}
+
+export function restoreEditorialReleaseFocus(root,key) {
+  if(key?.kind!=='href'||key.occurrence!==undefined)return false;
+  const links=releaseLinks(root,key.value);
+  if(!links)return false;
+  const {releaseIndex,releaseCount}=key;
+  let target;
+  if(releaseIndex===undefined&&releaseCount===undefined&&links.length===1)target=links[0];
+  if(releaseCount===links.length&&releaseCount>1&&Number.isSafeInteger(releaseIndex))target=links[releaseIndex];
+  // Never let the generic href fallback guess the first card after a change.
+  (target??root.querySelector('main'))?.focus({preventScroll:true});
+  return true;
+}

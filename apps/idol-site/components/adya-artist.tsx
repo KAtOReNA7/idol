@@ -49,7 +49,7 @@ function Link({to,children,className,memberId,filmKey}:{to:string;children:React
   onClick={e=>{if(!filmKey||!to.startsWith('/?'))go(e,to);}}>{children}</a>;
 }
 function Arrow({back=false}:{back?:boolean}){return <svg aria-hidden="true" viewBox="0 0 24 24" className={'idol-adya-arrow'+(back?' is-back':'')}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;}
-function Picture({src,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean}){return <ReliableImage src={src} identityKey={src} alt={alt} className={'idol-adya-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
+function Picture({src,width,height,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean;width?:number;height?:number}){return <ReliableImage src={src} width={width} height={height} identityKey={src} alt={alt} className={'idol-adya-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
 function subscribe(cb:()=>void){window.addEventListener('popstate',cb);window.addEventListener('artist-location-change',cb);return()=>{window.removeEventListener('popstate',cb);window.removeEventListener('artist-location-change',cb);};}
 const score=(n:number|null|undefined)=>n==null?'未评分':n.toFixed(1);
 
@@ -174,7 +174,7 @@ export default function AdyaArtist({content,initialSearch=''}:{content:Candidate
  else if(route.section==='works'||route.section==='records')body=library();
  else if(route.section==='updates')body=<>{title('时间轴','OUR YEARS')}{timeline()}</>;
  else body=<>
-<section className="idol-adya-poster"><div className="idol-adya-poster-title"><h1>ADYA</h1><Link to={sectionHref('works')}>浏览作品 <Arrow/></Link></div><div className="idol-adya-poster-body"><div className="idol-adya-poster-photo"><OriginalPhotoLink className="idol-adya-photo-button idol-adya-group" aria-label="查看团体原图" href={originalPhoto(content.hero.image!)} onOpen={src=>setLightbox({src,label:'ADYA · 官方合作方团体照片'})}><Picture src={content.hero.image!} alt="ADYA 五人团体合照" priority/></OriginalPhotoLink>
+<section className="idol-adya-poster"><div className="idol-adya-poster-title"><h1>ADYA</h1><Link to={sectionHref('works')}>浏览作品 <Arrow/></Link></div><div className="idol-adya-poster-body"><div className="idol-adya-poster-photo"><OriginalPhotoLink className="idol-adya-photo-button idol-adya-group" aria-label="查看团体原图" href={originalPhoto(content.hero.image!)} onOpen={src=>setLightbox({src,label:'ADYA · 官方合作方团体照片'})}><Picture src={content.hero.image!} width={1600} height={1067} alt="ADYA 五人团体合照" priority/></OriginalPhotoLink>
   <PhotoSourceDisclosure className="idol-adya-photo-credit">
     <p>CJ ENM Japan 于 2024 年 12 月 23 日发布。拍摄日期未注明。</p>
     {content.hero.sourceUrl && <a href={content.hero.sourceUrl} target="_blank" rel="noopener noreferrer">CJ ENM Japan 发布原文 ↗</a>}

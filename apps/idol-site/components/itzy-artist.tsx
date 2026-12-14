@@ -31,10 +31,12 @@ import {ArtistRosterMemberLink,returnToArtistRoster} from './artist-roster-link'
 import type {SharedArtistMember} from '@/lib/idol/shared-artist-member';
 
 type ItzyPortrait=ExpandedArtistContent['memberVisuals'][string]&{recordId:string;identitySourceUrl:string;sourcePhotoUrl:string};
-type ItzyContent=Omit<ExpandedArtistContent,'memberVisuals'>&{
+type ItzyRelease=ExpandedArtistContent['releases'][number]&{imageWidth:number;imageHeight:number};
+type ItzyContent=Omit<ExpandedArtistContent,'memberVisuals'|'releases'>&{
  memberVisuals:Record<string,ItzyPortrait>;
  portraitPreviews?:Record<string,string>;
- supplementalReleases?:(ExpandedArtistContent['releases'][number]&{category:string})[];
+ releases:ItzyRelease[];
+ supplementalReleases?:(ItzyRelease&{category:string})[];
  releaseCoverage:{scope:string};
 };
 const path='/artists/itzy';
@@ -51,11 +53,12 @@ function Picture({src,srcSet,sizes,alt,priority=false,identityKey,width,height,m
   missing={<div className="iz-photo-empty"><ImageIcon aria-hidden="true" size={22}/><span>{missingLabel}</span></div>}
   errorFallback={<div className="iz-photo-empty"><ImageIcon aria-hidden="true" size={22}/><span>图片暂未加载</span></div>}/>;
 }
-function ReleaseCard({release}: {release: ExpandedArtistContent['releases'][number]}) {
- const onSite=release.id===killMyDoubtReleaseId;
+function ReleaseCard({release,withDetail=false}: {release:ItzyRelease;withDetail?:boolean}) {
+ const onSite=withDetail&&release.id===killMyDoubtReleaseId;
  const card=<>
   <div className="iz-album-cover">
    <Picture identityKey={'release:'+release.id} src={onSite?killMyDoubtCoverPreview:release.image}
+    width={onSite?480:release.imageWidth} height={onSite?480:release.imageHeight}
     srcSet={onSite?killMyDoubtCoverSet:undefined}
     sizes={onSite?'(max-width:700px) 45vw, (max-width:1440px) 29vw, 412px':undefined}
     alt={release.title+' 官方发行封面'}/>
@@ -186,13 +189,23 @@ export default function ItzyArtist({content,initialSearch='',initialMember=null}
 <ArtistInformation slug="itzy" catalog={data}/>
 <section><Heading label="MEMBERS" title="成员" onMore={()=>select('members')}/>{roster()}</section>
 <section className="iz-listen-first"><Heading label="VIDEO" title="MV 与舞台" onMore={()=>select('works')}/>{taste()}<div className="iz-work-grid">{collection.works.slice(0,3).map(w=><WorkCard key={w.id} work={w} returnTo={returnTo}/>)}</div></section>
-<section><Heading label="RELEASES" title="专辑与发行"/><p className="iz-scope">{publicCustomArtistText(content.releaseCoverage.scope)}</p><div className="iz-discography">{content.releases.slice(0,3).map(r=><A key={r.id} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="iz-album-cover"><Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>)}</div></section>
+<section><Heading label="RELEASES" title="专辑与发行"/><p className="iz-scope">{publicCustomArtistText(content.releaseCoverage.scope)}</p><div className="iz-discography">{content.releases.slice(0,3).map(r=><ReleaseCard key={r.id} release={r}/>)}</div></section>
 <section><Heading label="TIMELINE" title="大事时间轴" onMore={()=>select('updates')}/>{renderTimeline()}</section>
 <section className="iz-record-section"><Heading label="RECORDS" title="销量与音乐节目" onMore={()=>select('records')}/>{records(true)}</section>
 </>}
  {route.section==='members'&&<section><Heading primary label="MEMBERS" title="成员"/>{roster()}</section>}
  {route.section==='updates'&&<section><Heading primary label="TIMELINE" title="大事时间轴"/>{renderTimeline()}</section>}
  {route.section==='works'&&<section><Heading primary label={`${collection.works.length} 支收录作品`} title="作品与舞台"/><div className="iz-work-tools"><label><Search size={17}/><input aria-label="搜索本团作品" placeholder="搜索歌曲或版本" value={route.search} onChange={e=>navigate({search:e.target.value},true)}/></label><div className="iz-pills">{queues.map(([k,l])=><button key={k} aria-pressed={route.queue===k} onClick={()=>navigate({queue:k})}>{l}<span>{artistWorkRows(collection.works,k,route.search).filter(matchesFormat).length}</span></button>)}</div><div className="iz-pills" aria-label="播放内容">{([['all','全部'],['mv','MV'],['stage','可看舞台']] as const).map(([k,l])=><button key={k} aria-pressed={route.format===k} onClick={()=>navigate({format:k})}>{l}</button>)}</div></div><div className="iz-work-grid">{rows.map(w=><WorkCard key={w.id} work={w} returnTo={returnTo} stageOnly={route.format==='stage'}/>)}</div>{!rows.length&&<div className="iz-empty"><p>没有符合条件的作品。</p><button className="iz-button" onClick={()=>navigate({queue:'all',search:'',format:'all'})}>查看全部作品</button></div>}</section>}
- {route.section==='records'&&<><section><Heading primary label="RECORDS" title="销量与音乐节目"/>{records()}</section><section><Heading label="RELEASES" title="专辑与发行"/><p className="iz-scope">{publicCustomArtistText(content.releaseCoverage.scope)}</p><div className="iz-discography">{content.releases.map(release=><ReleaseCard key={release.id} release={release}/>)}</div></section>{(content.supplementalReleases??[]).some(r=>r.category==='solo')&&<section><Heading label="成员个人发行" title="成员个人发行"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='solo').map(r=><A key={r.id} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="iz-album-cover"><Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>)}</div></section>}{(content.supplementalReleases??[]).some(r=>r.category==='collaboration')&&<section><Heading label="合作发行" title="合作发行"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='collaboration').map(r=><A key={r.id} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="iz-album-cover"><Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>)}</div></section>}{(content.supplementalReleases??[]).some(r=>r.category==='soundtrack')&&<section><Heading label="原声带" title="原声带"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='soundtrack').map(r=><A key={r.id} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="iz-album-cover"><Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>)}</div></section>}{(content.supplementalReleases??[]).some(r=>r.category==='version')&&<section><Heading label="特别版本与混音" title="特别版本与混音"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='version').map(r=><A key={r.id} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="iz-album-cover"><Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>)}</div></section>}{(content.supplementalReleases??[]).some(r=>r.category==='special_single')&&<section><Heading label="特别单曲" title="特别单曲"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='special_single').map(r=><A key={r.id} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="iz-album-cover"><Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>)}</div></section>}{(content.supplementalReleases??[]).some(r=>r.category==='video_release')&&<section><Heading label="演唱会影像" title="演唱会影像"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='video_release').map(r=><A key={r.id} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><div className="iz-album-cover"><Picture identityKey={'release:'+r.id} src={r.image} alt={r.title+' 官方发行封面'}/></div><h3>{r.title}</h3><p>{r.date} · {r.type}</p></A>)}</div></section>}{!!content.upcoming.length&&<section><Heading label="UPCOMING / 即将发行" title="即将发行"/><div className="iz-discography">{content.upcoming.map(r=><A key={r.title} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><h3>{r.title}</h3><p>{r.date} · 即将发行</p></A>)}</div></section>}</>}
+ {route.section==='records'&&<>
+  <section><Heading primary label="RECORDS" title="销量与音乐节目"/>{records()}</section>
+  <section><Heading label="RELEASES" title="专辑与发行"/><p className="iz-scope">{publicCustomArtistText(content.releaseCoverage.scope)}</p><div className="iz-discography">{content.releases.map(release=><ReleaseCard key={release.id} release={release} withDetail/>)}</div></section>
+  {(content.supplementalReleases??[]).some(r=>r.category==='solo')&&<section><Heading label="成员个人发行" title="成员个人发行"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='solo').map(r=><ReleaseCard key={r.id} release={r}/>)}</div></section>}
+  {(content.supplementalReleases??[]).some(r=>r.category==='collaboration')&&<section><Heading label="合作发行" title="合作发行"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='collaboration').map(r=><ReleaseCard key={r.id} release={r}/>)}</div></section>}
+  {(content.supplementalReleases??[]).some(r=>r.category==='soundtrack')&&<section><Heading label="原声带" title="原声带"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='soundtrack').map(r=><ReleaseCard key={r.id} release={r}/>)}</div></section>}
+  {(content.supplementalReleases??[]).some(r=>r.category==='version')&&<section><Heading label="特别版本与混音" title="特别版本与混音"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='version').map(r=><ReleaseCard key={r.id} release={r}/>)}</div></section>}
+  {(content.supplementalReleases??[]).some(r=>r.category==='special_single')&&<section><Heading label="特别单曲" title="特别单曲"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='special_single').map(r=><ReleaseCard key={r.id} release={r}/>)}</div></section>}
+  {(content.supplementalReleases??[]).some(r=>r.category==='video_release')&&<section><Heading label="演唱会影像" title="演唱会影像"/><div className="iz-discography">{(content.supplementalReleases??[]).filter(r=>r.category==='video_release').map(r=><ReleaseCard key={r.id} release={r}/>)}</div></section>}
+  {!!content.upcoming.length&&<section><Heading label="UPCOMING / 即将发行" title="即将发行"/><div className="iz-discography">{content.upcoming.map(r=><A key={r.title} href={external(r.sourceUrl)} target="_blank" rel="noopener noreferrer"><h3>{r.title}</h3><p>{r.date} · 即将发行</p></A>)}</div></section>}
+ </>}
  </>}</main><footer className="iz-footer"><strong>ITZY</strong><A href="/?view=groups">返回团体索引<ArrowUpRight size={14}/></A><small>STAGE · 私人观看与评分手帐</small></footer>{lightbox&&<PhotoLightbox {...lightbox} onClose={()=>setLightbox(null)}/>}</div><ImageRecoveryControls/></ImageRecoveryProvider>;
 }

@@ -62,7 +62,7 @@ test('real React renders homepage, directories, six member pages, eight releases
   assert.equal(routes.length,26);
 });
 
-function genblueDom(t){
+function genblueDom(t,overrides={}){
   const {parseHTML}=require('linkedom');
   const {window}=parseHTML('<html><body><div id="root"></div></body></html>');
   const {document}=window;
@@ -72,6 +72,7 @@ function genblueDom(t){
     addEventListener:window.addEventListener.bind(window),removeEventListener:window.removeEventListener.bind(window),
     requestAnimationFrame:callback=>setTimeout(callback,1),cancelAnimationFrame:clearTimeout,
     fetch:()=>assert.fail('The injected catalog must not make requests'),
+    ...overrides,
   };
   const saved=Object.fromEntries(Object.keys(env).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
   Object.assign(globalThis,env);
@@ -86,6 +87,7 @@ function genblueDom(t){
   // LinkeDOM fires focus events but has no native document.activeElement.
   let focused;
   Object.defineProperty(document,'activeElement',{get:()=>focused?.isConnected?focused:document.body});
+  document.addEventListener('focusin',event=>{focused=event.target;});
   function focus(target){
     target.addEventListener('focus',()=>{focused=target;});
     target.focus();
@@ -93,6 +95,67 @@ function genblueDom(t){
   }
   return {window,document,container,createRoot,focus};
 }
+
+test('GENBLUE Back before the detail frame keeps the exact release link through Forward and Back',async t=>{
+  const frames=new Map(),entries=[];
+  let serial=0;
+  const {Event}=require('linkedom');
+  const {window,document,container,createRoot}=genblueDom(t,{
+    Event,dispatchEvent:event=>window.dispatchEvent(event),
+    requestAnimationFrame:fn=>{frames.set(++serial,fn);return serial;},
+    cancelAnimationFrame:id=>frames.delete(id),
+    ResizeObserver:class{observe(){} disconnect(){}},
+  });
+  window.scrollY=4585;
+  window.scrollTo=({top})=>{window.scrollY=top;};
+  history.pushState=function(state,_,href){
+    entries.push({url:location.href,state:this.state},{url:new URL(href,location).href,state});
+    this.state=state;
+    location.href=entries[1].url;
+  };
+  const {createElement:h,act}=React;
+  const root=createRoot(container);
+  const paint=()=>{
+    for(const node of container.querySelectorAll('main,a')){
+      node.focus=options=>{
+        assert.equal(options.preventScroll,true);
+        node.dispatchEvent(new Event('focusin',{bubbles:true}));
+      };
+    }
+    for(const [id,fn] of [...frames])if(frames.delete(id))fn();
+  };
+  const traverse=async (index,beforePaint)=>{
+    location.href=entries[index].url;
+    history.state=entries[index].state;
+    await act(async()=>window.dispatchEvent(new Event('popstate')));
+    beforePaint?.();
+    paint();
+  };
+  try{
+    await act(async()=>root.render(h(api.ArtistTimelineHostProvider,{value:{catalog:synthetic}},h(api.Page))));
+    paint();
+    const selector='[data-genblue-link-trigger="feature-cover:genblue-cococo-korea"]';
+    const link=container.querySelector(selector);
+    link.focus({preventScroll:true});
+    await act(async()=>link.dispatchEvent(Object.assign(new Event('click',{bubbles:true,cancelable:true}),{button:0})));
+    assert.equal(location.search,'?section=works&release=genblue-cococo-korea');
+    assert.equal(document.activeElement.id,'genblue-main');
+    // A background frame can still be queued when the user presses Back.
+    await traverse(0);
+    assert.equal(document.activeElement===container.querySelector(selector),true,'first Back: '+document.activeElement.tagName);
+    assert.equal(window.scrollY,4585);
+    await traverse(1);
+    await traverse(0);
+    assert.equal(document.activeElement===container.querySelector(selector),true);
+    assert.equal(window.scrollY,4585);
+    await traverse(1);
+    const brand=container.querySelector('.gb-brand');
+    await traverse(0,()=>brand.focus({preventScroll:true}));
+    assert.equal(document.activeElement===brand,true,'a new keyboard target cancels pending restoration');
+  }finally{
+    await act(async()=>root.unmount());
+  }
+});
 
 test('native navigation, focus and photos survive catalog errors and recovery across every GENBLUE page',async t=>{
   const {window,document,container,createRoot,focus}=genblueDom(t);

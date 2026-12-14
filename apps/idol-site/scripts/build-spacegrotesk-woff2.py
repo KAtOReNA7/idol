@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Build/check full Space Grotesk WOFF2 without subsetting.
+"""Build/check the complete Space Grotesk WOFF2 or the VCHA title fallback.
 Reproducible toolchain: fontTools 4.61.1 and Node 24.19.0 (built-in Brotli).
+VCHA subset: fontTools 4.56.0 and Node 24.16.0 (built-in Brotli 1.2.0).
 No downloads. Other Brotli versions may produce different compressed bytes.
-Run from any directory: python scripts/build-spacegrotesk-woff2.py [--check]
+From apps/idol-site: python scripts/build-spacegrotesk-woff2.py [--vcha] [--check]
+The optional --vcha mode targets only the inline WOFF2 in vcha-artist.css.
 The original TTF and OFL remain the source of truth and are never modified.
 """
 import argparse
+import base64
 import hashlib
 import io
 from pathlib import Path
+import re
 import subprocess
 import types
 
@@ -74,12 +78,51 @@ def verify(source, output):
     return len(original.getGlyphOrder())
 
 
+def vcha_fallback(source, check):
+    from fontTools import subset
+    from fontTools.varLib.instancer import instantiateVariableFont
+
+    letters = 'VCHAGIRLSET'
+    font = TTFont(io.BytesIO(source), recalcTimestamp=False)
+    instantiateVariableFont(font, {'wght': 700}, inplace=True, updateFontNames=True)
+    options = subset.Options()
+    # Keep copyright, family/style, version and OFL records, including the license URL.
+    options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14, 16, 17]
+    subsetter = subset.Subsetter(options=options)
+    subsetter.populate(text=letters)
+    subsetter.subset(font)
+    static = io.BytesIO()
+    font.save(static)
+    output = convert(static.getvalue())
+    verify(static.getvalue(), output)
+    decoded = TTFont(io.BytesIO(output), recalcTimestamp=False)
+    assert set(decoded.getBestCmap()) == set(map(ord, letters))
+    assert decoded['OS/2'].usWeightClass == 700 and 'fvar' not in decoded
+    assert 'GPOS' in decoded and 'Open Font License' in decoded['name'].getDebugName(13)
+
+    target = ROOT / 'components/vcha-artist.css'
+    css = target.read_bytes()
+    marker = rb"(?<=font-family:VchaHeadlineFallback;src:url\('data:font/woff2;base64,)[A-Za-z0-9+/=]*(?='\))"
+    updated, count = re.subn(marker, base64.b64encode(output), css)
+    if count != 1:
+        raise ValueError('Expected exactly one inline VchaHeadlineFallback face')
+    if check and updated != css:
+        raise ValueError('VCHA title fallback differs from the documented toolchain')
+    if not check and updated != css:
+        target.write_bytes(updated)
+    print(f'VCHA and GIRLSET: {len(letters)} letters, static Bold, {len(output)} WOFF2 bytes')
+    print('WOFF2 SHA256:', hashlib.sha256(output).hexdigest())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='verify committed bytes without writing')
+    parser.add_argument('--vcha', action='store_true', help='generate only the inline title fallback')
     args = parser.parse_args()
     source = SOURCE.read_bytes()
     assert hashlib.sha256(source).hexdigest() == SOURCE_SHA256, 'Unexpected source font'
+    if args.vcha:
+        return vcha_fallback(source, args.check)
     output = convert(source)
     count = verify(source, output)
     if args.check:

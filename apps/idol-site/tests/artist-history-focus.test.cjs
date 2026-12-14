@@ -11,7 +11,7 @@ function harness(state=null,timeline=false){
  const remove=(name,fn)=>listeners.get(name)?.delete(fn);
  const document={addEventListener:add,removeEventListener:remove,querySelector:selector=>timeline&&selector==='[data-timeline-host]'?{}:null,body:{},querySelectorAll:s=>s==='[data-member-work-trigger]'?[trigger]:[]};
  const react={useCallback:f=>f,useRef:v=>({current:v}),useEffect:f=>effects.push(f),useLayoutEffect:f=>layouts.push(f)};
- const globals={history,location,window,document,Element,URL,performance:{now:()=>now},addEventListener:add,removeEventListener:remove,requestAnimationFrame:f=>{frames.set(++serial,f);return serial},cancelAnimationFrame:id=>frames.delete(id),ResizeObserver:class{observe(){}disconnect(){}}};
+ const globals={history,location,window,document,Element,URL,URLSearchParams,performance:{now:()=>now},addEventListener:add,removeEventListener:remove,requestAnimationFrame:f=>{frames.set(++serial,f);return serial},cancelAnimationFrame:id=>frames.delete(id),ResizeObserver:class{observe(){}disconnect(){}}};
  const modules={};function load(name){if(modules[name])return modules[name];const exports={};const code=ts.transpileModule(fs.readFileSync('components/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext('(function(require,exports){'+code+'})',globals)(n=>n==='react'?react:load(n.startsWith('./')?n.slice(2):n),exports);return modules[name]=exports}
  const flush=()=>{const pending=[...frames.values()];frames.clear();for(const f of pending)f()};
  const emit=(name,event)=>{for(const f of listeners.get(name)??[])f(event)};

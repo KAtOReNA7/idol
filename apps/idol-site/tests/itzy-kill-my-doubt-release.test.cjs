@@ -16,6 +16,29 @@ const albumPath = '/artists/itzy/releases/kill-my-doubt';
 const coverPath = '/artist/itzy/kill-my-doubt/cover-480.webp';
 const sourceSet = coverPath + ' 480w, /artist/itzy/kill-my-doubt/cover-720.webp 720w';
 
+test('ITZY reserves the actual image dimensions before the home and directory covers load', async () => {
+  const categories = ['solo','collaboration','soundtrack','version','special_single','video_release'];
+  const extras = categories.flatMap(category => content.supplementalReleases.filter(item => item.category === category));
+  assert.equal(extras.length, 10);
+  for (const [section,items] of [['overview',content.releases.slice(0,3)], ['records',[...content.releases,...extras]]]) {
+    const page = parse(await renderArtist(artist, {section}));
+    const cards = page.querySelectorAll('.iz-discography a');
+    assert.equal(cards.length, section === 'overview' ? 3 : 35);
+    for (const [index,item] of items.entries()) {
+      const card = cards[index];
+      const local = section === 'records' && item.id === albumId;
+      const image = card.querySelector('.iz-album-cover img');
+      const src = local ? coverPath : item.image;
+      const {width,height} = imageSize(fs.readFileSync('public' + src));
+      const label = section + ' / ' + item.title;
+      assert.equal(card.getAttribute('href'), local ? albumPath : item.sourceUrl, label);
+      assert.equal(card.getAttribute('target'), local ? undefined : '_blank', label);
+      assert.equal(image.getAttribute('src'), src, label);
+      assert.deepEqual([image.getAttribute('width'),image.getAttribute('height')], [String(width),String(height)], label);
+    }
+  }
+});
+
 test('the existing ITZY directory card opens the album locally and the other covers retain their destinations', async () => {
   const page = parse(await renderArtist(artist, {section:'records'}));
   const grid = page.querySelector('.iz-discography');

@@ -47,7 +47,7 @@ const number=(v:number|null)=>v===null?'待评':v.toFixed(1);
 const external=(url:string)=>safeGroupLink(url)??undefined;
 function subscribe(fn:()=>void){window.addEventListener('popstate',fn);window.addEventListener('artist-location-change',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('artist-location-change',fn);};}
 function A({href,children,...props}:ComponentProps<'a'>){return href?<a href={href} {...props}>{children}</a>:<span>{children}</span>;}
-function Picture({src,alt,priority=false,identityKey,missingLabel='本 MV 个人造型图暂缺'}:{src?:string|null;alt:string;priority?:boolean;identityKey?:string;missingLabel?:string}){return <ReliableImage src={src} identityKey={identityKey??src??alt} alt={alt} priority={priority} referrerPolicy="no-referrer" missing={<div className="kk-photo-empty"><ImageIcon size={22}/><span>{missingLabel}</span></div>} errorFallback={<div className="kk-photo-empty"><ImageIcon size={22}/><span>图片暂未加载</span></div>}/>;}
+function Picture({src,alt,priority=false,identityKey,missingLabel='本 MV 个人造型图暂缺',width,height}:{src?:string|null;alt:string;priority?:boolean;identityKey?:string;missingLabel?:string;width?:number;height?:number}){return <ReliableImage src={src} width={width} height={height} identityKey={identityKey??src??alt} alt={alt} priority={priority} referrerPolicy="no-referrer" missing={<div className="kk-photo-empty"><ImageIcon size={22}/><span>{missingLabel}</span></div>} errorFallback={<div className="kk-photo-empty"><ImageIcon size={22}/><span>图片暂未加载</span></div>}/>;}
 function Heading({label,title,onMore}:{label:string;title:string;onMore?:()=>void}){return <div className="kk-heading"><div>{label&&<small>{label}</small>}<h2>{title}</h2></div>{onMore&&<button onClick={onMore}>查看全部<ArrowUpRight size={14}/></button>}</div>;}
 function DebutOpening({content,work,returnTo,openPhoto}:{
  content:KiiikiiiContent;
@@ -144,7 +144,7 @@ export default function KiiikiiiArtist({initialSearch='',content,debutEdition}:{
 <section className="kk-home-members"><Heading label="" title="成员" onMore={()=>select('members')}/>{roster()}</section>
 <ArtistInformation slug="kiiikiii" catalog={data}/>
 <section className="kk-listen-first"><Heading label="" title="MV 与舞台" onMore={()=>select('works')}/>{taste()}<div className="kk-work-grid">{collection.works.slice(0,3).map(w=><WorkCard key={w.id} work={w} returnTo={returnTo}/>)}</div></section>
-<section><Heading label="" title="专辑" onMore={()=>select('records')}/><div className="kk-release-grid">{content.releases.slice(0,3).map(r=><article key={r.id}><A href={releaseUrl(r.id)}><Picture src={r.image} alt={r.title+' 发行封面'}/><h3>{r.title}</h3><p>{r.date}</p></A></article>)}</div></section>
+<section><Heading label="" title="专辑" onMore={()=>select('records')}/><div className="kk-release-grid">{content.releases.slice(0,3).map(r=><article key={r.id}><A href={releaseUrl(r.id)}><Picture src={r.image} alt={r.title+' 发行封面'} width={1200} height={1200}/><h3>{r.title}</h3><p>{r.date}</p></A></article>)}</div></section>
 <section><Heading label="" title="大事时间轴" onMore={()=>select('updates')}/>{renderTimeline()}</section>
 <section className="kk-record-section"><Heading label="" title="销量与音乐节目" onMore={()=>select('records')}/>{records(true)}</section>
 </>}

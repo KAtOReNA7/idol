@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),vm=require('node:vm'),esbuild=require('esbuild');
-const source=esbuild.buildSync({stdin:{contents:`export * from './lib/idol/izna-native'; export {createIznaModule} from './lib/idol/izna-runtime/izna.mjs'; export {createAstraRuntime} from './lib/idol/izna-runtime/runtime.mjs'; export * from './lib/idol/izna-runtime/model.mjs';export {readIznaNavigationFocus,restoreIznaNavigationFocus} from './lib/idol/izna-runtime/host.mjs'; export {safeArtistReturn} from './lib/idol/artist-navigation';export {routeUrl} from './lib/idol/journey';export {projectCatalog} from './lib/idol/catalog';export {projectArtistCatalog} from './lib/idol/artist-catalog';`,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',external:['cloudflare:workers','server-only'],logLevel:'silent'}).outputFiles[0].text;
+const source=esbuild.buildSync({stdin:{contents:`export * from './lib/idol/izna-native'; export {createIznaModule} from './lib/idol/izna-runtime/izna.mjs'; export {createAstraRuntime} from './lib/idol/izna-runtime/runtime.mjs'; export * from './lib/idol/izna-runtime/model.mjs';export {mountIznaEditorial,readIznaNavigationFocus,restoreIznaNavigationFocus} from './lib/idol/izna-runtime/host.mjs'; export {safeArtistReturn} from './lib/idol/artist-navigation';export {routeUrl} from './lib/idol/journey';export {projectCatalog} from './lib/idol/catalog';export {projectArtistCatalog} from './lib/idol/artist-catalog';`,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',external:['cloudflare:workers','server-only'],logLevel:'silent'}).outputFiles[0].text;
 const mod={exports:{}};vm.runInThisContext('(function(require,module,exports){'+source+'\n})')(name=>name==='cloudflare:workers'?{env:{}}:name==='server-only'?{}:require(name),mod,mod.exports);
 const api=mod.exports,design=api.design,snapshot=require('../data/snapshot.json');
 const actual=api.projectArtistCatalog(api.projectCatalog(snapshot.tables,'snapshot',snapshot.capturedAt),design.group.id),clone=()=>structuredClone(actual);
@@ -79,6 +79,52 @@ test('candidate source stays byte-exact outside the approved home, roster, profi
   const match=selector.trim().match(/^\[data-astra-group="izna"\](?:\[data-astra-max-width~="(?:767|599)"\])?(.*)$/);
   assert.ok(match,selector);const inside=match[1].trim();
   assert.ok(inside.startsWith('.home-')||otherApprovedSelectors.has(inside),selector);
+ }
+});
+test('izna phone navigation adjusts fallback Latin labels and can wrap without changing desktop',async t=>{
+ const {parseHTML}=require('linkedom'),postcss=require('postcss');
+ const {document}=parseHTML('<html><body><div></div></body></html>');
+ let resize;
+ const win=Object.assign(new EventTarget(),{
+  document,location:new URL('https://test.invalid/artists/izna'),innerWidth:320,scrollY:0,
+  history:{replaceState(state){this.state=state;}},getComputedStyle:()=>({}),
+  ResizeObserver:class{constructor(callback){resize=callback;}observe(){}disconnect(){}},
+  requestAnimationFrame:()=>0,cancelAnimationFrame(){},setTimeout:()=>0,clearTimeout(){},
+ });
+ Object.defineProperty(document,'defaultView',{value:win});
+ const handle=api.mountIznaEditorial({host:document.querySelector('div'),data:design,resolveAsset:api.iznaAssetResolver});
+ t.after(()=>handle.destroy());
+ const {root,shadow}=handle;
+ const link=shadow.querySelector('link[data-astra-owned]');
+ link.onload();
+ await handle.ready;
+ const nav=root.querySelector('.home-hero-nav');
+ const labels=[...nav.querySelectorAll('a > span[lang="en"]')];
+ assert.deepEqual(labels.map(node=>node.textContent),['PROFILE','FILMS','HISTORY']);
+ assert.ok(nav.lastElementChild.matches('button.home-hero-original'));
+ const reset=postcss.parse(shadow.querySelector('style').textContent);
+ const native=postcss.parse(fs.readFileSync('public'+new URL(link.href).pathname,'utf8'));
+ const matching=(css,prop,node)=>{
+  const matches=[];
+  css.walkDecls(prop,decl=>{if(node.matches(decl.parent.selector))matches.push(decl);});
+  return matches;
+ };
+ for(const width of [305,375,767,768,1425]){
+  resize([{target:root,contentRect:{width}}]);
+  const phone=width<=767;
+  const wrap=matching(reset,'flex-wrap',nav);
+  assert.deepEqual(wrap.map(d=>d.value),phone?['wrap']:[],String(width));
+  for(const label of labels){
+   const adjust=matching(reset,'font-size-adjust',label);
+   assert.deepEqual(adjust.map(d=>d.value),phone?['ch-width .4']:[],String(width));
+   if(!phone)continue;
+   // The later font shorthand resets font-size-adjust at equal specificity.
+   const shorthand=matching(native,'font',label).find(d=>d.value.includes('IznaBebas'));
+   assert.ok(shorthand);
+   const weight=d=>d.parent.selector.match(/\[|\./g).length;
+   assert.ok(weight(adjust[0])>weight(shorthand));
+  }
+  assert.equal(matching(reset,'font-size-adjust',nav.lastElementChild).length,0);
  }
 });
 test('Figma roster and profiles preserve search, portraits, exact credits and module order for all seven people',()=>{

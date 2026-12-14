@@ -36,7 +36,7 @@ type Video=typeof design.works[number];
 const Navigation=createContext<(event:MouseEvent<HTMLAnchorElement>,target:string)=>void>(()=>{});
 function Link({to,children,className,memberId}:{to:string;children:ReactNode;className?:string;memberId?:string}){const go=useContext(Navigation);return <a href={to} className={className} data-artist-member-trigger={memberId} onClick={e=>go(e,to)}>{children}</a>;}
 function Arrow({back=false}:{back?:boolean}){return <svg aria-hidden="true" viewBox="0 0 24 24" className={'sp-arrow'+(back?' is-back':'')}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;}
-function Picture({src,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean}){return <ReliableImage src={src} identityKey={src} alt={alt} className={'sp-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
+function Picture({src,width,height,alt,className='',priority=false}:{src:string;alt:string;className?:string;priority?:boolean;width?:number;height?:number}){return <ReliableImage src={src} width={width} height={height} identityKey={src} alt={alt} className={'sp-photo '+className} priority={priority} retryMode="external" missing={<p>暂无图片</p>} errorFallback={<p role="status">图片暂时无法加载，可重试。</p>}/>;}
 function subscribe(cb:()=>void){window.addEventListener('popstate',cb);window.addEventListener('artist-location-change',cb);return()=>{window.removeEventListener('popstate',cb);window.removeEventListener('artist-location-change',cb);};}
 
 
@@ -154,7 +154,7 @@ export default function SpiaArtist({content,initialSearch=''}:{content:Candidate
  <header className="sp-marquee-title"><img src="/artist/spia/identity/official-mark.png" alt="" width={51} height={56}/><h1>SPIA <span lang="ko">수피아</span></h1></header>
  <div className="sp-promo-spread">
   <figure className="sp-marquee-photo">
-   <OriginalPhotoLink className="sp-photo-button" aria-label="查看团体原图" href={originalPhoto(content.hero.image!)} onOpen={src=>setLightbox({src,label:'SPIA · Deeeep 五人宣传照'})}><Picture src={content.hero.image!} alt="SPIA 在《Deeeep》宣传照中的五位成员" priority/></OriginalPhotoLink>
+   <OriginalPhotoLink className="sp-photo-button" aria-label="查看团体原图" href={originalPhoto(content.hero.image!)} onOpen={src=>setLightbox({src,label:'SPIA · Deeeep 五人宣传照'})}><Picture src={content.hero.image!} width={600} height={400} alt="SPIA 在《Deeeep》宣传照中的五位成员" priority/></OriginalPhotoLink>
    <figcaption>《Deeeep》五人宣传照 · <a href={content.hero.sourceUrl??undefined} target="_blank" rel="noopener noreferrer">Campus Entertainment / KBS ↗</a></figcaption>
   </figure>
   <figure className="sp-marquee-art">

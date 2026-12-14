@@ -309,9 +309,12 @@
 /* A scaled Figma underlay can still contribute its unscaled width to scrollable
    overflow. Contain only the decorative layer, keeping text and focus outside. */
 .unis-figma .uf-main .uf-native-surface{overflow-x:clip}
-.unis-figma .uf-native-rule{top:auto;bottom:0;height:1px}
+/* Header and footer rules can be wider than their hosts before hydration. */
+.unis-figma .uf-native-rule{top:auto;bottom:0;height:1px;overflow-x:clip}
 .unis-figma .uf-rule-top{top:0;bottom:auto}
-.unis-figma .uf-header-surface{position:absolute;top:0;left:0;right:0;height:80px;isolation:isolate;pointer-events:none}
+/* Keep the background inside the frame before its first measurement too.
+   The header controls and their focus outlines are outside this layer. */
+.unis-figma .uf-header-surface{position:absolute;top:0;left:0;right:0;height:80px;isolation:isolate;pointer-events:none;overflow-x:clip}
 .unis-figma :is(.uf-header,.uf-footer,.uf-title,.uf-work-row,.uf-release-row){border:0}
 .unis-figma .uf-native-host.uf-button{border:0;padding-block:10px}
 .unis-figma .uf-outline.uf-native-host{border:0}

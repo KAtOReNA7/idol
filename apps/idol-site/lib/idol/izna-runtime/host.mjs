@@ -1,4 +1,4 @@
-import {editorialRequest,bindEditorialLinks,presentEditorialStageAction,presentEditorialMvAction,editorialMvFocus,restoreEditorialMvFocus,updateEditorialAccounts} from '../editorial-mv-links.mjs';
+import {editorialRequest,bindEditorialLinks,presentEditorialStageAction,presentEditorialMvAction,editorialMvFocus,restoreEditorialMvFocus,editorialReleaseFocus,restoreEditorialReleaseFocus,updateEditorialAccounts} from '../editorial-mv-links.mjs';
 import {createAstraRuntime} from './runtime.mjs';
 import {createIznaModule} from './izna.mjs';
 import {groups,reviewPath,validRoute,readReviewUrl,artistUrl,nativeHref,reviewState,savedPosition,publicPosition,routeCategory} from './model.mjs';
@@ -9,7 +9,7 @@ const nativeActions=new Set(['open-member','open-work','open-rating']);
 export function readIznaNavigationFocus(root){
   const active=deepActiveElement(root.ownerDocument),action=active?.dataset?.iznaNativeFocus;
   if(!root.contains(active))return null;
-  return nativeActions.has(action)?{kind:'native',value:action}:editorialMvFocus(root,active)??focusKey(root);
+  return nativeActions.has(action)?{kind:'native',value:action}:editorialMvFocus(root,active)??editorialReleaseFocus(root,active)??focusKey(root);
 }
 export function restoreIznaNavigationFocus(root,key){
   if(key?.kind==='native'&&nativeActions.has(key.value)){
@@ -19,7 +19,7 @@ export function restoreIznaNavigationFocus(root,key){
     if(button&&!button.disabled&&!button.closest('[hidden],[inert],[aria-hidden="true"]')){button.focus({preventScroll:true});return true;}
     restoreFocus(root,null);return false;
   }
-  if(!restoreEditorialMvFocus(root,key))restoreFocus(root,key?.occurrence===undefined?key:null);
+  if(!restoreEditorialReleaseFocus(root,key)&&!restoreEditorialMvFocus(root,key))restoreFocus(root,key?.occurrence===undefined?key:null);
   return true;
 }
 const reset=`:host{all:initial;display:block;min-width:0;isolation:isolate;color-scheme:light}
@@ -27,6 +27,9 @@ const reset=`:host{all:initial;display:block;min-width:0;isolation:isolate;color
 [data-astra-review-root] *,[data-astra-review-root] *::before,[data-astra-review-root] *::after{box-sizing:border-box}
 [data-astra-review-root] .astra-native-pending{margin:24px;padding:16px;border:1px solid currentColor;font:14px/1.6 Arial,sans-serif}
 [data-astra-review-root] .astra-native-pending button{font:inherit;padding:8px}.astra-native-pending button:disabled{cursor:not-allowed}
+[data-astra-review-root="izna"][data-astra-max-width~="767"] .home-hero-nav{flex-wrap:wrap}
+/* Bebas Neue's zero advances 400 of 1000 units. Match it during font swap. */
+[data-astra-review-root="izna"][data-astra-max-width~="767"] .home-hero-nav>a>span[lang="en"]{font-size-adjust:ch-width .4}
 @media(prefers-reduced-motion:reduce){[data-astra-review-root] *,[data-astra-review-root] *::before,[data-astra-review-root] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}`;
 
 /** Mount the accepted pages in an owned ShadowRoot; never reads a catalog/API.
@@ -48,7 +51,7 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
   const path=reviewPath(slug),baseUrl=new URL(path+'/',win.location.origin).href;
   let handle=null,dead=false,mountedUrl=null,mountedRoute=null,replaying=false,settleStyles=null,deferredNativeFocus=null;
   let memberDirectory=null;
-  let scrollFrame=null,restoreObserver=null,restoreTimer=null,restoreEpoch=0;
+  let scrollFrame=null,restoreObserver=null,restoreTimer=null,restoreEpoch=0,restorePending=false;
   const frames=new Set(),off=[];
   const currentUrl=()=>win.location.pathname+win.location.search+win.location.hash;
   const navigationFocus=()=>readIznaNavigationFocus(root)??deferredNativeFocus;
@@ -66,11 +69,23 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
     if(dead||!mountedUrl||currentUrl()!==mountedUrl)return;
     win.history.replaceState({...reviewState(win.history.state,mountedUrl,win.scrollY,focus),iznaRendererRoute:mountedRoute},'',mountedUrl);
   };
-  const cancelRestore=()=>{restoreEpoch++;restoreObserver?.disconnect();restoreObserver=null;if(restoreTimer!==null)win.clearTimeout(restoreTimer);restoreTimer=null;};
+  const cancelRestore=()=>{restoreEpoch++;restorePending=false;restoreObserver?.disconnect();restoreObserver=null;if(restoreTimer!==null)win.clearTimeout(restoreTimer);restoreTimer=null;};
   const restore=saved=>{
     cancelRestore();const url=mountedUrl,epoch=restoreEpoch;
-    frame(()=>frame(()=>{
-      if(epoch!==restoreEpoch||currentUrl()!==url)return;
+    // Drop a queued save from the outgoing page. Repeated wheel events on
+    // the same page must still coalesce into one save of the final position.
+    if(scrollFrame!==null){
+      win.cancelAnimationFrame(scrollFrame);
+      frames.delete(scrollFrame);
+      scrollFrame=null;
+    }
+    // The renderer has already queued its own page work. Restore on the same
+    // paint, then let ResizeObserver handle late changes in content height.
+    restorePending=true;
+    frame(()=>{
+      if(epoch!==restoreEpoch)return;
+      restorePending=false;
+      if(currentUrl()!==url)return;
       const route=readReviewUrl(data,url),eventKey=route?.startsWith('#/timeline?')?new URLSearchParams(route.split('?')[1]).get('event'):null;
       const eventTarget=eventKey?[...root.querySelectorAll('[data-event-key]')].find(n=>n.dataset.eventKey===eventKey):null;
       restoreNavigationFocus(saved?.focus??(eventTarget?{kind:'event',value:eventKey}:null));
@@ -78,7 +93,7 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
       apply();
       if(win.ResizeObserver){restoreObserver=new win.ResizeObserver(apply);restoreObserver.observe(root);}
       restoreTimer=win.setTimeout(cancelRestore,1500);
-    }));
+    });
   };
   const canRequest=request=>!dead&&currentUrl()===mountedUrl&&typeof native?.open==='function'&&!!nativeHref(data,request,native);
   const nativeRequest=(hash=mountedRoute,returnTo=hash)=>editorialRequest(data,hash,returnTo,routeCategory);
@@ -201,12 +216,12 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
       return {status:'mounted'};
     }catch(error){destroy();throw error;}
   })();
-  function navigate(hash) {
+  function navigate(hash,source) {
     if(dead||!validRoute(data,hash)||currentUrl()!==mountedUrl)return false;
     if(mountedRoute?.split('?')[0]==='#/members'&&hash.startsWith('#/person/')){
       memberDirectory={url:mountedUrl,y:win.scrollY,focus:{kind:'href',value:artistUrl(data,hash)}};
     }
-    remember();handle?.navigate(hash);return true;
+    remember(editorialReleaseFocus(root,source));handle?.navigate(hash);return true;
   }
   const changed=()=>{
     if(dead||currentUrl()===mountedUrl)return;
@@ -220,7 +235,10 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
   listen(win,'popstate',changed);listen(win,'hashchange',changed);listen(win,'artist-location-change',changed);
   listen(win,'pagehide',()=>remember());
   listen(win,'pageshow',event=>{if(event.persisted&&!dead)restore(savedPosition(win.history.state,mountedUrl));});
-  listen(win,'scroll',()=>{if(scrollFrame!==null||restoreObserver)return;scrollFrame=frame(()=>{scrollFrame=null;remember();});},{passive:true});
+  listen(win,'scroll',()=>{
+    if(scrollFrame!==null||restorePending||restoreObserver)return;
+    scrollFrame=frame(()=>{scrollFrame=null;remember();});
+  },{passive:true});
   for(const name of ['wheel','touchstart','pointerdown','keydown'])listen(win,name,()=>{deferredNativeFocus=null;cancelRestore();},{passive:true});
   listen(root,'click',event=>{
     const nativeControl=event.target.closest?.('[data-astra-native-open]');
@@ -238,7 +256,12 @@ export function mountIznaEditorial({host,data,resolveAsset,native,onStatus=()=>{
       }
       event.stopImmediatePropagation();return;
     }
-    if(a.dataset.iznaRoute){remember({kind:'href',value:href});if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();event.stopImmediatePropagation();navigate(a.dataset.iznaRoute);}return;}
+    if(a.dataset.iznaRoute){
+      if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){
+        event.preventDefault();event.stopImmediatePropagation();navigate(a.dataset.iznaRoute,a);
+      }else remember({kind:'href',value:href});
+      return;
+    }
     if(href?.startsWith('#/')&&!validRoute(data,href)){event.preventDefault();event.stopImmediatePropagation();return;}
     remember({kind:'href',value:href});
   },true);

@@ -1,2 +1,6 @@
 import UdttNativeDesign from '@/components/candidate/udtt-native-design';
-export default function Page(){return <UdttNativeDesign/>;}
+import UdttReleaseReturn from '@/components/udtt-release-return';
+
+export default function Page() {
+  return <><UdttReleaseReturn/><UdttNativeDesign/></>;
+}

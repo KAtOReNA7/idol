@@ -60,7 +60,7 @@ function syntheticCatalog() {
 }
 
 async function mount(t, hash, canEdit = false, catalog = syntheticCatalog()) {
-  const {document, window: dom} = parseHTML('<html><body><div id="host"></div></body></html>');
+  const {document, window: dom} = parseHTML('<html><body><div data-udtt-native-host><div id="host"></div></div></body></html>');
   const {origin, pathname, search} = new URL('/artists/udtt', 'https://test.invalid');
   const assigned = [], status = [];
   const win = Object.assign(new EventTarget(), {
@@ -78,9 +78,9 @@ async function mount(t, hash, canEdit = false, catalog = syntheticCatalog()) {
   await page.ready;
   assert.equal(status.at(-1), 'UDTT · 资料已载入');
   assert.equal(page.root.querySelector('img[src]'), null);
-  return {root: page.root, assigned, click(node) {
+  return {root: page.root, shadow: page.shadow, win, dom, document, assigned, click(node, modifiers = {}) {
     const event = new dom.Event('click', {bubbles: true, cancelable: true});
-    Object.defineProperty(event, 'button', {value: 0});
+    Object.assign(event, {button: 0}, modifiers);
     node.dispatchEvent(event);
     return event;
   }};
@@ -233,4 +233,225 @@ test('UDTT 成员身份失配时停用记录入口，保留可操作的说明', 
   assert.match(root.querySelector('[data-member-module="records"]').textContent, /暂时无法打开成员记录，请稍后重试。/);
   click(button);
   assert.equal(assigned.length, 0);
+});
+
+const releaseReturn = buildSync({
+  entryPoints: [path.join(__dirname, '../components/udtt-release-return.tsx')],
+  bundle: true, write: false, format: 'cjs', platform: 'node', external: ['react'],
+}).outputFiles[0].text;
+
+// The native host owns rendering, navigation, identity checks and history writes.
+// LinkeDOM needs a simulated history stack, composed click and focus/geometry.
+async function releaseJourney(t, hash = '') {
+  const {root, shadow, win, dom, document, assigned, click} = await mount(t, hash);
+  const entries = [{state: win.history.state, url: '/artists/udtt' + hash}];
+  const frames = new Map(), scrolls = [], focuses = [];
+  let index = 0, serial = 0, cleanup;
+  const move = url => {
+    const {href, pathname, search, hash} = new URL(url, win.location.origin);
+    Object.assign(win.location, {href, pathname, search, hash});
+  };
+  win.history = {
+    get state() { return entries[index].state; },
+    replaceState(state, _, url) { entries[index] = {state, url}; move(url); },
+    pushState(state, _, url) { entries.splice(++index, Infinity, {state, url}); move(url); },
+    go(delta) {
+      index += delta;
+      move(entries[index].url);
+      win.dispatchEvent(new Event('popstate'));
+      win.dispatchEvent(new Event('hashchange'));
+    },
+  };
+  win.scrollTo = ({top}) => { scrolls.push(top); win.scrollY = top; };
+  Object.defineProperty(shadow, 'activeElement', {get() {
+    const active = focuses.at(-1)?.node;
+    return active?.isConnected ? active : null;
+  }});
+  Object.defineProperty(document, 'activeElement', {get: () => shadow.activeElement ? shadow.host : document.body});
+  const prototype = dom.HTMLElement.prototype, originalFocus = prototype.focus;
+  prototype.focus = function(options) {
+    if (this.getRootNode() === shadow) focuses.push({node: this, options});
+    originalFocus.call(this, options);
+  };
+  t.after(() => { cleanup?.(); prototype.focus = originalFocus; });
+  const adapter = {};
+  runInNewContext(releaseReturn, {
+    module: adapter, window: win, document, history: win.history, location: win.location,
+    HTMLAnchorElement: dom.HTMLAnchorElement, getComputedStyle: () => ({visibility: 'visible'}),
+    requestAnimationFrame(fn) { frames.set(++serial, fn); return serial; },
+    cancelAnimationFrame(id) { frames.delete(id); },
+    require(name) { assert.equal(name, 'react'); return {useEffect(fn) { cleanup = fn(); }}; },
+  });
+  adapter.exports.default();
+  const settle = async () => { await new Promise(resolve => setImmediate(resolve)); };
+  const flush = () => {
+    const pending = [...frames.values()];
+    frames.clear();
+    for (const a of root.querySelectorAll('a[href]')) a.getClientRects ??= () => [{}];
+    pending.forEach(fn => fn());
+  };
+  const open = async (node, modifiers = {}) => {
+    const anchor = node.closest('a');
+    const event = Object.assign(new Event('click', {cancelable: true}), {
+      button: 0, composedPath: () => [node, anchor, root, shadow, shadow.host, document, win],
+    }, modifiers);
+    win.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, false);
+    const native = click(node, modifiers);
+    await settle();
+    flush();
+    return native;
+  };
+  const links = href => [...root.querySelectorAll('article.ud-edition a[href]')].filter(a => a.getAttribute('href') === href);
+  return {root, shadow, win, scrolls, focuses, entries, assigned, links, settle, flush, open, cleanup};
+}
+
+for (const hash of ['', '#/udtt/works', '#/udtt/works?type=release', '#/udtt/works?type=release&q=VIPER']) {
+  test('UDTT 封面、发行名和详情链接分别返回原入口 ' + (hash || '首页'), async t => {
+    const h = await releaseJourney(t, hash);
+    const hrefs = [...h.root.querySelectorAll('article.ud-edition a.ud-sleeve')].map(a => a.getAttribute('href'));
+    assert.equal(hrefs.length, hash.includes('VIPER') ? 1 : 3);
+    for (const method of ['history', 'native']) for (const href of hrefs) for (const position of [0, 1, 2]) {
+      assert.equal(h.links(href).length, 3);
+      const trigger = h.links(href)[position];
+      trigger.focus();
+      h.win.scrollY = 423;
+      await h.open(trigger.querySelector('img') ?? trigger);
+      assert.equal(h.win.location.hash, href);
+      const oldScrollCount = h.scrolls.length;
+      const oldFocusCount = h.focuses.length;
+      if (method === 'native') await h.open(h.root.querySelector('a.ud-back'));
+      else { h.win.history.go(-1); await h.settle(); h.flush(); }
+      assert.equal(h.shadow.activeElement, h.links(href)[position], method + ' ' + href + ' #' + position);
+      assert.equal(h.focuses.slice(oldFocusCount).filter(f => f.node === h.shadow.activeElement).length, 1);
+      assert.equal(h.focuses.at(-1).options.preventScroll, true);
+      assert.deepEqual(h.scrolls.slice(oldScrollCount), [423]);
+      assert.deepEqual(Object.keys(h.win.history.state), ['sol15Review']);
+    }
+  });
+}
+
+test('UDTT 前进后再次后退仍回原链接，取消导航不产生记录', async t => {
+  const h = await releaseJourney(t);
+  const trigger = h.root.querySelector('article.ud-edition .ud-text-link');
+  const href = trigger.getAttribute('href');
+  await h.open(trigger, {ctrlKey: true});
+  assert.equal(h.entries.length, 1);
+  const identity = trigger.dataset.actionIdentity;
+  trigger.dataset.actionIdentity = '{}';
+  await h.open(trigger);
+  assert.equal(h.entries.length, 1);
+  trigger.dataset.actionIdentity = identity;
+  await h.open(trigger);
+  for (const delta of [-1, 1, -1]) {
+    h.win.history.go(delta); await h.settle(); h.flush();
+    if (delta < 0) assert.equal(h.shadow.activeElement, h.links(href)[2]);
+    else assert.equal(h.shadow.activeElement.tagName, 'MAIN');
+  }
+  assert.deepEqual(h.assigned, []);
+});
+
+test('UDTT 时间轴的独立发行入口仍由原生页面恢复', async t => {
+  const h = await releaseJourney(t, '#/udtt/timeline');
+  const link = h.root.querySelector('a[data-udtt-event-release]');
+  const href = link.getAttribute('href');
+  h.win.scrollY = 214;
+  await h.open(link);
+  assert.equal(h.win.location.hash, href);
+  h.win.history.go(-1); await h.settle();
+  const nativeCount = h.focuses.length;
+  h.flush();
+  assert.equal(h.focuses.length, nativeCount);
+  assert.equal(h.shadow.activeElement.getAttribute('href'), href);
+  assert.equal(h.win.scrollY, 214);
+});
+
+test('UDTT 首页普通目录入口和原 MV 不由发行补焦接管', async t => {
+  const h = await releaseJourney(t);
+  const href = '#/udtt/works';
+  const directory = () => [...h.root.querySelectorAll('a[href]')].filter(a => a.getAttribute('href') === href);
+  assert.ok(directory().length > 1);
+  await h.open(directory().at(-1));
+  h.win.history.go(-1); await h.settle();
+  const nativeCount = h.focuses.length;
+  h.flush();
+  assert.equal(h.focuses.length, nativeCount);
+  const link = h.root.querySelector('a[data-udtt-mv]');
+  assert.equal((await h.open(link)).defaultPrevented, false);
+  const route = production.readRoute(link.getAttribute('href'));
+  assert.equal(route.work, mv.bindings[0].workId);
+  assert.equal(route.artistReturn, '/artists/udtt');
+  assert.equal(h.focuses.length, nativeCount);
+});
+
+test('UDTT 其他操作、入口变化、弹窗或页面卸载后不补焦', async t => {
+  const h = await releaseJourney(t);
+  for (const reason of ['keydown', 'pointerdown', 'wheel', 'touchstart', 'pagehide', 'focus', 'modal', 'hidden', 'count', 'action', 'href', 'index', 'path', 'unmount']) {
+    const trigger = h.root.querySelector('article.ud-edition .ud-text-link');
+    const href = trigger.getAttribute('href');
+    await h.open(trigger);
+    h.win.history.go(-1); await h.settle();
+    const target = h.links(href)[2];
+    const state = h.win.history.state.sol15Review;
+    const oldState = {...state};
+    if (reason === 'focus') h.root.querySelector('a.ud-brand').focus();
+    else if (reason === 'modal') h.root.querySelector('main').setAttribute('aria-modal', 'true');
+    else if (reason === 'hidden') target.hidden = true;
+    else if (reason === 'count') h.links(href)[1].remove();
+    else if (reason === 'action') target.classList.remove('ud-text-link');
+    else if (reason === 'href') state.focus = href + '-other';
+    else if (reason === 'index') state.index++;
+    else if (reason === 'path') state.path += '-other';
+    else if (reason === 'unmount') h.cleanup();
+    else h.win.dispatchEvent(new Event(reason));
+    const before = h.focuses.length;
+    h.flush();
+    assert.equal(h.focuses.length, before, reason);
+    Object.assign(state, oldState);
+    if (reason === 'modal') h.root.querySelector('main').removeAttribute('aria-modal');
+    h.win.history.go(1); await h.settle(); h.flush();
+    h.win.history.go(-1); await h.settle(); h.flush();
+  }
+});
+
+test('UDTT 连看两张发行，前进再后退仍按每次实际点击返回标题和详情', async t => {
+  const h = await releaseJourney(t, '#/udtt/works?type=release');
+  const [a, b] = [...h.root.querySelectorAll('article.ud-edition a.ud-sleeve')].map(link => link.getAttribute('href'));
+  const go = async delta => { h.win.history.go(delta); await h.settle(); h.flush(); };
+  h.win.scrollY = 248;
+  await h.open(h.links(a)[1]);
+  await h.open(h.root.querySelector('a.ud-back'));
+  assert.equal(h.shadow.activeElement, h.links(a)[1]);
+  h.win.scrollY = 619;
+  await h.open(h.links(b)[2]);
+  for (let pass = 0; pass < 2; pass++) {
+    await go(-1);
+    assert.ok(h.shadow.activeElement === h.links(b)[2], '第二张的详情链接');
+    assert.equal(h.win.scrollY, 619);
+    await go(-1);
+    assert.equal(h.win.location.hash, a);
+    await go(-1);
+    assert.ok(h.shadow.activeElement === h.links(a)[1], '第一张的标题');
+    assert.equal(h.win.scrollY, 248);
+    if (!pass) await go(3);
+  }
+  // Replacing the first visit with a cover discards the previous title.
+  await h.open(h.links(a)[0]);
+  assert.equal(h.entries.length, 2);
+  await go(-1);
+  assert.ok(h.shadow.activeElement === h.links(a)[0]);
+  assert.deepEqual(h.assigned, []);
+});
+
+test('UDTT 在详情中另开团内目录，回到更早的列表仍定位原文字入口', async t => {
+  const h = await releaseJourney(t);
+  const trigger = h.root.querySelector('article.ud-edition .ud-text-link');
+  const href = trigger.getAttribute('href');
+  await h.open(trigger);
+  const directory = [...h.root.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === '#/udtt/works' && !a.matches('a.ud-back'));
+  assert.ok(directory);
+  await h.open(directory);
+  assert.equal(h.win.location.hash, '#/udtt/works');
+  for (let i = 0; i < 2; i++) { h.win.history.go(-1); await h.settle(); h.flush(); }
+  assert.ok(h.shadow.activeElement === h.links(href)[2]);
 });

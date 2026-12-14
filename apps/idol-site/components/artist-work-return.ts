@@ -1,3 +1,4 @@
+import {restoreArtistControl,visibleArtistControl} from './artist-control-return';
 import {tryArtistHistoryChange} from '../lib/idol/timeline/history-state';
 import {openTimelineWorkDocument,returnedFromTimelineWorkDocument} from './native-timeline-link-focus';
 
@@ -27,9 +28,7 @@ function returnsHere(href:string,path:string){
 
 function matches(href:string){
  return [...document.querySelectorAll<HTMLElement>(selector)].filter(el=>
-  hrefOf(el)===href&&!el.matches(':disabled,[download],[target]')&&
-  !el.closest('[inert],[hidden],[aria-hidden="true"],[aria-disabled="true"],[role="dialog"],dialog,[data-artist-timeline],[data-timeline-host]')&&
-  el.getClientRects?.().length&&getComputedStyle(el).visibility==='visible');
+  hrefOf(el)===href&&visibleArtistControl(el));
 }
 
 // Run after React has had a chance to cancel the click. Do not intercept the
@@ -48,7 +47,7 @@ function remember(event:MouseEvent){
  const saved:Source={path,href,index,count:all.length,entry:crypto.getRandomValues(new Uint32Array(4)).join('-')};
  const next={...history.state,artistWorkLink:saved,artistScroll:{path,y:window.scrollY}};
  // The legacy key identifies a work, but cannot distinguish these links.
- for(const k of ['memberWorkFocus','artistRosterFocus','artistTimelineLink','timelineReturn']){
+ for(const k of ['memberWorkFocus','artistRosterFocus','artistTimelineLink','timelineReturn','artistReleaseLink']){
   if(next[k]?.path===path)delete next[k];
  }
  if(tryArtistHistoryChange(()=>history.replaceState(next,'',location.href)))openTimelineWorkDocument(saved);
@@ -62,37 +61,10 @@ function restore(){
  const state={...history.state};
  delete state.artistWorkLink;
  tryArtistHistoryChange(()=>history.replaceState(state,'',location.href));
- let frame=0,focused:HTMLElement|undefined;
- const takeover=['keydown','pointerdown','touchstart','wheel','focusin','pagehide','popstate'] as const;
- const stop=(event?:Event)=>{
-  if(event?.type==='focusin'&&event.target===focused)return;
-  observer.disconnect();
-  window.clearTimeout(timer);
-  cancelAnimationFrame(frame);
-  for(const name of takeover)removeEventListener(name,stop,true);
- };
- const attempt=()=>{
-  frame=0;
-  const active=document.activeElement;
-  if(current()!==saved.path||document.querySelector('[aria-modal="true"],dialog[open]'))return stop();
-  if(focused?.isConnected)return;
-  if(active&&active!==focused&&active!==document.body&&active!==document.documentElement&&active!==document.getElementById('artist-content'))return stop();
+ return restoreArtistControl(saved.path,()=>{
   const all=matches(saved.href);
-  if(all.length!==saved.count)return;
-  // A catalog read can replace the first node after a successful focus.
-  // Retry only on replacement. Never refocus a still-mounted link.
-  focused=all[saved.index];
-  focused.focus({preventScroll:true});
-  if(document.activeElement!==focused)focused=undefined;
- };
- // Cold routes can show a home skeleton and add the real catalog later.
- const schedule=()=>{if(!frame)frame=requestAnimationFrame(attempt);};
- const observer=new MutationObserver(schedule);
- const timer=window.setTimeout(stop,12000);
- observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href','data-artist-work-href','hidden','inert','class','aria-hidden','disabled','aria-disabled','style']});
- for(const name of takeover)addEventListener(name,stop,{capture:true,passive:true});
- schedule();
- return stop;
+  if(all.length===saved.count)return all[saved.index];
+ });
 }
 
 export function installArtistWorkReturn(){

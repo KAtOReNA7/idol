@@ -1,0 +1,1036 @@
+{
+  "date": "2026-12-14",
+  "browser": "Codex 内置浏览器",
+  "source": "tests/browser/native-score-server.cjs · 真实读写函数与内存 SQLite。仅模拟空分、备注及失败。未登录正式站或读取私人记录。",
+  "scenarios": [
+    {
+      "name": "STAYC",
+      "work": "《SO BAD》ISA",
+      "screen": "成员评分 01 · 李采映 · ISA · 展开",
+      "test": "用隔离本人数据。从 ISA 照片下展开。核对姓名、表现分与造型分。保存 0 后重开，其他成员不变。访客只读。",
+      "figma": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-3767",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-4907"
+      ]
+    },
+    {
+      "name": "ITZY",
+      "work": "《WANNABE》彩领",
+      "screen": "成员评分 01 · 李彩领 · CHAERYEONG · 展开",
+      "test": "用隔离本人数据。在彩领照片下展开，核对《IT’z ME》同期照、双分和保存结果，切到舞台时收起成员区。访客只读。",
+      "figma": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-5960",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-6959"
+      ]
+    },
+    {
+      "name": "LE SSERAFIM",
+      "work": "《ANTIFRAGILE》洪恩采",
+      "screen": "成员评分 01 · 洪恩采 · HONG EUNCHAE · 展开",
+      "test": "用隔离本人数据。从洪恩采照片下展开，核对实际图片出处与时期说明。模拟保存失败，确认原值保留且可重试。访客只读。",
+      "figma": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-7871",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-8885"
+      ]
+    },
+    {
+      "name": "XG",
+      "work": "《WOKE UP》",
+      "screen": "成员评分 01 · 浅谷珠琳 · JURIN · 展开",
+      "test": "用隔离本人数据。核对本曲实际成员名单，展开任一可评成员并输入 0。核实姓名、评分对象与重开后的数值。访客只读。",
+      "figma": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-9797",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-10971"
+      ]
+    },
+    {
+      "name": "KISS OF LIFE",
+      "work": "《Sticky》原版",
+      "screen": "成员评分 01 · 沈寭园 · BELLE · 展开",
+      "test": "用隔离本人数据。确认原版和日语版可区分。在本人照片下展开，核对两项分数和备注。保存后重开，检查原版数据。访客只读。",
+      "figma": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-12046",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-12896"
+      ]
+    },
+    {
+      "name": "UDTT",
+      "work": "《REALLY REALLY》",
+      "screen": "成员评分 01 · 韩彩熙 · Han Chaehee · 展开",
+      "test": "用隔离本人数据。从公开作品进入，核对本人入口与展开状态。使用现有可用图，不引入受限原件。核对保存结果与返回位置。访客只读。",
+      "figma": [
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-13650",
+        "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1891-14476"
+      ]
+    }
+  ],
+  "passed": 18,
+  "runs": [
+    {
+      "rows": [
+        {
+          "attempts": 1,
+          "cards": 6,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "editor": 227.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "editor": 227.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "editor": 227.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 305
+            }
+          ],
+          "memberId": "recvxyICzHiov0",
+          "ok": true,
+          "otherMembersUnchanged": 5,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "stayc",
+          "videoId": "gMe1c4UegBY",
+          "workId": "recvxyH5pzZo3m",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 5,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 233.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 233.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 233.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 305
+            }
+          ],
+          "memberId": "recvxyICzHbJGN",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "itzy",
+          "stageReturn": true,
+          "videoId": "fE2h3lGlOsk",
+          "workId": "recvxyOz5XDQVh",
+          "writes": 1
+        },
+        {
+          "attempts": 2,
+          "cards": 5,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 233.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 233.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "保存失败",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 233.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 233.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 305
+            }
+          ],
+          "memberId": "recvxyICzHKBAo",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "rolledBack": true,
+          "slug": "lesserafim",
+          "videoId": "pyf8cbqyfPs",
+          "workId": "recvxyOz5XnR7U",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 7,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 236.6666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 236.6666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "editor": 236.6666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 305
+            }
+          ],
+          "memberId": "recvxDM2kSglhG",
+          "ok": true,
+          "otherMembersUnchanged": 6,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "xg",
+          "videoId": "5sT20edl02I",
+          "workId": "recvxDMFHNx0Zj",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 4,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "editor": 227.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "editor": 227.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 44,
+              "card": 256.66668701171875,
+              "editor": 227.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 305
+            }
+          ],
+          "memberId": "rec28ldbniBaWW",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "kissoflife",
+          "videoId": "IajeQM00yfE",
+          "workId": "rec28ldfRTrBpe",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 4,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 264.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 46,
+              "card": 264.66668701171875,
+              "editor": 235.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 46,
+              "card": 264.66668701171875,
+              "editor": 235.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 305
+            },
+            {
+              "buttonHeight": 46,
+              "card": 264.66668701171875,
+              "editor": 235.33334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 305
+            }
+          ],
+          "memberId": "recvxAPQCFRlmM",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "udtt",
+          "videoId": "aKRY80dEkJw",
+          "workId": "rec28ldfRTrPxZ",
+          "writes": 1
+        }
+      ],
+      "width": 320
+    },
+    {
+      "rows": [
+        {
+          "attempts": 1,
+          "cards": 6,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "editor": 297.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "editor": 297.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "editor": 297.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 375
+            }
+          ],
+          "memberId": "recvxyICzHiov0",
+          "ok": true,
+          "otherMembersUnchanged": 5,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "stayc",
+          "videoId": "gMe1c4UegBY",
+          "workId": "recvxyH5pzZo3m",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 5,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 303.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 303.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 303.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 375
+            }
+          ],
+          "memberId": "recvxyICzHbJGN",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "itzy",
+          "stageReturn": true,
+          "videoId": "fE2h3lGlOsk",
+          "workId": "recvxyOz5XDQVh",
+          "writes": 1
+        },
+        {
+          "attempts": 2,
+          "cards": 5,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 303.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 303.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "保存失败",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 303.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 303.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 375
+            }
+          ],
+          "memberId": "recvxyICzHKBAo",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "rolledBack": true,
+          "slug": "lesserafim",
+          "videoId": "pyf8cbqyfPs",
+          "workId": "recvxyOz5XnR7U",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 7,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 306.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 306.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "editor": 306.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 375
+            }
+          ],
+          "memberId": "recvxDM2kSglhG",
+          "ok": true,
+          "otherMembersUnchanged": 6,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "xg",
+          "videoId": "5sT20edl02I",
+          "workId": "recvxDMFHNx0Zj",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 4,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "editor": 297.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "editor": 297.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 44,
+              "card": 326.66668701171875,
+              "editor": 297.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 375
+            }
+          ],
+          "memberId": "rec28ldbniBaWW",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "kissoflife",
+          "videoId": "IajeQM00yfE",
+          "workId": "rec28ldfRTrBpe",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 4,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 334.66668701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 46,
+              "card": 334.66668701171875,
+              "editor": 305.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 46,
+              "card": 334.66668701171875,
+              "editor": 305.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 375
+            },
+            {
+              "buttonHeight": 46,
+              "card": 334.66668701171875,
+              "editor": 305.3333435058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 375
+            }
+          ],
+          "memberId": "recvxAPQCFRlmM",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "udtt",
+          "videoId": "aKRY80dEkJw",
+          "workId": "rec28ldfRTrPxZ",
+          "writes": 1
+        }
+      ],
+      "width": 390
+    },
+    {
+      "rows": [
+        {
+          "attempts": 1,
+          "cards": 6,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 241.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 241.1666717529297,
+              "editor": 211.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 241.1666717529297,
+              "editor": 211.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 241.1666717529297,
+              "editor": 211.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 1425
+            }
+          ],
+          "memberId": "recvxyICzHiov0",
+          "ok": true,
+          "otherMembersUnchanged": 5,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "stayc",
+          "videoId": "gMe1c4UegBY",
+          "workId": "recvxyH5pzZo3m",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 5,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 253.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 221.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 221.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 221.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 1425
+            }
+          ],
+          "memberId": "recvxyICzHbJGN",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "itzy",
+          "stageReturn": true,
+          "videoId": "fE2h3lGlOsk",
+          "workId": "recvxyOz5XDQVh",
+          "writes": 1
+        },
+        {
+          "attempts": 2,
+          "cards": 5,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 253.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 221.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 221.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "保存失败",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 221.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 221.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 1425
+            }
+          ],
+          "memberId": "recvxyICzHKBAo",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "rolledBack": true,
+          "slug": "lesserafim",
+          "videoId": "pyf8cbqyfPs",
+          "workId": "recvxyOz5XnR7U",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 7,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 253.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 229.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 229.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 253.1666717529297,
+              "editor": 229.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 1425
+            }
+          ],
+          "memberId": "recvxDM2kSglhG",
+          "ok": true,
+          "otherMembersUnchanged": 6,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "xg",
+          "videoId": "5sT20edl02I",
+          "workId": "recvxDMFHNx0Zj",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 4,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 241.1666717529297,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 241.1666717529297,
+              "editor": 211.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 241.1666717529297,
+              "editor": 211.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 38,
+              "card": 241.1666717529297,
+              "editor": 211.83334350585935,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 1425
+            }
+          ],
+          "memberId": "rec28ldbniBaWW",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "kissoflife",
+          "videoId": "IajeQM00yfE",
+          "workId": "rec28ldfRTrBpe",
+          "writes": 1
+        },
+        {
+          "attempts": 1,
+          "cards": 4,
+          "layout": [],
+          "measurements": [
+            {
+              "buttonHeight": 44,
+              "card": 346.88543701171875,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开前",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 46,
+              "card": 346.88543701171875,
+              "editor": 315.5520935058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "展开后",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 46,
+              "card": 346.88543701171875,
+              "editor": 315.5520935058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "已保存",
+              "viewport": 1425
+            },
+            {
+              "buttonHeight": 46,
+              "card": 346.88543701171875,
+              "editor": 315.5520935058594,
+              "outside": false,
+              "overflow": 0,
+              "phase": "重开",
+              "viewport": 1425
+            }
+          ],
+          "memberId": "recvxAPQCFRlmM",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "slug": "udtt",
+          "videoId": "aKRY80dEkJw",
+          "workId": "rec28ldfRTrPxZ",
+          "writes": 1
+        }
+      ],
+      "width": 1440
+    }
+  ]
+}

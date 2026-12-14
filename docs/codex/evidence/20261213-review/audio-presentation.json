@@ -1,0 +1,256 @@
+{
+  "checked": "2026-12-14",
+  "work": "EVERGLOW · Bon Bon Chocolat",
+  "scope": "本机开发版。包含三宽浏览器读数、Figma 读回、专项测试，以及共用封面调整后的音源与同页 MV 对照。未发布，未复验正式站。",
+  "workId": "recvxyH5pzrXIE",
+  "groupId": "recvxyEBDZ9Jl3",
+  "sources": {
+    "recording": {
+      "videoId": "ZO-runC5VTM",
+      "channel": "EVERGLOW - Topic",
+      "role": "专辑音源，保留原作品和六人既有评分入口",
+      "originalCatalogType": "官方MV",
+      "originalCatalogTitle": "EVERGLOW (에버글로우) - 봉봉쇼콜라 (Bon Bon Chocolat) MV"
+    },
+    "officialMv": {
+      "videoId": "HvGql8HwOIM",
+      "channel": "STONE MUSIC",
+      "policy": "view_only",
+      "role": "独立观看，关闭后回到原作品，不继承评分"
+    },
+    "stage": {
+      "videoId": "8i4h7xyp9tA",
+      "channel": "Mnet K-POP",
+      "version": "[EVERGLOW - Bon Bon Chocolat] Debut Stage | M COUNTDOWN 190321 EP.611",
+      "role": "舞台页仅显示本场整体舞台分"
+    },
+    "rules": "../../../../apps/idol-site/lib/idol/album-audio.ts",
+    "publicInventory": "../../../../apps/idol-site/data/stages/inventory.json",
+    "stageMap": "../../../../apps/idol-site/data/stage-videos.json"
+  },
+  "tests": {
+    "file": "../../../../apps/idol-site/tests/everglow-audio-presentation.test.cjs",
+    "before": {
+      "passed": 2,
+      "failed": 5
+    },
+    "after": {
+      "passed": 7,
+      "failed": 0
+    },
+    "scope": "公开资料加合成数据。检查未评分和 0 分、六份成员资料、作品详情、舞台、读取前后、错误网址及团体。未写入个人记录。"
+  },
+  "geometry": {
+    "method": "七个相同地址 × 三个相同视口。按入口和宽度一一配对，单位为 CSS 像素。两轮均记录正文宽、页面总宽、目标框、子项、链接。详情与舞台目标为分数栏。整页宽度和正文宽度逐条相等。",
+    "before": {
+      "observations": 21,
+      "items": 173,
+      "links": 60,
+      "misleadingCards": 15,
+      "audioCards": 0,
+      "boxOverflows": 0,
+      "itemOverflows": 0,
+      "widerThanBody": 0
+    },
+    "after": {
+      "observations": 21,
+      "items": 173,
+      "links": 60,
+      "misleadingCards": 0,
+      "audioCards": 15,
+      "boxOverflows": 0,
+      "itemOverflows": 0,
+      "widerThanBody": 0
+    },
+    "comparison": {
+      "identicalLinkLists": 21,
+      "unchangedLinkOccurrences": 60,
+      "directSourceCardLinks": 18,
+      "sourceCardLinksWithMatchingWorkAndReturn": 18,
+      "unchangedImageSources": true,
+      "shorterCards": 6,
+      "shorterByPx": 19.8,
+      "unchangedBoxHeights": 15
+    },
+    "labels": {
+      "group": ["官方MV · 韩文原版","音源 · 韩文原版"],
+      "groupAccessibleRating": ["MV 未评分","作品 未评分"],
+      "profile": ["EVERGLOW · 官方MV · 韩文原版","EVERGLOW · 专辑音源 · 韩文原版"],
+      "artistMemberRelease": ["MUSIC VIDEO · 观看与评分","ALBUM AUDIO · 收听与评分"],
+      "detail": ["MV · 播放视频 · MV 分数","音源 / MV · 播放音源 · 作品分数"],
+      "stage": "整体舞台分"
+    },
+    "imageAlternativeText": {
+      "artistMemberRelease": {
+        "observations": 9,
+        "before": "Bon Bon Chocolat MV 视频缩略图",
+        "after": "Bon Bon Chocolat 专辑音源封面"
+      },
+      "group": {
+        "observations": 3,
+        "beforeSharedCoverFix": "Bon Bon Chocolat · 对应视频封面",
+        "after": "Bon Bon Chocolat 专辑音源封面",
+        "needsRecheck": false,
+        "verifiedViewportBodyPairs": [[320,305],[390,375],[1440,1425]],
+        "audio": {"alt":"Bon Bon Chocolat 专辑音源封面","version":"音源 · 韩文原版","accessibleRating":"作品 未评分","matches":3},
+        "sameGroupControl": {"alt":"CODE · 对应视频封面","version":"官方MV · 韩文原版","accessibleRating":"MV 未评分","matches":3},
+        "method": "用 Codex 内置浏览器读取图片 alt、版本文字与分数 aria-label。三宽均无页面横向溢出，未模拟屏幕阅读器发音。"
+      }
+    },
+    "routes": {
+      "group": {
+        "label": "公共团体页作品卡",
+        "path": "/?view=groups&group=recvxyEBDZ9Jl3",
+        "measuredClass": "work-card"
+      },
+      "profile": {
+        "label": "E:U 个人档案关联作品",
+        "path": "/?view=members&member=recvxyICzHDN27",
+        "measuredClass": "member-work-card__body"
+      },
+      "artist": {
+        "label": "团内 MV 目录",
+        "path": "/artists/everglow?section=works&format=mv",
+        "measuredClass": "eg-film"
+      },
+      "member": {
+        "label": "团内 E:U 成员页",
+        "path": "/artists/everglow?section=members&member=recvxyICzHDN27",
+        "measuredClass": "eg-film"
+      },
+      "release": {
+        "label": "所属发行详情",
+        "path": "/artists/everglow?section=records&release=everglow-bugs-20238330",
+        "measuredClass": "eg-film"
+      },
+      "detail": {
+        "label": "作品详情的作品分数栏",
+        "path": "/?view=works&work=recvxyH5pzrXIE",
+        "measuredClass": "work-score"
+      },
+      "stage": {
+        "label": "舞台详情的整体舞台分栏",
+        "path": "/?view=works&work=recvxyH5pzrXIE&video=stage",
+        "measuredClass": "work-score"
+      }
+    },
+    "readings": [
+      {"route":"group","viewportPx":320,"bodyPx":305,"boxWidthPx":125.3,"beforeHeightPx":192.2,"afterHeightPx":192.2,"deltaHeightPx":0,"items":9,"links":0},
+      {"route":"profile","viewportPx":320,"bodyPx":305,"boxWidthPx":239.3,"beforeHeightPx":121.7,"afterHeightPx":121.7,"deltaHeightPx":0,"items":10,"links":0},
+      {"route":"artist","viewportPx":320,"bodyPx":305,"boxWidthPx":264.7,"beforeHeightPx":413.6,"afterHeightPx":393.8,"deltaHeightPx":-19.8,"items":7,"links":2,"versionLineBeforePx":39.6,"versionLineAfterPx":19.8},
+      {"route":"member","viewportPx":320,"bodyPx":305,"boxWidthPx":264.7,"beforeHeightPx":413.6,"afterHeightPx":393.8,"deltaHeightPx":-19.8,"items":7,"links":2,"versionLineBeforePx":39.6,"versionLineAfterPx":19.8},
+      {"route":"release","viewportPx":320,"bodyPx":305,"boxWidthPx":264.7,"beforeHeightPx":413.6,"afterHeightPx":393.8,"deltaHeightPx":-19.8,"items":7,"links":2,"versionLineBeforePx":39.6,"versionLineAfterPx":19.8},
+      {"route":"detail","viewportPx":320,"bodyPx":305,"boxWidthPx":264.7,"beforeHeightPx":42,"afterHeightPx":42,"deltaHeightPx":0,"items":10,"links":7},
+      {"route":"stage","viewportPx":320,"bodyPx":305,"boxWidthPx":264.7,"beforeHeightPx":42,"afterHeightPx":42,"deltaHeightPx":0,"items":7,"links":7},
+      {"route":"group","viewportPx":390,"bodyPx":375,"boxWidthPx":160.3,"beforeHeightPx":211.9,"afterHeightPx":211.9,"deltaHeightPx":0,"items":9,"links":0},
+      {"route":"profile","viewportPx":390,"bodyPx":375,"boxWidthPx":309.3,"beforeHeightPx":121.7,"afterHeightPx":121.7,"deltaHeightPx":0,"items":10,"links":0},
+      {"route":"artist","viewportPx":390,"bodyPx":375,"boxWidthPx":334.7,"beforeHeightPx":466.1,"afterHeightPx":446.3,"deltaHeightPx":-19.8,"items":7,"links":2,"versionLineBeforePx":39.6,"versionLineAfterPx":19.8},
+      {"route":"member","viewportPx":390,"bodyPx":375,"boxWidthPx":334.7,"beforeHeightPx":466.1,"afterHeightPx":446.3,"deltaHeightPx":-19.8,"items":7,"links":2,"versionLineBeforePx":39.6,"versionLineAfterPx":19.8},
+      {"route":"release","viewportPx":390,"bodyPx":375,"boxWidthPx":334.7,"beforeHeightPx":466.1,"afterHeightPx":446.3,"deltaHeightPx":-19.8,"items":7,"links":2,"versionLineBeforePx":39.6,"versionLineAfterPx":19.8},
+      {"route":"detail","viewportPx":390,"bodyPx":375,"boxWidthPx":334.7,"beforeHeightPx":42,"afterHeightPx":42,"deltaHeightPx":0,"items":10,"links":7},
+      {"route":"stage","viewportPx":390,"bodyPx":375,"boxWidthPx":334.7,"beforeHeightPx":42,"afterHeightPx":42,"deltaHeightPx":0,"items":7,"links":7},
+      {"route":"group","viewportPx":1440,"bodyPx":1425,"boxWidthPx":345.6,"beforeHeightPx":318,"afterHeightPx":318,"deltaHeightPx":0,"items":9,"links":0},
+      {"route":"profile","viewportPx":1440,"bodyPx":1425,"boxWidthPx":314.9,"beforeHeightPx":138.2,"afterHeightPx":138.2,"deltaHeightPx":0,"items":10,"links":0},
+      {"route":"artist","viewportPx":1440,"bodyPx":1425,"boxWidthPx":565,"beforeHeightPx":619,"afterHeightPx":619,"deltaHeightPx":0,"items":7,"links":2,"versionLineBeforePx":19.8,"versionLineAfterPx":19.8},
+      {"route":"member","viewportPx":1440,"bodyPx":1425,"boxWidthPx":565,"beforeHeightPx":619,"afterHeightPx":619,"deltaHeightPx":0,"items":7,"links":2,"versionLineBeforePx":19.8,"versionLineAfterPx":19.8},
+      {"route":"release","viewportPx":1440,"bodyPx":1425,"boxWidthPx":565,"beforeHeightPx":619,"afterHeightPx":619,"deltaHeightPx":0,"items":7,"links":2,"versionLineBeforePx":19.8,"versionLineAfterPx":19.8},
+      {"route":"detail","viewportPx":1440,"bodyPx":1425,"boxWidthPx":349.2,"beforeHeightPx":42.6,"afterHeightPx":42.6,"deltaHeightPx":0,"items":11,"links":7},
+      {"route":"stage","viewportPx":1440,"bodyPx":1425,"boxWidthPx":349.2,"beforeHeightPx":42.6,"afterHeightPx":42.6,"deltaHeightPx":0,"items":8,"links":7}
+    ]
+  },
+  "figma": {
+    "previous": {
+      "desktop": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1793-3352",
+      "phone": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1793-3380"
+    },
+    "current": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1966-8442",
+    "boardCount": 21,
+    "imageLayerCount": 12,
+    "fit": "FIT",
+    "overlaps": 0,
+    "overflow": 0,
+    "wraps": [
+      {
+        "frame": "1966:8650",
+        "textNode": "1966:8657",
+        "text": "作品版本尚未确认。还原作品分数后，可保存其他修改。",
+        "widthPx": 264.7,
+        "heightPx": 40
+      }
+    ],
+    "boards": [
+      {"node":"1966:8443","widthPx":1440,"heightPx":366,"name":"作品库及团体卡 · 访客"},
+      {"node":"1966:8453","widthPx":1440,"heightPx":366,"name":"作品库及团体卡 · 本人零分"},
+      {"node":"1966:8463","widthPx":1440,"heightPx":205,"name":"成员页 · 关联作品"},
+      {"node":"1966:8471","widthPx":1440,"heightPx":691,"name":"团内目录、发行和成员 · 站内作品入口"},
+      {"node":"1966:8479","widthPx":1440,"heightPx":917,"name":"作品详情 · 官方 MV 只读 / 专辑音源 / 访客"},
+      {"node":"1966:8501","widthPx":1440,"heightPx":256,"name":"本人 · 有效零分与来源变化"},
+      {"node":"1966:8510","widthPx":1440,"heightPx":234,"name":"舞台 · 独立评分"},
+      {"node":"1966:8519","widthPx":390,"heightPx":366,"name":"作品库及团体卡 · 访客"},
+      {"node":"1966:8529","widthPx":390,"heightPx":366,"name":"作品库及团体卡 · 本人零分"},
+      {"node":"1966:8539","widthPx":390,"heightPx":205,"name":"成员页 · 关联作品"},
+      {"node":"1966:8547","widthPx":390,"heightPx":691,"name":"团内目录、发行和成员 · 站内作品入口"},
+      {"node":"1966:8555","widthPx":390,"heightPx":917,"name":"作品详情 · 官方 MV 只读 / 专辑音源 / 访客"},
+      {"node":"1966:8576","widthPx":390,"heightPx":256,"name":"本人 · 有效零分与来源变化"},
+      {"node":"1966:8585","widthPx":390,"heightPx":234,"name":"舞台 · 独立评分"},
+      {"node":"1966:8593","widthPx":320,"heightPx":366,"name":"作品库及团体卡 · 访客"},
+      {"node":"1966:8603","widthPx":320,"heightPx":366,"name":"作品库及团体卡 · 本人零分"},
+      {"node":"1966:8613","widthPx":320,"heightPx":205,"name":"成员页 · 关联作品"},
+      {"node":"1966:8621","widthPx":320,"heightPx":691,"name":"团内目录、发行和成员 · 站内作品入口"},
+      {"node":"1966:8629","widthPx":320,"heightPx":917,"name":"作品详情 · 官方 MV 只读 / 专辑音源 / 访客"},
+      {"node":"1966:8650","widthPx":320,"heightPx":256,"name":"本人 · 有效零分与来源变化"},
+      {"node":"1966:8659","widthPx":320,"heightPx":234,"name":"舞台 · 独立评分"}
+    ],
+    "images": [
+      {"node":"1966:8444","placement":"wide","widthPx":345.6,"heightPx":194.4},
+      {"node":"1966:8454","placement":"wide","widthPx":345.6,"heightPx":194.4},
+      {"node":"1966:8472","placement":"artist","widthPx":565,"heightPx":423.8},
+      {"node":"1966:8493","placement":"wide","widthPx":665,"heightPx":374.1},
+      {"node":"1966:8520","placement":"wide","widthPx":160.3,"heightPx":90.2},
+      {"node":"1966:8530","placement":"wide","widthPx":160.3,"heightPx":90.2},
+      {"node":"1966:8548","placement":"artist","widthPx":334.7,"heightPx":251},
+      {"node":"1966:8568","placement":"wide","widthPx":334.7,"heightPx":188.3},
+      {"node":"1966:8594","placement":"wide","widthPx":125.3,"heightPx":70.5},
+      {"node":"1966:8604","placement":"wide","widthPx":125.3,"heightPx":70.5},
+      {"node":"1966:8622","placement":"artist","widthPx":264.7,"heightPx":198.5},
+      {"node":"1966:8642","placement":"wide","widthPx":264.7,"heightPx":148.9}
+    ],
+    "check": "比较访客作品卡及团内卡的实际图片框。本人零分和播放器图层另列，不把网站播放器整体高度当成设计稿内的图高。",
+    "cardImages": [
+      {"viewportPx":320,"publicCard":{"figmaNode":"1966:8594","figmaPx":[125.3,70.5],"browserPx":[125.3,70.5]},"artistCard":{"figmaNode":"1966:8622","figmaPx":[264.7,198.5],"browserPx":[264.7,198.5]}},
+      {"viewportPx":390,"publicCard":{"figmaNode":"1966:8520","figmaPx":[160.3,90.2],"browserPx":[160.3,90.2]},"artistCard":{"figmaNode":"1966:8548","figmaPx":[334.7,251],"browserPx":[334.7,251]}},
+      {"viewportPx":1440,"publicCard":{"figmaNode":"1966:8444","figmaPx":[345.6,194.4],"browserPx":[345.6,194.4]},"artistCard":{"figmaNode":"1966:8472","figmaPx":[565,423.8],"browserPx":[565,423.8]}}
+    ]
+  },
+  "playback": {
+    "evidence": "./development-playback.json",
+    "reused": true,
+    "scope": "仅独立官方 MV 的既有本机静音短播。数字 IP 的初次尝试停在零秒，再从同一构建的 localhost 取得读数。本轮未重播音源、MV 或舞台。",
+    "videoId": "HvGql8HwOIM",
+    "default1440": {
+      "ok": true,
+      "decoded": [1280,720],
+      "times": [0.747815,0.769131],
+      "muted": true
+    },
+    "default390": {
+      "ok": true,
+      "decoded": [854,480],
+      "times": [1.908685,1.929126],
+      "muted": true
+    },
+    "manualHighest1440": {
+      "menu": ["2160p","1440p","1080p","720p","480p","360p","240p","144p"],
+      "selected": "2160p",
+      "ok": true,
+      "decoded": [3840,2160],
+      "times": [0.049066,0.080423],
+      "muted": true,
+      "duration": 228.441
+    },
+    "login": "未测得",
+    "bitrateKbps": "未测得",
+    "externalJump": false,
+    "productionChecked": false
+  }
+}

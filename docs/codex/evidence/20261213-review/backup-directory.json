@@ -1,0 +1,281 @@
+{
+  "date": "2026-12-14",
+  "scope": "Codex 内置浏览器，正式管理组件与隔离合成数据。没有登录、导出、下载、真实文件或远端请求。链接列只记录模拟卷名称和模拟目录的单字母代号。",
+  "reference": [
+    "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=48-257",
+    "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=48-258",
+    "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=49-527"
+  ],
+  "page": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1927-5523",
+  "designs": [
+    {
+      "name": "读取目录",
+      "width": 1440,
+      "url": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1927-5524"
+    },
+    {
+      "name": "读取目录",
+      "width": 390,
+      "url": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1927-5530"
+    },
+    {
+      "name": "目录读取失败",
+      "width": 1440,
+      "url": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1927-5536"
+    },
+    {
+      "name": "目录读取失败",
+      "width": 390,
+      "url": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1927-5542"
+    },
+    {
+      "name": "准备照片",
+      "width": 1440,
+      "url": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1927-5548"
+    },
+    {
+      "name": "准备照片",
+      "width": 390,
+      "url": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1927-5554"
+    }
+  ],
+  "states": [
+    {
+      "w": 320,
+      "ok": true,
+      "previous": {
+        "client": 305,
+        "h": 1280,
+        "links": [
+          [
+            "下载第 1 份 1.0 MB",
+            "a"
+          ],
+          [
+            "下载第 2 份 2.0 MB",
+            "a"
+          ]
+        ],
+        "notice": "资料截至 2026/10/11 09:02:03。之后的修改不会自动加入这份备份。",
+        "over": 0,
+        "role": null,
+        "w": 320
+      },
+      "loading": {
+        "button": "下载资料备份",
+        "client": 320,
+        "disabled": true,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "正在读取备份目录…",
+        "over": 0,
+        "role": "status",
+        "w": 320
+      },
+      "error": {
+        "button": "重新加载备份",
+        "client": 320,
+        "disabled": false,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "备份目录未能打开，请重试。",
+        "over": 0,
+        "role": "alert",
+        "w": 320
+      },
+      "pending": {
+        "button": "刷新备份状态",
+        "client": 320,
+        "disabled": false,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "正在准备照片，请稍后再来",
+        "over": 0,
+        "role": "status",
+        "w": 320
+      },
+      "current": {
+        "client": 305,
+        "h": 1280,
+        "links": [
+          [
+            "下载第 1 份 1.0 MB",
+            "b"
+          ],
+          [
+            "下载第 2 份 2.0 MB",
+            "b"
+          ]
+        ],
+        "notice": "资料截至 2026/10/11 09:02:03。之后的修改不会自动加入这份备份。",
+        "over": 0,
+        "role": null,
+        "w": 320
+      }
+    },
+    {
+      "w": 390,
+      "ok": true,
+      "previous": {
+        "client": 375,
+        "h": 1280,
+        "links": [
+          [
+            "下载第 1 份 1.0 MB",
+            "a"
+          ],
+          [
+            "下载第 2 份 2.0 MB",
+            "a"
+          ]
+        ],
+        "notice": "资料截至 2026/10/11 09:02:03。之后的修改不会自动加入这份备份。",
+        "over": 0,
+        "role": null,
+        "w": 390
+      },
+      "loading": {
+        "button": "下载资料备份",
+        "client": 390,
+        "disabled": true,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "正在读取备份目录…",
+        "over": 0,
+        "role": "status",
+        "w": 390
+      },
+      "error": {
+        "button": "重新加载备份",
+        "client": 390,
+        "disabled": false,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "备份目录未能打开，请重试。",
+        "over": 0,
+        "role": "alert",
+        "w": 390
+      },
+      "pending": {
+        "button": "刷新备份状态",
+        "client": 390,
+        "disabled": false,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "正在准备照片，请稍后再来",
+        "over": 0,
+        "role": "status",
+        "w": 390
+      },
+      "current": {
+        "client": 375,
+        "h": 1280,
+        "links": [
+          [
+            "下载第 1 份 1.0 MB",
+            "b"
+          ],
+          [
+            "下载第 2 份 2.0 MB",
+            "b"
+          ]
+        ],
+        "notice": "资料截至 2026/10/11 09:02:03。之后的修改不会自动加入这份备份。",
+        "over": 0,
+        "role": null,
+        "w": 390
+      }
+    },
+    {
+      "w": 1440,
+      "ok": true,
+      "previous": {
+        "client": 1440,
+        "h": 1280,
+        "links": [
+          [
+            "下载第 1 份 1.0 MB",
+            "a"
+          ],
+          [
+            "下载第 2 份 2.0 MB",
+            "a"
+          ]
+        ],
+        "notice": "资料截至 2026/10/11 09:02:03。之后的修改不会自动加入这份备份。",
+        "over": 0,
+        "role": null,
+        "w": 1440
+      },
+      "loading": {
+        "button": "下载资料备份",
+        "client": 1440,
+        "disabled": true,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "正在读取备份目录…",
+        "over": 0,
+        "role": "status",
+        "w": 1440
+      },
+      "error": {
+        "button": "重新加载备份",
+        "client": 1440,
+        "disabled": false,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "备份目录未能打开，请重试。",
+        "over": 0,
+        "role": "alert",
+        "w": 1440
+      },
+      "pending": {
+        "button": "刷新备份状态",
+        "client": 1440,
+        "disabled": false,
+        "gap": 16,
+        "h": 1280,
+        "height": 48,
+        "links": [],
+        "notice": "正在准备照片，请稍后再来",
+        "over": 0,
+        "role": "status",
+        "w": 1440
+      },
+      "current": {
+        "client": 1440,
+        "h": 1280,
+        "links": [
+          [
+            "下载第 1 份 1.0 MB",
+            "b"
+          ],
+          [
+            "下载第 2 份 2.0 MB",
+            "b"
+          ]
+        ],
+        "notice": "资料截至 2026/10/11 09:02:03。之后的修改不会自动加入这份备份。",
+        "over": 0,
+        "role": null,
+        "w": 1440
+      }
+    }
+  ]
+}

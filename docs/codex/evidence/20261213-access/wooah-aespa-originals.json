@@ -1,0 +1,580 @@
+{
+  "checked": "2026-12-14T13:43:45+08:00",
+  "application": "88da8ebc",
+  "manifest": "apps/idol-site/data/wooah-aespa-portrait-asset-delivery.json",
+  "publicRef": "61180b5b7c9710b6d4ae79fa86f5304d05e86fe5",
+  "sourceBase": "https://raw.githubusercontent.com/KAtOReNA7/idol/61180b5b7c9710b6d4ae79fa86f5304d05e86fe5/apps/idol-site/public",
+  "site": "https://idol-lens-private.wuke40758.chatgpt.site",
+  "siteVersionBeforeChange": 258,
+  "scope": "Anonymous checks of existing image responses before changing the delivery path. No publication, user data, credentials or video playback.",
+  "method": "One direct HEAD for each of nine fixed GitHub originals. One direct GET for each URL at the fixed reference and at the existing site, with no cookies, redirects, or retries. Responses were compared in memory with local files and fully decoded using Pillow. The site still served the originals as local static assets.",
+  "headers": {
+    "User-Agent": "IdolLens-release/1.0",
+    "Accept": "image/jpeg",
+    "Accept-Encoding": "identity"
+  },
+  "git": {
+    "refContainsAllOriginalsAndPreviews": true,
+    "byteEqual": true,
+    "earlierFourSourcesContainingOriginals": 0,
+    "acceptedMainContainsOriginals": false,
+    "otherManifestPathsMatchingOriginals": 0,
+    "otherManifestSizesMatchingOriginals": 0
+  },
+  "workDetails": {
+    "input": "Actual WorkDetail rendered with synthetic empty scores and no private photos",
+    "works": 607,
+    "positions": 3479,
+    "initialHtmlContainingTheseOriginals": 0,
+    "dialogButtonsWithLazyPreviews": 9,
+    "unchangedWOOAH": "SONGYEE remains on the previous MV release portrait path."
+  },
+  "works": [
+    {
+      "work": "WOOAH《woo!ah!》",
+      "workId": "recvxyH5pzlG0W",
+      "videoId": "X2FB37r4Oyw",
+      "edition": "wooah-exclamation-202005",
+      "originals": 5,
+      "bytes": 20947623,
+      "previewsBytes": 123124,
+      "images": [
+        {
+          "member": "LUCY",
+          "memberId": "recvxyICzH84mF",
+          "original": "/artist/recognition-editions/wooah/exclamation-lucy.original.jpg",
+          "bytes": 4531671,
+          "dimensions": [
+            2300,
+            3450
+          ],
+          "preview": "/artist/recognition-editions/wooah/exclamation-lucy.card.webp",
+          "previewBytes": 22964,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 818
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        },
+        {
+          "member": "MINSEO",
+          "memberId": "recvxyICzHi2X6",
+          "original": "/artist/recognition-editions/wooah/exclamation-minseo.original.jpg",
+          "bytes": 4625558,
+          "dimensions": [
+            2200,
+            3300
+          ],
+          "preview": "/artist/recognition-editions/wooah/exclamation-minseo.card.webp",
+          "previewBytes": 32386,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 902
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        },
+        {
+          "member": "NANA",
+          "memberId": "recvxyICzHGJek",
+          "original": "/artist/recognition-editions/wooah/exclamation-nana.original.jpg",
+          "bytes": 2952842,
+          "dimensions": [
+            2127,
+            3183
+          ],
+          "preview": "/artist/recognition-editions/wooah/exclamation-nana.card.webp",
+          "previewBytes": 23666,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 1180
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        },
+        {
+          "member": "SORA",
+          "memberId": "recvxyICzHu6mX",
+          "original": "/artist/recognition-editions/wooah/exclamation-sora.original.jpg",
+          "bytes": 4244284,
+          "dimensions": [
+            3500,
+            2333
+          ],
+          "preview": "/artist/recognition-editions/wooah/exclamation-sora.card.webp",
+          "previewBytes": 21972,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 793
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        },
+        {
+          "member": "WOOYEON",
+          "memberId": "recvxyICzHzhWr",
+          "original": "/artist/recognition-editions/wooah/exclamation-wooyeon.original.jpg",
+          "bytes": 4593268,
+          "dimensions": [
+            3500,
+            2333
+          ],
+          "preview": "/artist/recognition-editions/wooah/exclamation-wooyeon.card.webp",
+          "previewBytes": 22136,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 780
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        }
+      ]
+    },
+    {
+      "work": "aespa《Forever (약속)》",
+      "workId": "recvxyHuKM4HSw",
+      "videoId": "wog1R1d4zls",
+      "edition": "aespa-forever-202102",
+      "originals": 4,
+      "bytes": 15992633,
+      "previewsBytes": 65724,
+      "images": [
+        {
+          "member": "GISELLE",
+          "memberId": "recvxyICzHaPe7",
+          "original": "/artist/recognition-editions/aespa/forever-giselle.original.jpg",
+          "bytes": 4786292,
+          "dimensions": [
+            2000,
+            2997
+          ],
+          "preview": "/artist/recognition-editions/aespa/forever-giselle.card.webp",
+          "previewBytes": 24132,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 803
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        },
+        {
+          "member": "KARINA",
+          "memberId": "recvxyICzH9h49",
+          "original": "/artist/recognition-editions/aespa/forever-karina.original.jpg",
+          "bytes": 3668820,
+          "dimensions": [
+            2000,
+            2997
+          ],
+          "preview": "/artist/recognition-editions/aespa/forever-karina.card.webp",
+          "previewBytes": 15056,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 724
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        },
+        {
+          "member": "NINGNING",
+          "memberId": "recvxyICzHE7ST",
+          "original": "/artist/recognition-editions/aespa/forever-ningning.original.jpg",
+          "bytes": 3736967,
+          "dimensions": [
+            2000,
+            2997
+          ],
+          "preview": "/artist/recognition-editions/aespa/forever-ningning.card.webp",
+          "previewBytes": 15516,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 720
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        },
+        {
+          "member": "WINTER",
+          "memberId": "recvxyICzHT9Ft",
+          "original": "/artist/recognition-editions/aespa/forever-winter.original.jpg",
+          "bytes": 3800554,
+          "dimensions": [
+            2000,
+            2997
+          ],
+          "preview": "/artist/recognition-editions/aespa/forever-winter.card.webp",
+          "previewBytes": 11020,
+          "previewDimensions": [
+            480,
+            640
+          ],
+          "imageButton": true,
+          "publicRefHead": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "lengthMatches": true,
+            "milliseconds": 688
+          },
+          "publicRefGet": 200,
+          "siteGet": 200,
+          "bothGet": {
+            "exactBytes": true,
+            "mime": "image/jpeg",
+            "decoded": true
+          },
+          "siteOriginalRef": null
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "remoteNew": 9,
+    "remoteNewBytes": 36940256,
+    "localPreviews": 9,
+    "localPreviewBytes": 188848,
+    "remoteAll": 6008,
+    "remoteAllBytes": 4009124932,
+    "localAll": 729,
+    "localAllBytes": 50051664,
+    "protectedCopies": 10
+  },
+  "tests": {
+    "platform": "Windows",
+    "suites": [
+      "ci-asset-copy.test.mjs",
+      "public-asset-delivery.test.cjs",
+      "portrait-previews.test.cjs",
+      "mv-recognition-editions.test.cjs"
+    ],
+    "passed": 119,
+    "worker": "Local request double, all nine original GET responses returned unchanged and all nine previews stayed local. HEAD and failure handling tested without a network request."
+  },
+  "archives": {
+    "method": "In-memory comparison on the same production output, removing exactly nine JPGs in the second archive. Existing remote originals and ten restricted copies were excluded in both. Read every archived path, length and byte back against output. Expanded TAR includes headers and padding. Headroom is measured against 256 MiB. Reserve is 2 MiB. These are local estimates.",
+    "pilot": {
+      "build": "Ubuntu 16",
+      "tool": "tar (GNU tar) 1.35",
+      "directories": 429,
+      "before": {
+        "files": 3316,
+        "payloadBytes": 252555464,
+        "tarBytes": 255334400,
+        "gzipBytes": 226368241,
+        "headroomBytes": 13101056,
+        "afterReserveBytes": 11003904
+      },
+      "after": {
+        "files": 3307,
+        "payloadBytes": 215615208,
+        "tarBytes": 218388480,
+        "gzipBytes": 189530521,
+        "headroomBytes": 50046976,
+        "afterReserveBytes": 47949824
+      },
+      "saved": {
+        "files": 9,
+        "payloadBytes": 36940256,
+        "tarBytes": 36945920,
+        "gzipBytes": 36837720
+      }
+    },
+    "ubuntuIntegrated": {
+      "build": "Ubuntu 18",
+      "tool": "tar (GNU tar) 1.35",
+      "directories": 429,
+      "after": {
+        "files": 3307,
+        "payloadBytes": 215627133,
+        "tarBytes": 218398720,
+        "gzipBytes": 189533238,
+        "headroomBytes": 50036736,
+        "afterReserveBytes": 47939584
+      },
+      "byteIdenticalFiles": {
+        "method": "Group retained files by length and compare bytes within each group. Count extra paths after the first one in each identical group. The resulting scripts, styles, licenses and SVGs retain their separate callers.",
+        "groups": 173,
+        "extraNames": 175,
+        "extraBytes": 2803384,
+        "byExtension": {
+          ".css": 1576434,
+          ".js": 1157888,
+          ".txt": 61293,
+          ".svg": 7769
+        }
+      }
+    },
+    "integrated": {
+      "tool": "Windows bsdtar 3.8.9",
+      "directories": 430,
+      "previewDirectoriesSkipped": 3,
+      "before": {
+        "files": 3316,
+        "payloadBytes": 252564889,
+        "tarBytes": 255340544,
+        "gzipBytes": 226447360,
+        "headroomBytes": 13094912,
+        "afterReserveBytes": 10997760
+      },
+      "after": {
+        "files": 3307,
+        "payloadBytes": 215624633,
+        "tarBytes": 218393600,
+        "gzipBytes": 189583360,
+        "headroomBytes": 50041856,
+        "afterReserveBytes": 47944704
+      },
+      "saved": {
+        "files": 9,
+        "payloadBytes": 36940256,
+        "tarBytes": 36946944,
+        "gzipBytes": 36864000
+      },
+      "run": 53,
+      "build": "Windows integrated"
+    },
+    "previousIntegrated": {
+      "windows": {
+        "tool": "Windows bsdtar 3.8.9",
+        "directories": 430,
+        "previewDirectoriesSkipped": 3,
+        "before": {
+          "files": 3316,
+          "payloadBytes": 252557429,
+          "tarBytes": 255333376,
+          "gzipBytes": 226447360,
+          "headroomBytes": 13102080,
+          "afterReserveBytes": 11004928
+        },
+        "after": {
+          "files": 3307,
+          "payloadBytes": 215617173,
+          "tarBytes": 218386432,
+          "gzipBytes": 189573120,
+          "headroomBytes": 50049024,
+          "afterReserveBytes": 47951872
+        },
+        "saved": {
+          "files": 9,
+          "payloadBytes": 36940256,
+          "tarBytes": 36946944,
+          "gzipBytes": 36874240
+        },
+        "run": 42,
+        "build": "Windows integrated"
+      },
+      "ubuntu": {
+        "build": "Ubuntu 17",
+        "tool": "tar (GNU tar) 1.35",
+        "directories": 429,
+        "after": {
+          "files": 3307,
+          "payloadBytes": 215619673,
+          "tarBytes": 218398720,
+          "gzipBytes": 189525566,
+          "headroomBytes": 50036736,
+          "afterReserveBytes": 47939584
+        },
+        "byteIdenticalFiles": {
+          "method": "Group retained files by length and compare bytes within each group. Count extra paths after the first one in each identical group. The resulting scripts, styles, licenses and SVGs retain their separate callers.",
+          "groups": 173,
+          "extraNames": 175,
+          "extraBytes": 2803312,
+          "byExtension": {
+            ".css": 1576362,
+            ".js": 1157888,
+            ".txt": 61293,
+            ".svg": 7769
+          }
+        }
+      }
+    }
+  },
+  "localWorkers": {
+    "method": "Local Wrangler on isolated copies of Windows production builds. Each copy excluded 6,008 public remote originals and 10 protected paths. Two independent local D1 fixtures used public records and synthetic empty relations. Each run sent one anonymous HEAD and one GET per path. The nine JPG responses included the fixed reference and expected digest headers. Static WebP responses omitted both headers and the HEAD content length. All GET bodies were byte-identical to public files and decoded with Pillow. The live site was not updated.",
+    "rows": "In manifest order. Status, length, reference and digest checks cover each method. Null lengths reflect the static HEAD responses. headerMatch requires both delivery headers for JPG and neither header for WebP. The MIME column matched both responses.",
+    "columns": [
+      "file",
+      "mime",
+      "headStatus",
+      "headLength",
+      "headHeaderMatch",
+      "getStatus",
+      "getLength",
+      "getHeaderMatch",
+      "getBytesMatch",
+      "width",
+      "height"
+    ],
+    "runs": [
+      {
+        "windows": 42,
+        "port": 8918,
+        "recorded": "2026-12-14T14:23:31+08:00",
+        "files": 3307,
+        "payloadBytes": 215617173,
+        "requests": 36,
+        "groups": 51,
+        "works": 614,
+        "members": 60,
+        "emptyRelations": 10,
+        "rows": [
+          ["exclamation-lucy.original.jpg", "image/jpeg", 200, 4531671, true, 200, 4531671, true, true, 2300, 3450],
+          ["exclamation-lucy.card.webp", "image/webp", 200, null, true, 200, 22964, true, true, 480, 640],
+          ["exclamation-minseo.original.jpg", "image/jpeg", 200, 4625558, true, 200, 4625558, true, true, 2200, 3300],
+          ["exclamation-minseo.card.webp", "image/webp", 200, null, true, 200, 32386, true, true, 480, 640],
+          ["exclamation-nana.original.jpg", "image/jpeg", 200, 2952842, true, 200, 2952842, true, true, 2127, 3183],
+          ["exclamation-nana.card.webp", "image/webp", 200, null, true, 200, 23666, true, true, 480, 640],
+          ["exclamation-sora.original.jpg", "image/jpeg", 200, 4244284, true, 200, 4244284, true, true, 3500, 2333],
+          ["exclamation-sora.card.webp", "image/webp", 200, null, true, 200, 21972, true, true, 480, 640],
+          ["exclamation-wooyeon.original.jpg", "image/jpeg", 200, 4593268, true, 200, 4593268, true, true, 3500, 2333],
+          ["exclamation-wooyeon.card.webp", "image/webp", 200, null, true, 200, 22136, true, true, 480, 640],
+          ["forever-giselle.original.jpg", "image/jpeg", 200, 4786292, true, 200, 4786292, true, true, 2000, 2997],
+          ["forever-giselle.card.webp", "image/webp", 200, null, true, 200, 24132, true, true, 480, 640],
+          ["forever-karina.original.jpg", "image/jpeg", 200, 3668820, true, 200, 3668820, true, true, 2000, 2997],
+          ["forever-karina.card.webp", "image/webp", 200, null, true, 200, 15056, true, true, 480, 640],
+          ["forever-ningning.original.jpg", "image/jpeg", 200, 3736967, true, 200, 3736967, true, true, 2000, 2997],
+          ["forever-ningning.card.webp", "image/webp", 200, null, true, 200, 15516, true, true, 480, 640],
+          ["forever-winter.original.jpg", "image/jpeg", 200, 3800554, true, 200, 3800554, true, true, 2000, 2997],
+          ["forever-winter.card.webp", "image/webp", 200, null, true, 200, 11020, true, true, 480, 640]
+        ]
+      },
+      {
+        "windows": 53,
+        "port": 8921,
+        "recorded": "2026-12-14T14:43:35+08:00",
+        "files": 3307,
+        "payloadBytes": 215624633,
+        "requests": 36,
+        "groups": 51,
+        "works": 614,
+        "members": 60,
+        "emptyRelations": 10,
+        "rows": [
+          ["exclamation-lucy.original.jpg", "image/jpeg", 200, 4531671, true, 200, 4531671, true, true, 2300, 3450],
+          ["exclamation-lucy.card.webp", "image/webp", 200, null, true, 200, 22964, true, true, 480, 640],
+          ["exclamation-minseo.original.jpg", "image/jpeg", 200, 4625558, true, 200, 4625558, true, true, 2200, 3300],
+          ["exclamation-minseo.card.webp", "image/webp", 200, null, true, 200, 32386, true, true, 480, 640],
+          ["exclamation-nana.original.jpg", "image/jpeg", 200, 2952842, true, 200, 2952842, true, true, 2127, 3183],
+          ["exclamation-nana.card.webp", "image/webp", 200, null, true, 200, 23666, true, true, 480, 640],
+          ["exclamation-sora.original.jpg", "image/jpeg", 200, 4244284, true, 200, 4244284, true, true, 3500, 2333],
+          ["exclamation-sora.card.webp", "image/webp", 200, null, true, 200, 21972, true, true, 480, 640],
+          ["exclamation-wooyeon.original.jpg", "image/jpeg", 200, 4593268, true, 200, 4593268, true, true, 3500, 2333],
+          ["exclamation-wooyeon.card.webp", "image/webp", 200, null, true, 200, 22136, true, true, 480, 640],
+          ["forever-giselle.original.jpg", "image/jpeg", 200, 4786292, true, 200, 4786292, true, true, 2000, 2997],
+          ["forever-giselle.card.webp", "image/webp", 200, null, true, 200, 24132, true, true, 480, 640],
+          ["forever-karina.original.jpg", "image/jpeg", 200, 3668820, true, 200, 3668820, true, true, 2000, 2997],
+          ["forever-karina.card.webp", "image/webp", 200, null, true, 200, 15056, true, true, 480, 640],
+          ["forever-ningning.original.jpg", "image/jpeg", 200, 3736967, true, 200, 3736967, true, true, 2000, 2997],
+          ["forever-ningning.card.webp", "image/webp", 200, null, true, 200, 15516, true, true, 480, 640],
+          ["forever-winter.original.jpg", "image/jpeg", 200, 3800554, true, 200, 3800554, true, true, 2000, 2997],
+          ["forever-winter.card.webp", "image/webp", 200, null, true, 200, 11020, true, true, 480, 640]
+        ]
+      }
+    ]
+  }
+}

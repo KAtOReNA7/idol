@@ -1,0 +1,484 @@
+{
+  "checked": "2026-12-14",
+  "environment": "本机 Codex 内置浏览器，公开空分目录，正式 WorkDetail 组件与样式。未触发视频或访问外站。",
+  "scope": {
+    "groups": 51,
+    "perWidth": {
+      "mv": 606,
+      "stage": 526,
+      "empty": 80
+    },
+    "skip": "9 条占位及已验收的 BILLIONAIRE 对应 MV 和舞台。",
+    "actualWidths": {
+      "320": {
+        "305": 1211,
+        "320": 1
+      },
+      "390": {
+        "375": 1211,
+        "390": 1
+      },
+      "1440": {
+        "1425": 1156,
+        "1440": 56
+      }
+    }
+  },
+  "method": "前后按作品、版本、视口、正文可用宽、片源及区间、封面文件和解码尺寸逐项配对。交叠至少 1 平方 CSS 像素计为实际遮挡。旧批不含新加的对比度与裁切误差读数。",
+  "allAfter": {
+    "completed": 3636,
+    "issues": 0,
+    "reasons": {},
+    "intent": {
+      "embed": 3381,
+      "no-stage": 240,
+      "unavailable": 12,
+      "external": 3
+    },
+    "assets": {
+      "local": 3396,
+      "none": 240
+    },
+    "providers": {
+      "youtube": 2997,
+      "官方 X": 3,
+      "no-stage": 240,
+      "RUTUBE": 369,
+      "Vimeo": 6,
+      "bilibili": 12,
+      "OK Video": 6,
+      "x": 3
+    },
+    "decoded": 3396,
+    "missing": 0,
+    "reference": 6,
+    "externalLinks": 3012,
+    "extraLinks": 0,
+    "extraMedia": 0,
+    "controls": 3384,
+    "under24": 0,
+    "under44": 0,
+    "missed": 0,
+    "keyboard": 3384,
+    "contrast": {
+      "n": 3384,
+      "min": 4.539,
+      "median": 8.268,
+      "p95": 18.765,
+      "max": 18.883
+    },
+    "colorReview": 0,
+    "lowContrast": 0,
+    "unnamed": 0,
+    "layoutCrop": 0,
+    "sourceInset": 96,
+    "measured": 3384,
+    "overlap": 215,
+    "materialOverlap": 0,
+    "subpixelOverlap": 215,
+    "reviewedCrops": 96,
+    "sourceDeltaPx": {
+      "n": 96,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0.001
+    },
+    "effectiveDeltaPx": {
+      "n": 96,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0.001
+    },
+    "center": 0,
+    "allNine": 3384,
+    "overlapPx2": {
+      "n": 3384,
+      "min": 0,
+      "median": 0,
+      "p95": 0.01,
+      "max": 0.021
+    },
+    "overlapPct": {
+      "n": 3384,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0
+    }
+  },
+  "excludedFromComparison": {
+    "no-stage": 240,
+    "unavailable": 12,
+    "asset-changed": 12
+  },
+  "changedAssetWorkIds": [
+    "recvxyOz5XkgLA",
+    "recvxDMFHNWYIe",
+    "rec28ldfRTrOhH",
+    "rec28ldfRTrC1G"
+  ],
+  "paired": {
+    "pairs": 3372,
+    "before": {
+      "overlap": 3372,
+      "materialOverlap": 3372,
+      "subpixelOverlap": 0,
+      "reviewedCrops": 0,
+      "sourceDeltaPx": null,
+      "effectiveDeltaPx": null,
+      "center": 3369,
+      "overlapPct": {
+        "n": 3372,
+        "min": 0.666,
+        "median": 15.071,
+        "p95": 36.451,
+        "max": 54.848
+      },
+      "allNine": 0,
+      "keyboard": 3372,
+      "missed": 0,
+      "under44": 0,
+      "unnamed": 0,
+      "layoutCrop": 558,
+      "issues": 0
+    },
+    "after": {
+      "overlap": 213,
+      "materialOverlap": 0,
+      "subpixelOverlap": 213,
+      "reviewedCrops": 96,
+      "sourceDeltaPx": {
+        "n": 96,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0.001
+      },
+      "effectiveDeltaPx": {
+        "n": 96,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0.001
+      },
+      "center": 0,
+      "overlapPct": {
+        "n": 3372,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "allNine": 3372,
+      "keyboard": 3372,
+      "missed": 0,
+      "under44": 0,
+      "unnamed": 0,
+      "layoutCrop": 0,
+      "issues": 0
+    },
+    "removed": 3159,
+    "materialRemoved": 3372,
+    "materialAdded": 0,
+    "increased": 0,
+    "reducedImageArea": 181,
+    "lostKeyboard": 0,
+    "lostClick": 0
+  },
+  "pairedWidths": [
+    {
+      "width": 320,
+      "view": "mv",
+      "pairs": 602,
+      "obscuredPctBefore": {
+        "n": 602,
+        "min": 10.754,
+        "median": 24.959,
+        "p95": 44.796,
+        "max": 54.848
+      },
+      "obscuredPctAfter": {
+        "n": 602,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "materialRemoved": 602,
+      "materialAdded": 0,
+      "centerBefore": 602,
+      "centerAfter": 0,
+      "reducedImageArea": 45,
+      "allNineAfter": 602,
+      "keyboardAfter": 602
+    },
+    {
+      "width": 320,
+      "view": "stage",
+      "pairs": 522,
+      "obscuredPctBefore": {
+        "n": 522,
+        "min": 5.485,
+        "median": 27.889,
+        "p95": 37.314,
+        "max": 40.748
+      },
+      "obscuredPctAfter": {
+        "n": 522,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "materialRemoved": 522,
+      "materialAdded": 0,
+      "centerBefore": 521,
+      "centerAfter": 0,
+      "reducedImageArea": 15,
+      "allNineAfter": 522,
+      "keyboardAfter": 522
+    },
+    {
+      "width": 390,
+      "view": "mv",
+      "pairs": 602,
+      "obscuredPctBefore": {
+        "n": 602,
+        "min": 6.715,
+        "median": 15.593,
+        "p95": 27.508,
+        "max": 32.006
+      },
+      "obscuredPctAfter": {
+        "n": 602,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "materialRemoved": 602,
+      "materialAdded": 0,
+      "centerBefore": 602,
+      "centerAfter": 0,
+      "reducedImageArea": 45,
+      "allNineAfter": 602,
+      "keyboardAfter": 602
+    },
+    {
+      "width": 390,
+      "view": "stage",
+      "pairs": 522,
+      "obscuredPctBefore": {
+        "n": 522,
+        "min": 3.17,
+        "median": 18.442,
+        "p95": 22.797,
+        "max": 25.217
+      },
+      "obscuredPctAfter": {
+        "n": 522,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "materialRemoved": 522,
+      "materialAdded": 0,
+      "centerBefore": 521,
+      "centerAfter": 0,
+      "reducedImageArea": 15,
+      "allNineAfter": 522,
+      "keyboardAfter": 522
+    },
+    {
+      "width": 1440,
+      "view": "mv",
+      "pairs": 602,
+      "obscuredPctBefore": {
+        "n": 602,
+        "min": 1.278,
+        "median": 3.517,
+        "p95": 6.778,
+        "max": 9.734
+      },
+      "obscuredPctAfter": {
+        "n": 602,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "materialRemoved": 602,
+      "materialAdded": 0,
+      "centerBefore": 602,
+      "centerAfter": 0,
+      "reducedImageArea": 46,
+      "allNineAfter": 602,
+      "keyboardAfter": 602
+    },
+    {
+      "width": 1440,
+      "view": "stage",
+      "pairs": 522,
+      "obscuredPctBefore": {
+        "n": 522,
+        "min": 0.666,
+        "median": 3.793,
+        "p95": 5.301,
+        "max": 7.453
+      },
+      "obscuredPctAfter": {
+        "n": 522,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "materialRemoved": 522,
+      "materialAdded": 0,
+      "centerBefore": 521,
+      "centerAfter": 0,
+      "reducedImageArea": 15,
+      "allNineAfter": 522,
+      "keyboardAfter": 522
+    }
+  ],
+  "reducedImageArea": {
+    "keptFullReviewedRegion": {
+      "samples": 91,
+      "rangePct": [
+        0.15,
+        28.889
+      ],
+      "largest": "LOONA · Star"
+    },
+    "restoredKep1erPadding": {
+      "samples": 90,
+      "rangePct": [
+        2.746,
+        5.612
+      ]
+    }
+  },
+  "figma": {
+    "previews": {
+      "section": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1946-8439",
+      "frames": 213,
+      "texts": 411,
+      "images": 405,
+      "photos": 133,
+      "overflowingText": 0,
+      "overlappingFrames": 0,
+      "comparedVideoFrames": {
+        "checked": 405,
+        "widthWithin1px": 405,
+        "heightWithin1px": 405,
+        "maxWidthDeltaPx": 0.005,
+        "maxHeightDeltaPx": 0.014
+      }
+    },
+    "editions": {
+      "section": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1950-8439",
+      "frames": 135,
+      "texts": 1149,
+      "images": 357,
+      "photos": 48,
+      "overflowingText": 0,
+      "overlappingFrames": 0,
+      "comparedVideoFrames": {
+        "checked": 123,
+        "widthWithin1px": 123,
+        "heightWithin1px": 123,
+        "maxWidthDeltaPx": 0.005,
+        "maxHeightDeltaPx": 0.01
+      }
+    },
+    "dimensions": "画稿播放器外框和组件外框的绝对差，单位为 CSS 像素。仅比较同一作品、原片、版本及宽度。两组样本允许重复。",
+    "boardOrder": [
+      1440,
+      390,
+      320
+    ],
+    "editionBoards": "cover-crops.json",
+    "ifeye": [
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1954-8439",
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1954-8462",
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1954-8485"
+    ]
+  },
+  "previewBoards": [
+    {"artist":"ive","song":"ATTITUDE","items":[["mv","recvxyHuKMFzlZ","38xYeot-ciM"],["stage","recvxyHuKMFzlZ","IrRh1rY5SVQ"]],"nodes":["1946:8440","1946:8453","1946:8466"]},
+    {"artist":"newjeans","song":"ETA","items":[["mv","recvxyOz5XSxiH","jOTfBlKSQYY"],["stage","recvxyOz5XSxiH","pDNltrE3LMo"]],"nodes":["1946:8479","1946:8492","1946:8505"]},
+    {"artist":"adya","song":"Per","items":[["mv","rec28ldfRTrH9V","v08zVNXb4is"],["stage","rec28ldfRTrH9V","MTGRTklCseU"]],"nodes":["1946:8518","1946:8531","1946:8544"]},
+    {"artist":"witchx","song":"BLALA","items":[["mv","recNativeMvDYigxyW8Oiw","DYigxyW8Oiw"]],"nodes":["1946:8557","1946:8564","1946:8571"]},
+    {"artist":"saymyname","song":"WaveWay","items":[["mv","rec28ldfRTrN4a","LzeUBByxQKo"],["stage","rec28ldfRTrN4a","to4aF6a2cwk"]],"nodes":["1946:8578","1946:8591","1946:8604"]},
+    {"artist":"xg","song":"WOKE UP","items":[["mv","recvxDMFHNx0Zj","5sT20edl02I"],["stage","recvxDMFHNx0Zj","PjpyvYFSFPs"]],"nodes":["1946:8617","1946:8630","1946:8643"]},
+    {"artist":"babymonster","song":"CLIK CLAK","items":[["mv","rec28ldfRTrALg","o0oW3lPoOXM"],["stage","rec28ldfRTrALg","frV8cZ_yA_4"]],"nodes":["1946:8656","1946:8669","1946:8682"]},
+    {"artist":"aespa","song":"Armageddon","items":[["mv","recvxyHuKMKPod","nFYwcndNuOY"],["stage","recvxyHuKMKPod","DmbiyCSEC_8"]],"nodes":["1946:8695","1946:8708","1946:8721"]},
+    {"artist":"kissoflife","song":"Sticky","items":[["mv","rec28ldfRTrBpe","IajeQM00yfE"],["stage","rec28ldfRTrBpe","CXN-qdYRCfc"]],"nodes":["1946:8734","1946:8747","1946:8760"]},
+    {"artist":"illit","song":"Magnetic","items":[["mv","rec28ldfRTrzPI","Vk5-c_v4gMU"],["stage","rec28ldfRTrzPI","TEKyEQL-S8o"]],"nodes":["1946:8773","1946:8786","1946:8799"]},
+    {"artist":"ifeye","song":"Hazy (Daisy)","items":[["mv","recvxIZFknJ2Rq","e-bwzm8-xnU"],["stage","recvxIZFknJ2Rq","J0ZC2QBdq9A"]],"nodes":["1946:8812","1946:8825","1946:8838"]},
+    {"artist":"rescene","song":"Bloom","items":[["mv","rec28ldfRTrQkK","MC6-82GRK5I"],["stage","rec28ldfRTrQkK","tf84FgQgi80"]],"nodes":["1946:8851","1946:8864","1946:8877"]},
+    {"artist":"unis","song":"Milky Way","items":[["mv","rec28ldfRTrQ8F","LhEBIGua1dM"],["stage","rec28ldfRTrDsl","l3NcqQ9L79k"]],"nodes":["1946:8890","1946:8903","1946:8916"]},
+    {"artist":"vvup","song":"4 Life","items":[["mv","rec28ldfRTrFGi","A-Hr8aYSEx0"],["stage","rec28ldfRTrFsx","kUfXXmF1Lsw"]],"nodes":["1946:8929","1946:8942","1946:8955"]},
+    {"artist":"idle","song":"Gimme Dat Love","items":[["mv","recvxyOz5X82me","FFjDEkZg-54"],["stage","recvxyOz5X82me","nCIfydOldxI"]],"nodes":["1946:8968","1946:8981","1946:8994"]},
+    {"artist":"fromis9","song":"Vitamin ME","items":[["mv","recvxyOz5XaZIt","sLk8zWUuYTA"],["stage","recvxyOz5XaZIt","iRUfkgnWU9E"]],"nodes":["1946:9007","1946:9020","1946:9033"]},
+    {"artist":"weeekly","song":"After School","items":[["mv","recvxyH5pz9AqF","qfVuRQX0ydQ"],["stage","recvxyH5pz9AqF","bhxxKLuEyOg"]],"nodes":["1946:9046","1946:9059","1946:9072"]},
+    {"artist":"cherrybullet","song":"Aloha Oe","items":[["mv","recvxyH5pz5pBF","fFlwNm9wAwQ"],["stage","recvxyH5pz5pBF","MMiVEbE1CDU"]],"nodes":["1946:9085","1946:9098","1946:9111"]},
+    {"artist":"meovv","song":"DDI RO RI","items":[["mv","rec28ldfRTrJzg","aHM2RKeMaeM"],["stage","rec28ldfRTrJzg","QRSSyK8CgU0"]],"nodes":["1946:9124","1946:9137","1946:9150"]},
+    {"artist":"izna","song":"DUMB HOT!","items":[["mv","rec28ldfRTrNYh","_kxr2D8-tq8"],["stage","rec28ldfRTrNYh","RgRCjpL6lAU"]],"nodes":["1946:9163","1946:9176","1946:9189"]},
+    {"artist":"triples","song":"Cherry Talk","items":[["mv","rec28ldfRTrBXp","uE_T_t6s_Go"],["stage","rec28ldfRTrBXp","eSyYASPBj8c"]],"nodes":["1946:9202","1946:9215","1946:9228"]},
+    {"artist":"madein","song":"BLUE","items":[["mv","rec28ldfRTrPab","TnseWEOBWDs"],["stage","rec28ldfRTrPab","CTWubB07qto"]],"nodes":["1946:9241","1946:9254","1946:9267"]},
+    {"artist":"genblue","song":"ACT LIKE THAT","items":[["mv","rec28ldfRTrCYg","69QCKEYOAZs"],["stage","rec28ldfRTrCYg","wmD4rpR3Xb4"]],"nodes":["1946:9280","1946:9293","1946:9306"]},
+    {"artist":"badvillain","song":"+82","items":[["mv","rec28ldfRTrEsc","jKdANBLxj2U"],["stage","rec28ldfRTrEsc","jKdANBLxj2U"]],"nodes":["1946:9319","1946:9332","1946:9345"]},
+    {"artist":"qwer","song":"CEREMONY","items":[["mv","rec28ldfRTrPWG","A8d2Gx91zwk"],["stage","rec28ldfRTrPWG","gukgk7KTglc"]],"nodes":["1946:9358","1946:9371","1946:9384"]},
+    {"artist":"youngposse","song":"ATE THAT","items":[["mv","rec28ldfRTrGsz","wT5UmjgSdLc"],["stage","rec28ldfRTrGsz","imaznBs_xMk"]],"nodes":["1946:9397","1946:9410","1946:9423"]},
+    {"artist":"bewave","song":"SING !","items":[["mv","rec28ldfRTrGEy","BbcxmtNaesk"],["stage","rec28ldfRTrGEy","j1a4xi__JgE"]],"nodes":["1946:9436","1946:9449","1946:9462"]},
+    {"artist":"candyshop","song":"Good Girl","items":[["mv","rec28ldfRTrGMp","RkBEM8Q3qMQ"],["stage","rec28ldfRTrGMp","5gH-wmjGMmc"]],"nodes":["1946:9475","1946:9488","1946:9501"]},
+    {"artist":"oddyouth","song":"Best Friendz","items":[["mv","rec28ldfRTrGY0","JV_2SI-raz0"],["stage","rec28ldfRTrH5P","Oqv0iR6xn0Y"]],"nodes":["1946:9514","1946:9527","1946:9540"]},
+    {"artist":"geenius","song":"I.L.Y","items":[["mv","recvxIZRQAko79","oheqbYaOd3g"],["stage","rec28ldfRTrPmh","VdfxB3H7MME"]],"nodes":["1946:9553","1946:9566","1946:9579"]},
+    {"artist":"tracer","song":"365","items":[["mv","rec28ldfRTrPq2","924WxkHMdxU"],["stage","rec28ldfRTrPq2","vno_QqLrhK0"]],"nodes":["1946:9592","1946:9605","1946:9618"]},
+    {"artist":"spia","song":"Daddy's Little Girl","items":[["mv","rec28ldfRTrPua","FxDq3bqngzQ"],["stage","rec28ldfRTrPua","Da6A05TZR2Y"]],"nodes":["1946:9631","1946:9644","1946:9657"]},
+    {"artist":"udtt","song":"REALLY REALLY","items":[["mv","rec28ldfRTrPxZ","aKRY80dEkJw"],["stage","rec28ldfRTrPxZ","nZa0Th64v00"]],"nodes":["1946:9670","1946:9683","1946:9696"]},
+    {"artist":"vcha","song":"Little Miss","items":[["mv","recvxIZFpVFeiL","spQ6JXmv1do"],["stage","recvxIZFpVFeiL","71t636pnAoQ"]],"nodes":["1946:9709","1946:9722","1946:9735"]},
+    {"artist":"hitgs","song":"Little By Little","items":[["mv","recvxIZy35rUeY","L9VNIOcfSOU"],["stage","recvxIZnNLkXMl","2SAaDoTJ1FU"]],"nodes":["1946:9748","1946:9761","1946:9774"]},
+    {"artist":"atheart","song":"3!4!","items":[["mv","recNativeMvb6bSGu1YdRM","b6bSGu1YdRM"],["stage","recvxIZy35ZBcF","6WUY75H6OFI"]],"nodes":["1946:9787","1946:9800","1946:9813"]},
+    {"artist":"izone","song":"Panorama","items":[["mv","recvxyH5pzBdad","G8GaQdW2wHc"],["stage","recvxyH5pzBdad","-6zExiuIotU"]],"nodes":["1946:9826","1946:9839","1946:9852"]},
+    {"artist":"loona","song":"PTT (Paint The Town)","items":[["mv","recvxyOz5X4k6N","_EEo-iE5u_A"],["stage","recvxyOz5X4k6N","i5jd80kF1D8"]],"nodes":["1946:9865","1946:9878","1946:9891"]},
+    {"artist":"everglow","song":"SLAY","items":[["mv","recvxyH5pzPiQ3","jI5p2ePoVcc"],["stage","recvxyH5pzPiQ3","B4o97ICGll4"]],"nodes":["1946:9904","1946:9917","1946:9930"]},
+    {"artist":"rocketpunch","song":"BIM BAM BUM","items":[["mv","recvxyH5pzgOnj","0306kjwhO-8"],["stage","recvxyH5pzgOnj","yuWi-xJawxY"]],"nodes":["1946:9943","1946:9956","1946:9969"]},
+    {"artist":"wooah","song":"SUMMER","items":[["mv","recvxyH5pzQxpW","8DwTAa5hPsA"],["stage","recvxyH5pz0vNt","6JSb2MaK4Fk"]],"nodes":["1946:9982","1946:9995","1946:10008"]},
+    {"artist":"purplekiss","song":"7HEAVEN","items":[["mv","recvxyH5pzdEb3","dVeuGA5KtAY"],["stage","recvxyH5pzdEb3","INSYkn1aaco"]],"nodes":["1946:10021","1946:10034","1946:10047"]},
+    {"artist":"billlie","song":"DOMINO ～ butterfly effect","items":[["mv","recvxyH5pz62TB","DY-koSeZ6SE"],["stage","recvxyH5pz62TB","epOtB2VfTm0"]],"nodes":["1946:10060","1946:10073","1946:10086"]},
+    {"artist":"kep1er","song":"Galileo","items":[["mv","recvxyOz5X4B3e","_Uvi-FgAsy4"],["stage","recvxyOz5X4B3e","-fD0ec724Dc"]],"nodes":["1946:10099","1946:10112","1946:10125"]},
+    {"artist":"stayc","song":"2 L0VE","items":[["mv","recvxyH5pzY7VM","HgewvBTOJwU"],["stage","recvxyH5pzY7VM","9go72cB8swk"]],"nodes":["1946:10138","1946:10151","1946:10164"]},
+    {"artist":"nmixx","song":"Blue Valentine","items":[["mv","recvxyOz5XdUBw","EmeW6li6bbo"],["stage","recvxyOz5XdUBw","HQZvZdiaY60"]],"nodes":["1946:10177","1946:10190","1946:10203"]},
+    {"artist":"hearts2hearts","song":"ICONIC HEART","items":[["mv","rec28ldfRTrIwx","chl0R8C4NJ8"],["stage","rec28ldfRTrIwx","0-cBNnPZw-8"]],"nodes":["1946:10216","1946:10229","1946:10242"]},
+    {"artist":"kiiikiii","song":"404 (New Era)","items":[["mv","rec28ldfRTrIVL","zhHB4dZTChw"],["stage","rec28ldfRTrIVL","D32SUEoDnyA"]],"nodes":["1946:10255","1946:10268","1946:10281"]},
+    {"artist":"itzy","song":"Boys Like You","items":[["mv","recvxyOz5XlqWP","6uZy86ePgO0"],["stage","recvxyOz5X8JOE","TuP6PXGIuPo"]],"nodes":["1946:10294","1946:10307","1946:10320"]},
+    {"artist":"lesserafim","song":"BOOMPALA","items":[["mv","recvxyOz5XMYl6","V1Lr-_AxeR8"],["stage","recvxyOz5XMYl6","Gnn4GRSzRXI"]],"nodes":["1946:10333","1946:10346","1946:10359"]},
+    {"artist":"katseye","song":"Animal","items":[["mv","recvxIZdeZ4gBv","m7k9UMcHbr0"],["stage","recvxIZdeZ4gBv","bYggdtfyH9I"]],"nodes":["1946:10372","1946:10385","1946:10398"]},
+    {"artist":"babymonster","song":"DRIP","items":[["mv","rec28ldfRTrAPA","Zp-Jhuhq0bQ"],["stage","rec28ldfRTrAPA","cxhqqpVk65Q"]],"nodes":["1946:10411","1946:10424","1946:10437"]},
+    {"artist":"babymonster","song":"BATTER UP","items":[["mv","rec28ldfRTrArg","olDWm2veCrM"],["stage","rec28ldfRTrArg","B17yoLxkbPA"]],"nodes":["1946:10450","1946:10463","1946:10476"]},
+    {"artist":"babymonster","song":"FOREVER","items":[["mv","rec28ldfRTrAGW","eJCHKjt0MPw"],["stage","rec28ldfRTrAGW","tDt7X6coxvs"]],"nodes":["1946:10489","1946:10502","1946:10515"]},
+    {"artist":"babymonster","song":"Ghost","items":[["mv","rec28ldfRTrLow","sRLbqYkoaLc"]],"nodes":["1946:10528","1946:10535","1946:10542"]},
+    {"artist":"babymonster","song":"HOT SAUCE","items":[["mv","rec28ldfRTrKKs","xn8mQqz2xmM"],["stage","rec28ldfRTrKKs","4iw45qO3OsE"]],"nodes":["1946:10549","1946:10562","1946:10575"]},
+    {"artist":"babymonster","song":"I LIKE IT","items":[["mv","rec28ldfRTrL8b","9cS2wv6AfHk"],["stage","rec28ldfRTrL8b","lFtCnJNlGnk"]],"nodes":["1946:10588","1946:10601","1946:10614"]},
+    {"artist":"babymonster","song":"LIKE THAT","items":[["mv","rec28ldfRTrLgo","M8r3x4Re8-I"],["stage","rec28ldfRTrLgo","M8r3x4Re8-I"]],"nodes":["1946:10627","1946:10640","1946:10653"]},
+    {"artist":"babymonster","song":"Love In My Heart","items":[["mv","rec28ldfRTrAUD","1kXLsrun51s"]],"nodes":["1946:10666","1946:10673","1946:10680"]},
+    {"artist":"babymonster","song":"MOON","items":[["mv","rec28ldfRTrLcE","xXZwZ0DolJc"],["stage","rec28ldfRTrLcE","LYbHsAsj6i8"]],"nodes":["1946:10687","1946:10700","1946:10713"]},
+    {"artist":"babymonster","song":"PSYCHO","items":[["mv","rec28ldfRTrKSn","yd_uG3TtREs"],["stage","rec28ldfRTrKSn","yAXnEHFKKaY"]],"nodes":["1946:10726","1946:10739","1946:10752"]},
+    {"artist":"babymonster","song":"Really Like You","items":[["mv","rec28ldfRTrAYJ","XShaIZs7J7M"],["stage","rec28ldfRTrAYJ","jumkiRQgq98"]],"nodes":["1946:10765","1946:10778","1946:10791"]},
+    {"artist":"babymonster","song":"SHEESH","items":[["mv","rec28ldfRTrACM","2wA_b6YHjqQ"],["stage","rec28ldfRTrACM","kOanBE5Wg24"]],"nodes":["1946:10804","1946:10817","1946:10830"]},
+    {"artist":"babymonster","song":"SUGAR HONEY ICE TEA","items":[["mv","rec28ldfRTrL4q","naoGk-Zjc1s"],["stage","rec28ldfRTrL4q","SsuCimm5BIU"]],"nodes":["1946:10843","1946:10856","1946:10869"]},
+    {"artist":"babymonster","song":"SUPA DUPA LUV","items":[["mv","rec28ldfRTrKWv","SbdOIdg2McI"]],"nodes":["1946:10882","1946:10889","1946:10896"]},
+    {"artist":"babymonster","song":"Stuck In The Middle","items":[["mv","rec28ldfRTrAyp","GsV1i0QHi-o"],["stage","rec28ldfRTrAyp","25bsCHikkh4"]],"nodes":["1946:10903","1946:10916","1946:10929"]},
+    {"artist":"babymonster","song":"WE GO UP","items":[["mv","rec28ldfRTrKOA","wlHwjkYpSr0"],["stage","rec28ldfRTrKOA","o9V8HrgJgIg"]],"nodes":["1946:10942","1946:10955","1946:10968"]},
+    {"artist":"babymonster","song":"춤 (CHOOM)","items":[["mv","rec28ldfRTrL0g","x3eqqoZPV_E"],["stage","rec28ldfRTrL0g","wqSHogLRtJI"]],"nodes":["1946:10981","1946:10994","1946:11007"]},
+    {"artist":"ive","song":"Supernova Love","items":[["stage","recvxyHuKMEruy","qPoTrGxOOEA"]],"nodes":["1948:8439","1948:8448","1948:8457"]},
+    {"artist":"newjeans","song":"Cool With You / Get Up","items":[["stage","recvxyOz5Xr6ek","Xw-rOxA0ItI"]],"nodes":["1948:8466","1948:8475","1948:8484"]},
+    {"artist":"qwer","song":"SHOW DOWN","items":[["stage","recvxIZRWKy9zg","2090845225845747983"]],"nodes":["1948:8493","1948:8500","1948:8507"]}
+  ]
+}

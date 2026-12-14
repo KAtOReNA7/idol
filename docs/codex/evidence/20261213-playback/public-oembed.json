@@ -1,0 +1,60 @@
+{
+  "checkedOn": "2026-12-13",
+  "method": "YouTube public oEmbed, GET https://www.youtube.com/oembed?url={encodedWatchUrl}&format=json",
+  "scope": "HTTPS responses only. No media stream, live owner read, playback, private data or publisher changes.",
+  "sources": {
+    "directMvReferences": 479,
+    "directStageReferences": 520,
+    "viewOnlyReferences": 11,
+    "distinctVideoIds": 963,
+    "initialChecks": {
+      "mv": 2,
+      "viewOnly": 11,
+      "alsoInBatch": 5
+    },
+    "batch": {
+      "uniqueVideoIds": 955,
+      "references": 997,
+      "firstResponseMatches": 937,
+      "transientNetworkErrors": 18,
+      "recoveredOnRetry": 18
+    },
+    "matchedEmbedIds": 963
+  },
+  "titleCorrections": [
+    {
+      "workId": "recvxyH5pzZ4x9",
+      "groupId": "recvxyEBDZB3pz",
+      "song": "Bubble Up!",
+      "videoId": "XQX8bttrfpc",
+      "url": "https://www.youtube.com/watch?v=XQX8bttrfpc",
+      "oldTitle": "- YouTube (https://www.youtube.com/watch?v=XQX8bttrfpc)",
+      "title": "Rocket Punch \"Bubble Up！\" M/V",
+      "publisher": "Rocket Punch Japan Official Channel"
+    },
+    {
+      "workId": "recvxyH5pzkslJ",
+      "groupId": "recvxyEBDZB3pz",
+      "song": "JUICY",
+      "videoId": "CEE7It_C85k",
+      "url": "https://www.youtube.com/watch?v=CEE7It_C85k",
+      "oldTitle": "- YouTube (https://www.youtube.com/watch?v=CEE7It_C85k)",
+      "title": "로켓펀치(Rocket Punch) 'JUICY' MV",
+      "publisher": "woolliment"
+    }
+  ],
+  "pendingVersionReview": [
+    {
+      "workId": "recvxyH5pzrXIE",
+      "groupId": "recvxyEBDZ9Jl3",
+      "song": "Bon Bon Chocolat",
+      "videoId": "ZO-runC5VTM",
+      "url": "https://www.youtube.com/watch?v=ZO-runC5VTM",
+      "listedTitle": "EVERGLOW (에버글로우) - 봉봉쇼콜라 (Bon Bon Chocolat) MV",
+      "title": "Bon Bon Chocolat",
+      "publisher": "EVERGLOW - Topic",
+      "stageVideoId": "8i4h7xyp9tA",
+      "sourceChanged": false
+    }
+  ]
+}

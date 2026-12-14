@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-14",
+  "scope": "Codex 内置浏览器，本机生产构建与匿名合成目录，视口高 900 CSS 像素。外部媒体请求在此组隔离。操作和画面记录不能证明第三方视频实际解码。",
+  "registry": "editorial-sources.json",
+  "figma": "editorial-design.json",
+  "onCatalogFailure": "editorial-offline.json",
+  "first37": {
+    "sample": "首批 37 支各三宽，保留原图地址和独立原片出处。只检查主入口。",
+    "paired": 111,
+    "outboundPrimary": [
+      111,
+      0
+    ],
+    "sameImageSource": 111,
+    "sameImageRect": 107,
+    "beforeBodyWidths": {
+      "320": {
+        "305": 26,
+        "320": 11
+      },
+      "390": {
+        "375": 26,
+        "390": 11
+      },
+      "1440": {
+        "1440": 2,
+        "1425": 35
+      }
+    },
+    "afterBodyWidths": {
+      "320": {
+        "305": 27,
+        "320": 10
+      },
+      "390": {
+        "375": 27,
+        "390": 10
+      },
+      "1440": {
+        "1440": 2,
+        "1425": 35
+      }
+    },
+    "scrollbarChangesVideoViewportAndBody": [
+      [
+        "nrcuK_sRJmY",
+        390,
+        390,
+        375
+      ],
+      [
+        "qJ_YiTwk0Vg",
+        320,
+        320,
+        305
+      ]
+    ],
+    "overlapFields": [
+      "videoId",
+      "viewport",
+      "beforeHeight",
+      "afterHeight"
+    ],
+    "overlapWithPoster": [
+      [
+        "ArzJgb9gJZk",
+        390,
+        35.79,
+        0
+      ],
+      [
+        "rSaTAyy8Ia4",
+        390,
+        44,
+        0
+      ],
+      [
+        "ArzJgb9gJZk",
+        320,
+        35.79,
+        0
+      ],
+      [
+        "rSaTAyy8Ia4",
+        320,
+        44,
+        0
+      ],
+      [
+        "ArzJgb9gJZk",
+        1440,
+        35.79,
+        0
+      ],
+      [
+        "rSaTAyy8Ia4",
+        1440,
+        44,
+        0
+      ],
+      [
+        "cs4HFl7pFuo",
+        1440,
+        52.75,
+        0
+      ]
+    ],
+    "actionHeightPx": {
+      "48": 51,
+      "44": 60
+    }
+  },
+  "otherEntries": {
+    "method": "逐项比对原图、原片和实际首个观看操作。独立原片出处、相关发行、返回不计。正常读到目录时 WOOAH 已有站内主操作，失败状态另测。ifeye 和 izna 按钮的作品身份再用打开后的路径核对。",
+    "samples": [
+      {
+        "groups": "purplekiss, rescene, ive, triples",
+        "paired": 141,
+        "outboundPrimary": [
+          141,
+          0
+        ],
+        "sameImageListWherePresent": 141
+      },
+      {
+        "groups": "badvillain",
+        "paired": 15,
+        "outboundPrimary": [
+          15,
+          0
+        ],
+        "sameImageListWherePresent": 15
+      },
+      {
+        "groups": "wooah",
+        "paired": 72,
+        "outboundPrimary": [
+          0,
+          0
+        ],
+        "sameImageListWherePresent": 72
+      },
+      {
+        "groups": "billlie",
+        "paired": 6,
+        "outboundPrimary": [
+          6,
+          0
+        ],
+        "sameImageListWherePresent": 0
+      },
+      {
+        "groups": "ifeye, izna",
+        "paired": 39,
+        "outboundPrimary": [
+          39,
+          0
+        ],
+        "sameImageListWherePresent": 39
+      }
+    ],
+    "paired": 273,
+    "bodyWidths": {
+      "320": {
+        "305": 91
+      },
+      "390": {
+        "375": 91
+      },
+      "1440": {
+        "1425": 91
+      }
+    },
+    "externalSbsUnchanged": 3,
+    "horizontalOverflow": 0,
+    "actionClipping": 0
+  },
+  "overallPrimary": {
+    "pairedIncludingWooah": 384,
+    "outboundBeforeAndAfter": [
+      312,
+      0
+    ],
+    "sbsExcluded": 3
+  },
+  "viewerImport": {
+    "videoId": "6dYelUvJA3A",
+    "case": "W!TCHX《BLALA》Moving Mix。模拟播放器脚本首次 503 或本次页面内持续 404，以新端口禁用缓存。",
+    "transient": {
+      "viewport": 390,
+      "retrySameId": true
+    },
+    "persistentBefore": {
+      "viewport": 390,
+      "consecutiveRetries": 2,
+      "restored": false
+    },
+    "persistentAfter": [
+      {
+        "viewport": 320,
+        "actions": [
+          "重新加载视频",
+          "重新加载页面"
+        ],
+        "reopenedByHand": true,
+        "sameId": true,
+        "returnFocus": true
+      },
+      {
+        "viewport": 390,
+        "actions": [
+          "重新加载视频",
+          "重新加载页面"
+        ],
+        "reopenedByHand": true,
+        "sameId": true,
+        "returnFocus": true
+      },
+      {
+        "viewport": 1440,
+        "actions": [
+          "重新加载视频",
+          "重新加载页面"
+        ],
+        "reopenedByHand": true,
+        "sameId": true,
+        "returnFocus": true
+      }
+    ],
+    "draftScope": "尚未保存或结果待核对时只允许关窗。用 tests/editorial-player-recovery.test.cjs 的合成状态校验，不向本人记录写入。",
+    "figmaSection": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1985-8442",
+    "states": [
+      [
+        "1985:8443",
+        1440,
+        "播放器仍未加载。请重新加载页面。",
+        "↻  重新加载页面"
+      ],
+      [
+        "1985:8453",
+        1440,
+        "保存结果待确认。请先关闭视频核对。",
+        "关闭视频"
+      ],
+      [
+        "1985:8463",
+        1440,
+        "有未保存的修改。请先关闭视频保存。",
+        "关闭视频"
+      ],
+      [
+        "1985:8473",
+        390,
+        "播放器仍未加载。请重新加载页面。",
+        "↻  重新加载页面"
+      ],
+      [
+        "1985:8483",
+        390,
+        "保存结果待确认。请先关闭视频核对。",
+        "关闭视频"
+      ],
+      [
+        "1985:8493",
+        390,
+        "有未保存的修改。请先关闭视频保存。",
+        "关闭视频"
+      ],
+      [
+        "1985:8503",
+        320,
+        "播放器仍未加载。请重新加载页面。",
+        "↻  重新加载页面"
+      ],
+      [
+        "1985:8513",
+        320,
+        "保存结果待确认。请先关闭视频核对。",
+        "关闭视频"
+      ],
+      [
+        "1985:8523",
+        320,
+        "有未保存的修改。请先关闭视频保存。",
+        "关闭视频"
+      ]
+    ]
+  },
+  "dialogs": {
+    "entries": "取 editorial-sources.json 的 viewOnly[].entries 全部页面。Billlie 两处同片入口分别操作。",
+    "checks": "初始没有媒体框或评分。Enter 打开、Esc 关闭，再指针打开、重试同一视频、点关闭。对照可读片名、署名、静音参数、16:9 框、按钮高度、遮挡、卸载、页面地址、键盘焦点和位置。容许位置差 2 CSS 像素。",
+    "openAndClose": 240,
+    "restoredFocus": 240,
+    "titleOrIdMismatch": 0,
+    "unexpectedFields": 0,
+    "clipped": 0,
+    "result": [
+      {
+        "viewport": 320,
+        "bodyWidths": {
+          "305": 30,
+          "320": 10
+        },
+        "keyboardEscape": 40,
+        "pointerClose": 40,
+        "retriesSameVideo": 40,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "minCloseHeightPx": 44,
+        "minRetryHeightPx": 44,
+        "minFrameWidthPx": 266.67
+      },
+      {
+        "viewport": 390,
+        "bodyWidths": {
+          "375": 30,
+          "390": 10
+        },
+        "keyboardEscape": 40,
+        "pointerClose": 40,
+        "retriesSameVideo": 40,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "minCloseHeightPx": 44,
+        "minRetryHeightPx": 44,
+        "minFrameWidthPx": 336.67
+      },
+      {
+        "viewport": 1440,
+        "bodyWidths": {
+          "1440": 2,
+          "1425": 38
+        },
+        "keyboardEscape": 40,
+        "pointerClose": 40,
+        "retriesSameVideo": 40,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "minCloseHeightPx": 44,
+        "minRetryHeightPx": 44,
+        "minFrameWidthPx": 910.67
+      }
+    ]
+  },
+  "legacyRoutes": {
+    "cases": "逐一从 editorial-sources.json 的 details 进入已绑定作品。核对作品、上传编号、MV 或舞台、完整返回地址、回原按钮的焦点及滚动和顶部差 4 CSS 像素以内。",
+    "byGroup": {
+      "purplekiss": 13,
+      "ive": 5,
+      "triples": 18,
+      "rescene": 10,
+      "badvillain": 5,
+      "wooah": 24,
+      "ifeye": 4,
+      "izna": 9
+    },
+    "recheck": "首批 390 键盘中 75 个普通页面沿用。原生页面有两次未进入目标，相关定位脚本不能直接检查影子树中的命中元素，另一次指针脚本在点击时自动居中。修正坐标检查后，两团 13 个入口全部重跑，按实际宿主中心和离开前位置取值。失败尝试不并入通过数。",
+    "runs": [
+      {
+        "viewport": 320,
+        "activation": "keyboard",
+        "works": 88,
+        "correctVideo": 88,
+        "restored": 88,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "byKind": {
+          "mv": 77,
+          "stage": 11
+        }
+      },
+      {
+        "viewport": 320,
+        "activation": "pointer",
+        "works": 88,
+        "correctVideo": 88,
+        "restored": 88,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "byKind": {
+          "mv": 77,
+          "stage": 11
+        }
+      },
+      {
+        "viewport": 390,
+        "activation": "keyboard",
+        "works": 88,
+        "correctVideo": 88,
+        "restored": 88,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "byKind": {
+          "mv": 77,
+          "stage": 11
+        }
+      },
+      {
+        "viewport": 390,
+        "activation": "pointer",
+        "works": 88,
+        "correctVideo": 88,
+        "restored": 88,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "byKind": {
+          "mv": 77,
+          "stage": 11
+        }
+      },
+      {
+        "viewport": 1440,
+        "activation": "keyboard",
+        "works": 88,
+        "correctVideo": 88,
+        "restored": 88,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "byKind": {
+          "mv": 77,
+          "stage": 11
+        }
+      },
+      {
+        "viewport": 1440,
+        "activation": "pointer",
+        "works": 88,
+        "correctVideo": 88,
+        "restored": 88,
+        "maxScrollDeltaPx": 0,
+        "maxTopDeltaPx": 0,
+        "byKind": {
+          "mv": 77,
+          "stage": 11
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,590 @@
+{
+  "site": "https://idol-lens-private.wuke40758.chatgpt.site",
+  "version": 258,
+  "date": "2026-12-14",
+  "browser": "Codex 内置浏览器，正式站公开入口。独立新标签页核实实际宽度和当前作品，无播放器启动或写入。",
+  "udtt": {
+    "scope": "核标题、成员 ID 和对应的时间轴事件。实际可用宽度 305 像素。只统计原生内容里的播放器。",
+    "otherWidths": "live-udtt.json",
+    "passed": 20,
+    "rows": [
+      {
+        "url": "/artists/udtt",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "UDTT",
+        "actual": "UDTT",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=members",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "成员",
+        "actual": "成员",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=works",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "发行与影像",
+        "actual": "发行与影像",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=updates",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "时间线",
+        "actual": "时间线",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=records",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "VIPER",
+        "actual": "发行与影像",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=works&format=mv",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "发行与影像",
+        "actual": "发行与影像",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=works&format=stage",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "发行与影像",
+        "actual": "发行与影像",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/work/catalog%3Audtt%3Aretry",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "RETRY",
+        "actual": "RETRY",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/work/catalog%3Audtt%3Aschool-rush",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "School Rush",
+        "actual": "School Rush",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/work/catalog%3Audtt%3Aviper",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "VIPER",
+        "actual": "VIPER",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/work/rec28ldfRTrPxZ",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "REALLY REALLY",
+        "actual": "REALLY REALLY",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/work/stage%3Arec28ldfRTrPxZ%3AnZa0Th64v00",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "REALLY REALLY",
+        "actual": "REALLY REALLY",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=updates&event=e-udtt-retry-prerelease-candidate",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "RETRY",
+        "actual": "时间线",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=updates&event=e-udtt-school-rush-debut-candidate",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "School Rush",
+        "actual": "时间线",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt?section=updates&event=e-udtt-viper-digital-release",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "VIPER",
+        "actual": "时间线",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/member/recvxAPQCFt0cc",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "新井理沙子",
+        "actual": "新井理沙子",
+        "identity": "recvxAPQCFt0cc",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/member/recvxAPQCFRlmM",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "韩彩熙",
+        "actual": "韩彩熙",
+        "identity": "recvxAPQCFRlmM",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/member/recvxAPQCFnv3p",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "具韩娜",
+        "actual": "具韩娜",
+        "identity": "recvxAPQCFnv3p",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/member/recvxAPQCF66Sl",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "陆雨婷",
+        "actual": "陆雨婷",
+        "identity": "recvxAPQCF66Sl",
+        "players": 0,
+        "ok": true
+      },
+      {
+        "url": "/artists/udtt#/udtt/member/recvxAPQCF1lfe",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "expected": "权艺珍",
+        "actual": "权艺珍",
+        "identity": "recvxAPQCF1lfe",
+        "players": 0,
+        "ok": true
+      }
+    ]
+  },
+  "stage": {
+    "scope": "五支无主舞台作品需要复验的页面。每次等主题、标题、三个连续读数稳定。样式取提示标题前景与视频容器背景。早先调整视口后才创建标签，实际尺寸均为 1280，未计入本表。",
+    "route": "/?view=works&work={id}&video=stage",
+    "rows": [
+      {
+        "slug": "loona",
+        "id": "recvxyOz5XueI9",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 444,
+        "buttons": [
+          [
+            "返回 MV",
+            48
+          ]
+        ],
+        "client": 305,
+        "heading": "暂无舞台",
+        "ink": "rgb(18, 19, 22)",
+        "paper": "rgb(23, 25, 30)",
+        "players": 0,
+        "scroll": 461,
+        "title": "LUMINOUS",
+        "width": 320,
+        "work": "recvxyOz5XueI9"
+      },
+      {
+        "slug": "aespa",
+        "id": "recvxyHuKMDFye",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 265,
+        "buttons": [
+          [
+            "看看其他表演",
+            46
+          ],
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 305,
+        "heading": "其他现场",
+        "ink": "rgb(49, 29, 61)",
+        "paper": "rgb(49, 29, 61)",
+        "players": 0,
+        "scroll": 305,
+        "title": "Welcome To MY World (Feat. nævis)",
+        "width": 320,
+        "work": "recvxyHuKMDFye"
+      },
+      {
+        "slug": "aespa",
+        "id": "recvxyHuKMZLFT",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 265,
+        "buttons": [
+          [
+            "查看资料与来源",
+            46
+          ],
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 305,
+        "heading": "暂无舞台",
+        "ink": "rgb(49, 29, 61)",
+        "paper": "rgb(49, 29, 61)",
+        "players": 0,
+        "scroll": 305,
+        "title": "KISS N TELL",
+        "width": 320,
+        "work": "recvxyHuKMZLFT"
+      },
+      {
+        "slug": "qwer",
+        "id": "rec28ldfRTrF2E",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 274,
+        "buttons": [
+          [
+            "看看其他表演",
+            44
+          ],
+          [
+            "返回 MV",
+            44
+          ]
+        ],
+        "client": 305,
+        "heading": "相关演出",
+        "ink": "rgb(245, 243, 236)",
+        "paper": "rgb(5, 5, 5)",
+        "players": 0,
+        "scroll": 305,
+        "title": "FAKE IDOL (가짜 아이돌)",
+        "width": 320,
+        "work": "rec28ldfRTrF2E"
+      },
+      {
+        "slug": "ive",
+        "id": "recvxyHuKMh5bM",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 274,
+        "buttons": [
+          [
+            "返回 MV",
+            44
+          ]
+        ],
+        "client": 305,
+        "heading": "暂无舞台",
+        "ink": "rgb(9, 14, 16)",
+        "paper": "rgb(5, 5, 5)",
+        "players": 0,
+        "scroll": 305,
+        "title": "I WANT",
+        "width": 320,
+        "work": "recvxyHuKMh5bM"
+      },
+      {
+        "slug": "loona",
+        "id": "recvxyOz5XueI9",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 444,
+        "buttons": [
+          [
+            "返回 MV",
+            48
+          ]
+        ],
+        "client": 375,
+        "heading": "暂无舞台",
+        "ink": "rgb(18, 19, 22)",
+        "paper": "rgb(23, 25, 30)",
+        "players": 0,
+        "scroll": 461,
+        "title": "LUMINOUS",
+        "width": 390,
+        "work": "recvxyOz5XueI9"
+      },
+      {
+        "slug": "aespa",
+        "id": "recvxyHuKMDFye",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 335,
+        "buttons": [
+          [
+            "看看其他表演",
+            46
+          ],
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 375,
+        "heading": "其他现场",
+        "ink": "rgb(49, 29, 61)",
+        "paper": "rgb(49, 29, 61)",
+        "players": 0,
+        "scroll": 375,
+        "title": "Welcome To MY World (Feat. nævis)",
+        "width": 390,
+        "work": "recvxyHuKMDFye"
+      },
+      {
+        "slug": "aespa",
+        "id": "recvxyHuKMZLFT",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 335,
+        "buttons": [
+          [
+            "查看资料与来源",
+            46
+          ],
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 375,
+        "heading": "暂无舞台",
+        "ink": "rgb(49, 29, 61)",
+        "paper": "rgb(49, 29, 61)",
+        "players": 0,
+        "scroll": 375,
+        "title": "KISS N TELL",
+        "width": 390,
+        "work": "recvxyHuKMZLFT"
+      },
+      {
+        "slug": "qwer",
+        "id": "rec28ldfRTrF2E",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 337,
+        "buttons": [
+          [
+            "看看其他表演",
+            44
+          ],
+          [
+            "返回 MV",
+            44
+          ]
+        ],
+        "client": 375,
+        "heading": "相关演出",
+        "ink": "rgb(245, 243, 236)",
+        "paper": "rgb(5, 5, 5)",
+        "players": 0,
+        "scroll": 375,
+        "title": "FAKE IDOL (가짜 아이돌)",
+        "width": 390,
+        "work": "rec28ldfRTrF2E"
+      },
+      {
+        "slug": "ive",
+        "id": "recvxyHuKMh5bM",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 337,
+        "buttons": [
+          [
+            "返回 MV",
+            44
+          ]
+        ],
+        "client": 375,
+        "heading": "暂无舞台",
+        "ink": "rgb(9, 14, 16)",
+        "paper": "rgb(5, 5, 5)",
+        "players": 0,
+        "scroll": 375,
+        "title": "I WANT",
+        "width": 390,
+        "work": "recvxyHuKMh5bM"
+      },
+      {
+        "slug": "loona",
+        "id": "recvxyOz5XueI9",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 1037,
+        "buttons": [
+          [
+            "返回 MV",
+            48
+          ]
+        ],
+        "client": 1425,
+        "heading": "暂无舞台",
+        "ink": "rgb(18, 19, 22)",
+        "paper": "rgb(23, 25, 30)",
+        "players": 0,
+        "scroll": 1425,
+        "title": "LUMINOUS",
+        "width": 1440,
+        "work": "recvxyOz5XueI9"
+      },
+      {
+        "slug": "aespa",
+        "id": "recvxyHuKMDFye",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 694,
+        "buttons": [
+          [
+            "看看其他表演",
+            46
+          ],
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 1425,
+        "heading": "其他现场",
+        "ink": "rgb(49, 29, 61)",
+        "paper": "rgb(49, 29, 61)",
+        "players": 0,
+        "scroll": 1425,
+        "title": "Welcome To MY World (Feat. nævis)",
+        "width": 1440,
+        "work": "recvxyHuKMDFye"
+      },
+      {
+        "slug": "aespa",
+        "id": "recvxyHuKMZLFT",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 694,
+        "buttons": [
+          [
+            "查看资料与来源",
+            46
+          ],
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 1425,
+        "heading": "暂无舞台",
+        "ink": "rgb(49, 29, 61)",
+        "paper": "rgb(49, 29, 61)",
+        "players": 0,
+        "scroll": 1425,
+        "title": "KISS N TELL",
+        "width": 1440,
+        "work": "recvxyHuKMZLFT"
+      },
+      {
+        "slug": "qwer",
+        "id": "rec28ldfRTrF2E",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 711,
+        "buttons": [
+          [
+            "看看其他表演",
+            46
+          ],
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 1425,
+        "heading": "相关演出",
+        "ink": "rgb(245, 243, 236)",
+        "paper": "rgb(5, 5, 5)",
+        "players": 0,
+        "scroll": 1425,
+        "title": "FAKE IDOL (가짜 아이돌)",
+        "width": 1440,
+        "work": "rec28ldfRTrF2E"
+      },
+      {
+        "slug": "ive",
+        "id": "recvxyHuKMh5bM",
+        "ready": true,
+        "stable": 3,
+        "boxWidth": 701,
+        "buttons": [
+          [
+            "返回 MV",
+            46
+          ]
+        ],
+        "client": 1425,
+        "heading": "暂无舞台",
+        "ink": "rgb(9, 14, 16)",
+        "paper": "rgb(5, 5, 5)",
+        "players": 0,
+        "scroll": 1425,
+        "title": "I WANT",
+        "width": 1440,
+        "work": "recvxyHuKMh5bM"
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-14",
+  "environment": "本机正式工程工作树，未发布。服务端渲染与隔离组件测试，无账号访问。",
+  "before": "binding-review.csv，六团 64 处调整后、轻量预览接入前",
+  "after": "data/mv-portrait-previews.json",
+  "measure": "预览图片文件字节。按位置累计时跨作品复用重复计算。未测浏览器传输量与时间。",
+  "audit": {
+    "catalog": 607,
+    "checked": 3479,
+    "changed": 628,
+    "groups": 35,
+    "works": 199,
+    "members": 173,
+    "sources": 396,
+    "previews": 391,
+    "changedBefore": 1713154499,
+    "changedAfter": 51234956,
+    "allBefore": 2495868435,
+    "allAfter": 833948892,
+    "pathsBefore": 1017022617,
+    "pathsAfter": 31774818,
+    "minVisibleWidth": 480,
+    "minVisibleHeight": 640,
+    "maxRatioError": 0.725342,
+    "maxRGBError": 4.611111,
+    "maxAlphaError": 0,
+    "alphaChannels": 75,
+    "transparent": 0,
+    "retained": [
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Han Chaehee",
+        "bytes": 4876163
+      },
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Koo Hanna",
+        "bytes": 2387640
+      },
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Kwon Yejin",
+        "bytes": 1182858
+      },
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Risako",
+        "bytes": 1494127
+      }
+    ]
+  },
+  "positionsByRoute": {
+    "作品公开署名": 100,
+    "作品成员": 465,
+    "团体资料参考": 63
+  },
+  "positionsByMethod": {
+    "同原件复用": 5,
+    "沿用既有 WebP": 17,
+    "等比另存": 606
+  },
+  "resolution": {
+    "crop": 536,
+    "full": 92,
+    "outsideBounds": 0,
+    "below480x640": 0,
+    "newWebP": 374,
+    "newBytes": 30302960,
+    "sharedSourceAliases": 5,
+    "approvedWebP": 17,
+    "approvedBytes": 1471858,
+    "uniqueSourceBytes": 974624415,
+    "smallestFile": 22412,
+    "largestFile": 375532
+  },
+  "reductionPercent": {
+    "changedPositions": 97.009,
+    "allPositions": 66.587,
+    "changedPaths": 96.876
+  },
+  "checks": {
+    "lookupAndOriginals": 3479,
+    "missing": 0,
+    "orderCaptionSourceOrHistoryDifferences": 0,
+    "renderedOriginalDialogs": 628,
+    "memberViewOriginals": 465,
+    "privateWrites": 0,
+    "browsers": 0,
+    "productionViews": 0,
+    "isolatedFirstWrite": 1,
+    "isolatedSecondWrite": 0
+  },
+  "commands": [
+    "node scripts/audit-portrait-previews.mjs --details",
+    "node --test tests/portrait-previews.test.cjs"
+  ]
+}

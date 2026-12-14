@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-14",
+  "environment": "Windows 本机生产构建，Codex 内置浏览器，公共目录使用空分并补两条经核对的公开记录。身份读取的改动在本项检查之后另行做整站回归。",
+  "scope": {
+    "groups": 51,
+    "works": 607,
+    "comparisonPairs": 3642,
+    "paths": [
+      "/?view=works",
+      "/?view=groups&group=…"
+    ],
+    "batches": "每宽 26 页作品库，各团资料复用页 51 页。只使用下一页、继续浏览和键盘聚焦。",
+    "exception": "每批只读取 BILLIONAIRE 卡片，不聚焦、不播放。",
+    "keyboardFocus": 3636,
+    "staticOnly": 6
+  },
+  "comparison": "同一入口、同宽度、同一作品和视频、同一封面路径及解码尺寸配对。首轮懒加载缺图先补测对应页。逐项比较团名、作品名、版本、日期、舞台状态、观看和评分文字，首尾页次序一致。仅五项 Geenius 版本名变化。",
+  "samples": "work-editions.json",
+  "rows": [
+    {"scope":"library","width":320,"contentWidth":305,"rows":607,"pages":26,"before":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{"badge-over-image":607,"badge-truncated":369},"versions":{"8px":607},"song":{"13px":607}},"after":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{},"versions":{"12px":607},"song":{"14px":607}},"clippedGroupsBefore":34,"keyboardLoss":0,"changeCount":5,"fields":["badge"],"height":844,"continueClicks":0},
+    {"scope":"library","width":390,"contentWidth":375,"rows":607,"pages":26,"before":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{"badge-over-image":607,"badge-truncated":56},"versions":{"8px":607},"song":{"13px":607}},"after":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{},"versions":{"12px":607},"song":{"14px":607}},"clippedGroupsBefore":20,"keyboardLoss":0,"changeCount":5,"fields":["badge"],"height":844,"continueClicks":0},
+    {"scope":"library","width":1440,"contentWidth":1425,"rows":607,"pages":26,"before":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{"badge-over-image":607},"versions":{"9px":607},"song":{"15px":607}},"after":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{},"versions":{"12px":607},"song":{"16px":607}},"clippedGroupsBefore":0,"keyboardLoss":0,"changeCount":5,"fields":["badge"],"height":900,"continueClicks":0},
+    {"scope":"groups","width":320,"contentWidth":305,"rows":607,"pages":51,"before":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{"badge-over-image":607,"badge-truncated":369,"score-overflow":1},"versions":{"8px":607},"song":{"13px":607}},"after":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{},"versions":{"12px":607},"song":{"14px":607}},"clippedGroupsBefore":34,"keyboardLoss":0,"changeCount":5,"fields":["badge"],"height":844,"continueClicks":8},
+    {"scope":"groups","width":390,"contentWidth":375,"rows":607,"pages":51,"before":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{"badge-over-image":607,"badge-truncated":56},"versions":{"8px":607},"song":{"13px":607}},"after":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{},"versions":{"12px":607},"song":{"14px":607}},"clippedGroupsBefore":20,"keyboardLoss":0,"changeCount":5,"fields":["badge"],"height":844,"continueClicks":7},
+    {"scope":"groups","width":1440,"contentWidth":1425,"rows":607,"pages":51,"before":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{"badge-over-image":607},"versions":{"9px":607},"song":{"15px":607}},"after":{"all":607,"loaded":607,"focus":606,"static":1,"issues":{},"versions":{"12px":607},"song":{"16px":607}},"clippedGroupsBefore":0,"keyboardLoss":0,"changeCount":5,"fields":["badge"],"height":900,"continueClicks":12}
+  ]
+}

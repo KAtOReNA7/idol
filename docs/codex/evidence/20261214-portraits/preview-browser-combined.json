@@ -1,0 +1,341 @@
+{
+  "date": "2026-12-14",
+  "scope": "本机构建与 Codex 内置浏览器，匿名目录，不播放，不写入。每页滚入所有目标卡片，三宽分别加载。只计指定预览的浏览器网络请求，不计字体、脚本、视频、非目标图片或主动点开的原图。",
+  "source": "tests/browser/mv-preview-browser.cjs",
+  "cache": "响应 no-store。按作品、视频、成员及位置匹配，每处各一个资源计时记录。",
+  "transport": "transferBytes 采用浏览器 transferSize，encodedBodyBytes 是请求正文，proxyBodyBytes 为本机代理响应正文。",
+  "cohort": "all",
+  "result": {
+    "status": "passed",
+    "pages": 648,
+    "total": 648,
+    "byWidth": {
+      "320": {
+        "pages": 216,
+        "slots": 809,
+        "passed": 809,
+        "samples": 6,
+        "networkEntries": 809,
+        "measuredSlots": 809,
+        "transferEntries": 809,
+        "encodedEntries": 809,
+        "transferBytes": 60451532,
+        "encodedBodyBytes": 60208832,
+        "proxyBodyBytes": 60208832,
+        "originalBodyBytes": 32918186
+      },
+      "390": {
+        "pages": 216,
+        "slots": 809,
+        "passed": 809,
+        "samples": 6,
+        "networkEntries": 809,
+        "measuredSlots": 809,
+        "transferEntries": 809,
+        "encodedEntries": 809,
+        "transferBytes": 60451532,
+        "encodedBodyBytes": 60208832,
+        "proxyBodyBytes": 60208832,
+        "originalBodyBytes": 32918186
+      },
+      "1440": {
+        "pages": 216,
+        "slots": 809,
+        "passed": 809,
+        "samples": 6,
+        "networkEntries": 809,
+        "measuredSlots": 809,
+        "transferEntries": 809,
+        "encodedEntries": 809,
+        "transferBytes": 60451532,
+        "encodedBodyBytes": 60208832,
+        "proxyBodyBytes": 60208832,
+        "originalBodyBytes": 32918186
+      }
+    },
+    "failures": []
+  },
+  "samples": [
+    {
+      "width": 320,
+      "slug": "tracer",
+      "workId": "rec28ldfRTrPq2",
+      "title": "365",
+      "member": "世正 · Sejeong",
+      "memberId": "recvxAPQCFHRQT",
+      "originalSize": [
+        3000,
+        3000
+      ],
+      "control": "button",
+      "focusRestored": true
+    },
+    {
+      "width": 320,
+      "slug": "illit",
+      "workId": "rec28ldfRTrK64",
+      "title": "빌려온 고양이 (Do the Dance)",
+      "member": "外园彩羽 · IROHA",
+      "memberId": "rec28ldbniB8ho",
+      "originalSize": [
+        4500,
+        3000
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 320,
+      "slug": "fromis9",
+      "workId": "recvxyOz5XFVzt",
+      "title": "Touchdown",
+      "member": "李彩煐 · LEE CHAEYOUNG",
+      "memberId": "recvxyICzHoZAl",
+      "originalSize": [
+        2000,
+        2500
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 320,
+      "slug": "triples",
+      "workId": "rec28ldfRTrOP3",
+      "title": "Baby Flower",
+      "member": "李知禹 · JiWoo",
+      "memberId": "rec28ldbniBdjB",
+      "originalSize": [
+        840,
+        1259
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 320,
+      "slug": "loona",
+      "workId": "recvxyOz5XueI9",
+      "title": "LUMINOUS",
+      "member": "崔艺琳 · CHOERRY",
+      "memberId": "recvxyICzH78Q7",
+      "originalSize": [
+        800,
+        1200
+      ],
+      "control": "button",
+      "focusRestored": true
+    },
+    {
+      "width": 320,
+      "slug": "stayc",
+      "workId": "recvxyH5pzdckl",
+      "title": "MEOW",
+      "member": "张叡恩 · J",
+      "memberId": "recvxyICzHqYKx",
+      "originalSize": [
+        1608,
+        896
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "tracer",
+      "workId": "rec28ldfRTrPq2",
+      "title": "365",
+      "member": "世正 · Sejeong",
+      "memberId": "recvxAPQCFHRQT",
+      "originalSize": [
+        3000,
+        3000
+      ],
+      "control": "button",
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "illit",
+      "workId": "rec28ldfRTrK64",
+      "title": "빌려온 고양이 (Do the Dance)",
+      "member": "外园彩羽 · IROHA",
+      "memberId": "rec28ldbniB8ho",
+      "originalSize": [
+        4500,
+        3000
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "fromis9",
+      "workId": "recvxyOz5XFVzt",
+      "title": "Touchdown",
+      "member": "李彩煐 · LEE CHAEYOUNG",
+      "memberId": "recvxyICzHoZAl",
+      "originalSize": [
+        2000,
+        2500
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "triples",
+      "workId": "rec28ldfRTrOP3",
+      "title": "Baby Flower",
+      "member": "李知禹 · JiWoo",
+      "memberId": "rec28ldbniBdjB",
+      "originalSize": [
+        840,
+        1259
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "loona",
+      "workId": "recvxyOz5XueI9",
+      "title": "LUMINOUS",
+      "member": "崔艺琳 · CHOERRY",
+      "memberId": "recvxyICzH78Q7",
+      "originalSize": [
+        800,
+        1200
+      ],
+      "control": "button",
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "slug": "stayc",
+      "workId": "recvxyH5pzdckl",
+      "title": "MEOW",
+      "member": "张叡恩 · J",
+      "memberId": "recvxyICzHqYKx",
+      "originalSize": [
+        1608,
+        896
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "tracer",
+      "workId": "rec28ldfRTrPq2",
+      "title": "365",
+      "member": "世正 · Sejeong",
+      "memberId": "recvxAPQCFHRQT",
+      "originalSize": [
+        3000,
+        3000
+      ],
+      "control": "button",
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "illit",
+      "workId": "rec28ldfRTrK64",
+      "title": "빌려온 고양이 (Do the Dance)",
+      "member": "外园彩羽 · IROHA",
+      "memberId": "rec28ldbniB8ho",
+      "originalSize": [
+        4500,
+        3000
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "fromis9",
+      "workId": "recvxyOz5XFVzt",
+      "title": "Touchdown",
+      "member": "李彩煐 · LEE CHAEYOUNG",
+      "memberId": "recvxyICzHoZAl",
+      "originalSize": [
+        2000,
+        2500
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "triples",
+      "workId": "rec28ldfRTrOP3",
+      "title": "Baby Flower",
+      "member": "李知禹 · JiWoo",
+      "memberId": "rec28ldbniBdjB",
+      "originalSize": [
+        840,
+        1259
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "loona",
+      "workId": "recvxyOz5XueI9",
+      "title": "LUMINOUS",
+      "member": "崔艺琳 · CHOERRY",
+      "memberId": "recvxyICzH78Q7",
+      "originalSize": [
+        800,
+        1200
+      ],
+      "control": "button",
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "slug": "stayc",
+      "workId": "recvxyH5pzdckl",
+      "title": "MEOW",
+      "member": "张叡恩 · J",
+      "memberId": "recvxyICzHqYKx",
+      "originalSize": [
+        1608,
+        896
+      ],
+      "control": "Escape",
+      "focusRestored": true
+    }
+  ],
+  "observed": {
+    "320": {
+      "groups": 37,
+      "maximumAspectErrorPx": 0.725341796875,
+      "measuredCrops": 711,
+      "maximumCropErrorPx": 0.02312548828126637,
+      "flags": {
+        "lazy/async": 809
+      }
+    },
+    "390": {
+      "groups": 37,
+      "maximumAspectErrorPx": 0.725341796875,
+      "measuredCrops": 711,
+      "maximumCropErrorPx": 0.02357316080730243,
+      "flags": {
+        "lazy/async": 809
+      }
+    },
+    "1440": {
+      "groups": 37,
+      "maximumAspectErrorPx": 0.725341796875,
+      "measuredCrops": 711,
+      "maximumCropErrorPx": 0.02201388888886413,
+      "flags": {
+        "lazy/async": 809
+      }
+    }
+  }
+}

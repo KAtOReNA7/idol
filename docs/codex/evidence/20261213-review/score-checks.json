@@ -1,0 +1,724 @@
+{
+  "date": "2026-12-14",
+  "scope": "Codex 内置浏览器、实际组件与样式，三宽本机合成资料。恢复场景为内存模拟，完整作品换片、两类成员保存用隔离 SQLite。未连接正式站或真实手帐。",
+  "productionWrites": 0,
+  "design": "score-layout.json",
+  "scenarios": "stage、mv、member、both、receipt、credit 各一项。先比较未适配窄评分卡与调整后的同一份外框测量，再单列补测的保存状态。各批相同场景不相加。",
+  "input": "按真实边框、内边距和字体计算，不重复扣内边距，计及 / 10 的实际位置，不预扣浏览器微调按钮。可见性与 44 px 触面单项记录。",
+  "recovery": {
+    "before": {
+      "passed": 892,
+      "failed": 26,
+      "total": 918,
+      "measurement": "border-box-v2",
+      "issues": {
+        "评分输入框放不下当前分数": 20,
+        "提示或按钮对比度低于 4.5": 6
+      },
+      "errorThemes": {
+        "triples": 2,
+        "madein": 2,
+        "ifeye": 6,
+        "unis": 2,
+        "qwer": 2,
+        "oddyouth": 1,
+        "loona": 3,
+        "purplekiss": 2,
+        "illit": 2,
+        "ive": 2,
+        "kiiikiii": 1,
+        "rescene": 1
+      },
+      "measure": {
+        "incomplete": 0,
+        "save": {
+          "total": 918,
+          "under24": 0,
+          "under44": 35
+        },
+        "adjust": {
+          "total": 48,
+          "under24": 24,
+          "under44": 40
+        },
+        "restore": {
+          "total": 765,
+          "under24": 0,
+          "under44": 0
+        },
+        "initial": {
+          "total": 1224,
+          "clipped": 35,
+          "suffixIntrusion": 10,
+          "suffixOverText": 20
+        },
+        "empty": {
+          "total": 306,
+          "clipped": 20,
+          "suffixIntrusion": 5,
+          "suffixOverText": 11
+        },
+        "numbers": {
+          "total": 1224,
+          "clipped": 38,
+          "suffixIntrusion": 10,
+          "suffixOverText": 32
+        }
+      },
+      "requests": 1071,
+      "writes": 918,
+      "identicalRetries": 153,
+      "overflow": 0,
+      "minimumHint": 6.076,
+      "minimumAction": 4.301
+    },
+    "beforeFeedbackChange": {
+      "incomplete": 0,
+      "save": {
+        "total": 918,
+        "under24": 0,
+        "under44": 0
+      },
+      "adjust": {
+        "total": 48,
+        "under24": 0,
+        "under44": 0
+      },
+      "restore": {
+        "total": 765,
+        "under24": 0,
+        "under44": 0
+      },
+      "initial": {
+        "total": 1224,
+        "clipped": 0,
+        "suffixIntrusion": 0,
+        "suffixOverText": 0
+      },
+      "empty": {
+        "total": 306,
+        "clipped": 0,
+        "suffixIntrusion": 0,
+        "suffixOverText": 0
+      },
+      "numbers": {
+        "total": 1224,
+        "clipped": 0,
+        "suffixIntrusion": 0,
+        "suffixOverText": 0
+      },
+      "labels": {
+        "total": 3060,
+        "under45": 144,
+        "manual": 0,
+        "min": 3.713
+      },
+      "unsaved": {
+        "total": 918,
+        "under45": 306,
+        "manual": 0,
+        "min": 2.101
+      },
+      "saved": {
+        "total": 918,
+        "under45": 324,
+        "manual": 0,
+        "min": 2.283
+      }
+    },
+    "after": {
+      "passed": 918,
+      "failed": 0,
+      "total": 918,
+      "measurement": "border-box-v2",
+      "issues": {},
+      "errorThemes": {},
+      "measure": {
+        "incomplete": 0,
+        "save": {
+          "total": 918,
+          "under24": 0,
+          "under44": 0
+        },
+        "adjust": {
+          "total": 48,
+          "under24": 0,
+          "under44": 0
+        },
+        "restore": {
+          "total": 765,
+          "under24": 0,
+          "under44": 0
+        },
+        "initial": {
+          "total": 1224,
+          "clipped": 0,
+          "suffixIntrusion": 0,
+          "suffixOverText": 0
+        },
+        "empty": {
+          "total": 306,
+          "clipped": 0,
+          "suffixIntrusion": 0,
+          "suffixOverText": 0
+        },
+        "numbers": {
+          "total": 1224,
+          "clipped": 0,
+          "suffixIntrusion": 0,
+          "suffixOverText": 0
+        },
+        "labels": {
+          "total": 3060,
+          "under45": 0,
+          "manual": 0,
+          "min": 6.076
+        },
+        "unsaved": {
+          "total": 918,
+          "under45": 0,
+          "manual": 0,
+          "min": 6.076
+        },
+        "saved": {
+          "total": 918,
+          "under45": 0,
+          "manual": 0,
+          "min": 6.076
+        }
+      },
+      "requests": 1071,
+      "writes": 918,
+      "identicalRetries": 153,
+      "overflow": 0,
+      "minimumHint": 6.076,
+      "minimumAction": 4.539
+    }
+  },
+  "fullDetail": {
+    "reason": "前测已传入原 MV 编号。中间稿仍在普通历史成员卡切换照片时卸载编辑器。最终版读回 0、8.4，核对每笔重试请求与原视频。",
+    "before": {
+      "passed": 0,
+      "failed": 36,
+      "total": 36,
+      "failedByEntry": {
+        "native": 9,
+        "card": 9,
+        "personal": 9,
+        "roster": 9
+      },
+      "issues": {
+        "草稿丢失或重复": 36
+      },
+      "metrics": {
+        "screens": 126,
+        "overflow": 0,
+        "inputs": 252,
+        "clipped": 0,
+        "suffixOverlap": 0,
+        "personal": {
+          "0": {
+            "count": 18,
+            "clipped": 0,
+            "suffixOverlap": 0
+          },
+          "未评分": {
+            "count": 36,
+            "clipped": 0,
+            "suffixOverlap": 0
+          },
+          "10.0": {
+            "count": 18,
+            "clipped": 0,
+            "suffixOverlap": 0
+          },
+          "8.4": {
+            "count": 36,
+            "clipped": 0,
+            "suffixOverlap": 0
+          }
+        },
+        "picker": {
+          "count": 9,
+          "under24": 0,
+          "under44": 9
+        },
+        "confirm": {
+          "count": 0,
+          "under24": 0,
+          "under44": 0
+        },
+        "recovery": {
+          "count": 18,
+          "under24": 0,
+          "under44": 0
+        },
+        "misplaced": 0,
+        "entry": {
+          "count": 36,
+          "under24": 0,
+          "under44": 0
+        },
+        "numbers": {
+          "count": 252,
+          "under24": 0,
+          "under44": 0
+        },
+        "actions": {
+          "count": 132,
+          "under24": 0,
+          "under44": 0
+        }
+      }
+    },
+    "intermediate": {
+      "passed": 27,
+      "failed": 9,
+      "total": 36
+    },
+    "after": {
+      "passed": 36,
+      "failed": 0,
+      "total": 36,
+      "failedByEntry": {},
+      "issues": {},
+      "metrics": {
+        "screens": 240,
+        "overflow": 0,
+        "inputs": 480,
+        "clipped": 0,
+        "suffixOverlap": 0,
+        "personal": {
+          "0": {
+            "count": 18,
+            "clipped": 0,
+            "suffixOverlap": 0
+          },
+          "未评分": {
+            "count": 36,
+            "clipped": 0,
+            "suffixOverlap": 0
+          },
+          "10.0": {
+            "count": 18,
+            "clipped": 0,
+            "suffixOverlap": 0
+          },
+          "8.4": {
+            "count": 36,
+            "clipped": 0,
+            "suffixOverlap": 0
+          }
+        },
+        "picker": {
+          "count": 9,
+          "under24": 0,
+          "under44": 0
+        },
+        "confirm": {
+          "count": 36,
+          "under24": 0,
+          "under44": 0
+        },
+        "recovery": {
+          "count": 108,
+          "under24": 0,
+          "under44": 0
+        },
+        "misplaced": 0,
+        "entry": {
+          "count": 36,
+          "under24": 0,
+          "under44": 0
+        },
+        "numbers": {
+          "count": 480,
+          "under24": 0,
+          "under44": 0
+        },
+        "actions": {
+          "count": 258,
+          "under24": 0,
+          "under44": 0
+        }
+      }
+    },
+    "byEntry": [
+      {
+        "entry": "native",
+        "slug": "atheart",
+        "byScenario": {
+          "draft": 3,
+          "retryA": 3,
+          "retryB": 3
+        },
+        "passed": 9,
+        "underPhoto": 9,
+        "requests": 15,
+        "oneWrite": 9,
+        "verified": 9
+      },
+      {
+        "entry": "card",
+        "slug": "stayc",
+        "byScenario": {
+          "draft": 3,
+          "retryA": 3,
+          "retryB": 3
+        },
+        "passed": 9,
+        "underPhoto": 9,
+        "requests": 15,
+        "oneWrite": 9,
+        "verified": 9
+      },
+      {
+        "entry": "personal",
+        "slug": "atheart",
+        "byScenario": {
+          "draft": 3,
+          "retryA": 3,
+          "retryB": 3
+        },
+        "passed": 9,
+        "underPhoto": 9,
+        "requests": 15,
+        "oneWrite": 9,
+        "verified": 9
+      },
+      {
+        "entry": "roster",
+        "slug": "witchx",
+        "byScenario": {
+          "draft": 3,
+          "retryA": 3,
+          "retryB": 3
+        },
+        "passed": 9,
+        "underPhoto": 9,
+        "requests": 15,
+        "oneWrite": 9,
+        "verified": 9
+      }
+    ]
+  },
+  "byWidth": [
+    {
+      "width": 320,
+      "groups": 51,
+      "perScene": {
+        "stage": 51,
+        "mv": 51,
+        "member": 51,
+        "both": 51,
+        "receipt": 51,
+        "credit": 51
+      },
+      "passed": 306,
+      "receiptReplays": 51,
+      "native": [
+        {
+          "slug": "stayc",
+          "ok": true,
+          "otherMembersUnchanged": 5,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "itzy",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "lesserafim",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "xg",
+          "ok": true,
+          "otherMembersUnchanged": 6,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "kissoflife",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "udtt",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        }
+      ],
+      "personal": [
+        {
+          "slug": "atheart",
+          "passed": 7,
+          "total": 7,
+          "requests": 9,
+          "writes": 7,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "witchx",
+          "passed": 5,
+          "total": 5,
+          "requests": 7,
+          "writes": 5,
+          "maxOverflow": 0
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "groups": 51,
+      "perScene": {
+        "stage": 51,
+        "mv": 51,
+        "member": 51,
+        "both": 51,
+        "receipt": 51,
+        "credit": 51
+      },
+      "passed": 306,
+      "receiptReplays": 51,
+      "native": [
+        {
+          "slug": "stayc",
+          "ok": true,
+          "otherMembersUnchanged": 5,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "itzy",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "lesserafim",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "xg",
+          "ok": true,
+          "otherMembersUnchanged": 6,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "kissoflife",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "udtt",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        }
+      ],
+      "personal": [
+        {
+          "slug": "atheart",
+          "passed": 7,
+          "total": 7,
+          "requests": 9,
+          "writes": 7,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "witchx",
+          "passed": 5,
+          "total": 5,
+          "requests": 7,
+          "writes": 5,
+          "maxOverflow": 0
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "groups": 51,
+      "perScene": {
+        "stage": 51,
+        "mv": 51,
+        "member": 51,
+        "both": 51,
+        "receipt": 51,
+        "credit": 51
+      },
+      "passed": 306,
+      "receiptReplays": 51,
+      "native": [
+        {
+          "slug": "stayc",
+          "ok": true,
+          "otherMembersUnchanged": 5,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "itzy",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "lesserafim",
+          "ok": true,
+          "otherMembersUnchanged": 4,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "xg",
+          "ok": true,
+          "otherMembersUnchanged": 6,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "kissoflife",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "udtt",
+          "ok": true,
+          "otherMembersUnchanged": 3,
+          "readOnly": true,
+          "reopened": true,
+          "writes": 1,
+          "maxOverflow": 0
+        }
+      ],
+      "personal": [
+        {
+          "slug": "atheart",
+          "passed": 7,
+          "total": 7,
+          "requests": 9,
+          "writes": 7,
+          "maxOverflow": 0
+        },
+        {
+          "slug": "witchx",
+          "passed": 5,
+          "total": 5,
+          "requests": 7,
+          "writes": 5,
+          "maxOverflow": 0
+        }
+      ]
+    }
+  ],
+  "themes": [
+    "adya",
+    "aespa",
+    "atheart",
+    "babymonster",
+    "badvillain",
+    "bewave",
+    "billlie",
+    "candyshop",
+    "cherrybullet",
+    "everglow",
+    "fromis9",
+    "geenius",
+    "genblue",
+    "hearts2hearts",
+    "hitgs",
+    "idle",
+    "ifeye",
+    "illit",
+    "itzy",
+    "ive",
+    "izna",
+    "izone",
+    "katseye",
+    "kep1er",
+    "kiiikiii",
+    "kissoflife",
+    "lesserafim",
+    "loona",
+    "madein",
+    "meovv",
+    "newjeans",
+    "nmixx",
+    "oddyouth",
+    "purplekiss",
+    "qwer",
+    "rescene",
+    "rocketpunch",
+    "saymyname",
+    "spia",
+    "stayc",
+    "tracer",
+    "triples",
+    "udtt",
+    "unis",
+    "vcha",
+    "vvup",
+    "weeekly",
+    "witchx",
+    "wooah",
+    "xg",
+    "youngposse"
+  ]
+}

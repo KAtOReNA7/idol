@@ -1,0 +1,231 @@
+{
+  "date": "2026-12-14",
+  "scope": "本机正式生产构建、Codex 内置浏览器、匿名资料和两项获准导入。四个分片覆盖 50 团，UDTT 单列通用作品和成员。附加其他现场、顺序检查。正式站和本人写入另计。",
+  "source": "apps/idol-site/tests/browser/journey-server.cjs --reviewed-imports",
+  "sample": "每项按视口、团体、种类、ID、实际路由与入口区分。同一件 ADYA《RIZZ》视频的 MV 和舞台路由分开。通用成员与团内成员分别记。各宽不重复计中间构建、原生 UDTT 线上检查及专项空态。",
+  "total": 11226,
+  "passed": 11226,
+  "failed": 0,
+  "duplicate": 0,
+  "sameTargetsAsPreviousBuild": true,
+  "widths": [
+    {
+      "width": 320,
+      "passed": 3742,
+      "groups": 51,
+      "shards": [
+        941,
+        851,
+        966,
+        865
+      ],
+      "udttCommon": 11,
+      "items": {
+        "search": 51,
+        "mv": 607,
+        "stage": 527,
+        "return": 607,
+        "library": 51,
+        "placeholder": 9,
+        "alternative": 11,
+        "no-stage": 80,
+        "media-order": 97,
+        "member": 338,
+        "section": 342,
+        "release": 385,
+        "media": 226,
+        "event": 78,
+        "artist-member": 333
+      },
+      "order": {
+        "mixed": 94,
+        "album": 2,
+        "video": 1
+      },
+      "testedContentWidths": [
+        305
+      ],
+      "notFocused": 0,
+      "maxAbsDelta": 0,
+      "uniqueMv": 607,
+      "differentFromPreviousOutcome": 0
+    },
+    {
+      "width": 390,
+      "passed": 3742,
+      "groups": 51,
+      "shards": [
+        941,
+        851,
+        966,
+        865
+      ],
+      "udttCommon": 11,
+      "items": {
+        "search": 51,
+        "mv": 607,
+        "stage": 527,
+        "return": 607,
+        "alternative": 11,
+        "library": 51,
+        "placeholder": 9,
+        "media-order": 97,
+        "no-stage": 80,
+        "member": 338,
+        "section": 342,
+        "release": 385,
+        "media": 226,
+        "event": 78,
+        "artist-member": 333
+      },
+      "order": {
+        "mixed": 94,
+        "album": 2,
+        "video": 1
+      },
+      "testedContentWidths": [
+        375
+      ],
+      "notFocused": 0,
+      "maxAbsDelta": 0,
+      "uniqueMv": 607,
+      "differentFromPreviousOutcome": 0
+    },
+    {
+      "width": 1440,
+      "passed": 3742,
+      "groups": 51,
+      "shards": [
+        941,
+        851,
+        966,
+        865
+      ],
+      "udttCommon": 11,
+      "items": {
+        "search": 51,
+        "mv": 607,
+        "stage": 527,
+        "return": 607,
+        "library": 51,
+        "placeholder": 9,
+        "alternative": 11,
+        "no-stage": 80,
+        "media-order": 97,
+        "member": 338,
+        "section": 342,
+        "release": 385,
+        "media": 226,
+        "event": 78,
+        "artist-member": 333
+      },
+      "order": {
+        "mixed": 94,
+        "album": 2,
+        "video": 1
+      },
+      "testedContentWidths": [
+        1425
+      ],
+      "notFocused": 0,
+      "maxAbsDelta": 0,
+      "uniqueMv": 607,
+      "differentFromPreviousOutcome": 0
+    }
+  ],
+  "finalCheck": {
+    "build": "Windows 53 · 00337b6f",
+    "runner": "cab5d9de",
+    "scopes": [
+      {
+        "width": 320,
+        "regular": 606,
+        "albumAudio": "recvxyH5pzrXIE",
+        "context": {
+          "members": 6,
+          "tab": "音源 / MV",
+          "scope": "作品与本曲成员评分",
+          "audio": "专辑音源 · EVERGLOW - Topic",
+          "companion": "观看官方 MV"
+        }
+      },
+      {
+        "width": 390,
+        "regular": 606,
+        "albumAudio": "recvxyH5pzrXIE",
+        "context": {
+          "members": 6,
+          "tab": "音源 / MV",
+          "scope": "作品与本曲成员评分",
+          "audio": "专辑音源 · EVERGLOW - Topic",
+          "companion": "观看官方 MV"
+        }
+      },
+      {
+        "width": 1440,
+        "regular": 606,
+        "albumAudio": "recvxyH5pzrXIE",
+        "context": {
+          "members": 6,
+          "tab": "音源 / MV",
+          "scope": "作品与本曲成员评分",
+          "audio": "专辑音源 · EVERGLOW - Topic",
+          "companion": "观看官方 MV"
+        }
+      }
+    ]
+  },
+  "groups": [
+    {"slug":"adya","passedAllWidths":144,"perWidth":{"media-order":3,"search":1,"mv":3,"stage":3,"return":3,"library":1,"section":7,"release":5,"media":7,"event":5,"member":5,"artist-member":5}},
+    {"slug":"aespa","passedAllWidths":381,"perWidth":{"alternative":1,"media-order":1,"search":1,"mv":36,"stage":32,"return":36,"no-stage":4,"library":1,"section":7,"member":4,"artist-member":4}},
+    {"slug":"atheart","passedAllWidths":207,"perWidth":{"media-order":1,"search":1,"mv":3,"stage":2,"return":3,"no-stage":1,"library":1,"placeholder":1,"section":7,"release":9,"media":25,"event":1,"member":7,"artist-member":7}},
+    {"slug":"babymonster","passedAllWidths":237,"perWidth":{"media-order":1,"search":1,"mv":19,"stage":16,"return":19,"no-stage":3,"library":1,"section":5,"member":7,"artist-member":7}},
+    {"slug":"badvillain","passedAllWidths":156,"perWidth":{"media-order":3,"search":1,"mv":6,"stage":6,"return":6,"library":1,"section":4,"release":5,"media":6,"member":7,"artist-member":7}},
+    {"slug":"bewave","passedAllWidths":132,"perWidth":{"media-order":3,"search":1,"mv":2,"stage":2,"return":2,"library":1,"section":7,"release":4,"media":5,"event":5,"member":6,"artist-member":6}},
+    {"slug":"billlie","passedAllWidths":240,"perWidth":{"media-order":3,"search":1,"mv":13,"stage":13,"return":13,"library":1,"section":7,"release":15,"member":7,"artist-member":7}},
+    {"slug":"candyshop","passedAllWidths":144,"perWidth":{"media-order":3,"search":1,"mv":3,"stage":3,"return":3,"library":1,"section":7,"release":3,"media":7,"event":7,"member":5,"artist-member":5}},
+    {"slug":"cherrybullet","passedAllWidths":180,"perWidth":{"media-order":1,"search":1,"mv":7,"stage":7,"return":7,"library":1,"section":7,"release":9,"member":10,"artist-member":10}},
+    {"slug":"everglow","passedAllWidths":204,"perWidth":{"media-order":1,"search":1,"mv":10,"stage":10,"return":10,"library":1,"section":7,"release":16,"member":6,"artist-member":6}},
+    {"slug":"fromis9","passedAllWidths":309,"perWidth":{"media-order":1,"search":1,"mv":16,"stage":15,"return":16,"no-stage":1,"library":1,"section":7,"release":27,"member":9,"artist-member":9}},
+    {"slug":"geenius","passedAllWidths":168,"perWidth":{"media-order":3,"search":1,"mv":6,"stage":1,"return":6,"no-stage":5,"library":1,"placeholder":1,"section":7,"release":3,"media":7,"event":5,"member":5,"artist-member":5}},
+    {"slug":"genblue","passedAllWidths":171,"perWidth":{"media-order":3,"search":1,"mv":4,"stage":4,"return":4,"library":1,"section":7,"release":8,"media":8,"event":5,"member":6,"artist-member":6}},
+    {"slug":"hearts2hearts","passedAllWidths":204,"perWidth":{"media-order":1,"search":1,"mv":13,"stage":12,"return":13,"no-stage":1,"library":1,"section":7,"release":3,"member":8,"artist-member":8}},
+    {"slug":"hitgs","passedAllWidths":195,"perWidth":{"media-order":1,"search":1,"mv":8,"stage":5,"return":8,"no-stage":3,"library":1,"placeholder":1,"section":7,"release":7,"media":13,"member":5,"artist-member":5}},
+    {"slug":"idle","passedAllWidths":447,"perWidth":{"media-order":2,"search":1,"mv":28,"stage":25,"return":28,"no-stage":3,"library":1,"section":7,"release":41,"media":1,"member":6,"artist-member":6}},
+    {"slug":"ifeye","passedAllWidths":159,"perWidth":{"media-order":3,"search":1,"mv":4,"stage":3,"return":4,"no-stage":1,"library":1,"section":7,"release":3,"media":7,"event":7,"artist-member":6,"member":6}},
+    {"slug":"illit","passedAllWidths":285,"perWidth":{"media-order":2,"search":1,"mv":21,"stage":17,"return":21,"no-stage":4,"library":1,"section":7,"release":11,"member":5,"artist-member":5}},
+    {"slug":"itzy","passedAllWidths":351,"perWidth":{"alternative":1,"media-order":1,"search":1,"mv":32,"stage":29,"return":32,"no-stage":3,"library":1,"section":7,"member":5,"artist-member":5}},
+    {"slug":"ive","passedAllWidths":375,"perWidth":{"alternative":1,"media-order":2,"search":1,"mv":25,"stage":22,"return":25,"no-stage":3,"library":1,"section":7,"release":20,"media":6,"member":6,"artist-member":6}},
+    {"slug":"izna","passedAllWidths":258,"perWidth":{"search":1,"mv":9,"stage":8,"return":9,"media-order":3,"no-stage":1,"library":1,"section":7,"release":8,"media":15,"event":10,"artist-member":7,"member":7}},
+    {"slug":"izone","passedAllWidths":246,"perWidth":{"media-order":1,"search":1,"mv":10,"stage":8,"return":10,"no-stage":2,"library":1,"section":7,"release":18,"member":12,"artist-member":12}},
+    {"slug":"katseye","passedAllWidths":171,"perWidth":{"media-order":1,"search":1,"mv":8,"stage":7,"return":8,"no-stage":1,"library":1,"placeholder":1,"section":7,"release":10,"member":6,"artist-member":6}},
+    {"slug":"kep1er","passedAllWidths":231,"perWidth":{"media-order":3,"search":1,"mv":16,"stage":15,"return":16,"no-stage":1,"library":1,"section":6,"member":9,"artist-member":9}},
+    {"slug":"kiiikiii","passedAllWidths":159,"perWidth":{"media-order":1,"search":1,"mv":9,"stage":8,"return":9,"no-stage":1,"library":1,"section":7,"release":6,"member":5,"artist-member":5}},
+    {"slug":"kissoflife","passedAllWidths":282,"perWidth":{"alternative":1,"media-order":1,"search":1,"mv":25,"stage":24,"return":25,"no-stage":1,"library":1,"section":7,"member":4,"artist-member":4}},
+    {"slug":"lesserafim","passedAllWidths":252,"perWidth":{"alternative":2,"media-order":1,"search":1,"mv":20,"stage":19,"return":20,"no-stage":1,"library":1,"section":7,"member":6,"artist-member":6}},
+    {"slug":"loona","passedAllWidths":198,"perWidth":{"media-order":3,"search":1,"mv":10,"stage":9,"return":10,"no-stage":1,"library":1,"section":7,"member":12,"artist-member":12}},
+    {"slug":"madein","passedAllWidths":159,"perWidth":{"search":1,"mv":8,"stage":7,"return":8,"no-stage":1,"media-order":2,"library":1,"section":7,"release":4,"member":7,"artist-member":7}},
+    {"slug":"meovv","passedAllWidths":156,"perWidth":{"search":1,"mv":10,"stage":9,"return":10,"media-order":3,"no-stage":1,"library":1,"section":7,"member":5,"artist-member":5}},
+    {"slug":"newjeans","passedAllWidths":318,"perWidth":{"alternative":2,"media-order":3,"search":1,"mv":25,"stage":23,"return":25,"no-stage":2,"library":1,"section":6,"release":7,"media":1,"member":5,"artist-member":5}},
+    {"slug":"nmixx","passedAllWidths":252,"perWidth":{"media-order":1,"search":1,"mv":20,"stage":16,"return":20,"no-stage":4,"library":1,"section":7,"member":7,"artist-member":7}},
+    {"slug":"oddyouth","passedAllWidths":159,"perWidth":{"alternative":1,"media-order":3,"search":1,"mv":3,"no-stage":1,"return":3,"stage":2,"library":1,"section":7,"release":5,"media":11,"event":5,"member":5,"artist-member":5}},
+    {"slug":"purplekiss","passedAllWidths":270,"perWidth":{"media-order":2,"search":1,"mv":13,"stage":12,"return":13,"no-stage":1,"library":1,"section":7,"release":13,"media":13,"member":7,"artist-member":7}},
+    {"slug":"qwer","passedAllWidths":123,"perWidth":{"media-order":2,"search":1,"mv":7,"stage":5,"return":7,"no-stage":2,"library":1,"section":7,"release":1,"member":4,"artist-member":4}},
+    {"slug":"rescene","passedAllWidths":201,"perWidth":{"media-order":2,"search":1,"mv":10,"stage":10,"return":10,"library":1,"section":7,"release":6,"media":10,"member":5,"artist-member":5}},
+    {"slug":"rocketpunch","passedAllWidths":210,"perWidth":{"media-order":1,"search":1,"mv":11,"stage":10,"return":11,"no-stage":1,"library":1,"section":7,"release":15,"member":6,"artist-member":6}},
+    {"slug":"saymyname","passedAllWidths":159,"perWidth":{"media-order":1,"search":1,"mv":6,"stage":6,"return":6,"library":1,"section":7,"release":9,"member":8,"artist-member":8}},
+    {"slug":"spia","passedAllWidths":111,"perWidth":{"media-order":3,"search":1,"mv":1,"stage":1,"return":1,"library":1,"placeholder":1,"section":7,"release":2,"media":4,"event":5,"member":5,"artist-member":5}},
+    {"slug":"stayc","passedAllWidths":222,"perWidth":{"alternative":1,"media-order":1,"search":1,"mv":17,"stage":14,"return":17,"no-stage":3,"library":1,"section":7,"member":6,"artist-member":6}},
+    {"slug":"tracer","passedAllWidths":90,"perWidth":{"media-order":3,"search":1,"mv":1,"stage":1,"return":1,"library":1,"placeholder":1,"section":7,"release":1,"media":2,"event":3,"member":4,"artist-member":4}},
+    {"slug":"triples","passedAllWidths":522,"perWidth":{"search":1,"mv":25,"stage":21,"return":25,"media-order":2,"no-stage":4,"library":1,"section":7,"release":22,"media":18,"member":24,"artist-member":24}},
+    {"slug":"udtt","passedAllWidths":33,"perWidth":{"search":1,"mv":1,"stage":1,"return":1,"library":1,"placeholder":1,"member":5}},
+    {"slug":"unis","passedAllWidths":165,"perWidth":{"media-order":3,"search":1,"mv":6,"stage":5,"return":6,"no-stage":1,"library":1,"section":6,"release":10,"member":8,"artist-member":8}},
+    {"slug":"vcha","passedAllWidths":141,"perWidth":{"media-order":1,"search":1,"mv":4,"stage":4,"return":4,"library":1,"placeholder":1,"section":7,"release":4,"media":8,"member":6,"artist-member":6}},
+    {"slug":"vvup","passedAllWidths":144,"perWidth":{"media-order":1,"search":1,"mv":7,"stage":6,"return":7,"no-stage":1,"library":1,"section":7,"release":7,"member":5,"artist-member":5}},
+    {"slug":"weeekly","passedAllWidths":264,"perWidth":{"media-order":1,"search":1,"mv":14,"stage":11,"return":14,"no-stage":3,"library":1,"section":7,"release":22,"member":7,"artist-member":7}},
+    {"slug":"witchx","passedAllWidths":123,"perWidth":{"media-order":3,"search":1,"mv":1,"no-stage":1,"return":1,"library":1,"placeholder":1,"section":7,"release":3,"media":6,"event":6,"member":5,"artist-member":5}},
+    {"slug":"wooah","passedAllWidths":291,"perWidth":{"media-order":2,"search":1,"mv":14,"stage":10,"return":14,"no-stage":4,"library":1,"section":7,"release":8,"media":24,"member":6,"artist-member":6}},
+    {"slug":"xg","passedAllWidths":279,"perWidth":{"media-order":1,"search":1,"mv":23,"stage":20,"return":23,"no-stage":3,"library":1,"section":7,"member":7,"artist-member":7}},
+    {"slug":"youngposse","passedAllWidths":348,"perWidth":{"alternative":1,"media-order":3,"search":1,"mv":14,"stage":8,"return":14,"no-stage":6,"library":1,"section":7,"release":15,"media":22,"event":14,"member":5,"artist-member":5}}
+  ]
+}

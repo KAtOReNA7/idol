@@ -1,0 +1,769 @@
+{
+  "date": "2026-12-14",
+  "scope": "Codex 内置浏览器，同一台 Windows 电脑，两个本机生产构建和独立空分库。使用相同匿名目录和导航脚本，外部媒体关闭。每种宽度同一标签交替，两端预热后测量。点击至播放按钮可用，不含视频解码。",
+  "before": "接手早期的分包优化前副本，含本机 XG 与部分工具、来源校验改动，不是纯 Git 检出或正式站。",
+  "after": "整合旧影像、团页、评分、播放保护和空态后的本机生产构建。仅在同批次同条件下比较。",
+  "source": "apps/idol-site/tests/browser/catalog-speed.js",
+  "trialsPerBatch": 4,
+  "method": "a 为前，b 为后。每版每宽每团每个操作 16 次，按实际操作取中位与最近秩 P90。pollGap 是发现目标前的最后一次轮询间隔。首次可见另等 350 毫秒取传输记录。零传输只反映缓存和资源计时结果。 使用三个固定首页 MV，进入作品目录后等待同一个指定 MV 的入口就绪。校验版本和返回地址。Cherry Bullet 不得以同曲现场代替。",
+  "targets": {
+    "ive": {
+      "homeId": "recvxyHuKMaCIP",
+      "worksId": "recvxyHuKMwrIt"
+    },
+    "adya": {
+      "homeId": "rec28ldfRTrH9V",
+      "worksId": "rec28ldfRTrH9V"
+    },
+    "cherrybullet": {
+      "homeId": "recvxyH5pza4kq",
+      "worksId": "recvxyH5pza4kq"
+    }
+  },
+  "widths": [
+    {
+      "viewport": 390,
+      "content": 375,
+      "order": "abbabaab",
+      "before": {
+        "warmupExcluded": 12,
+        "complete": 192,
+        "failed": 0,
+        "all": {
+          "home": {
+            "n": 48,
+            "p50Ms": 31.35,
+            "p90Ms": 51.7,
+            "pollGapP50Ms": 20.6,
+            "pollGapP90Ms": 37
+          },
+          "detail": {
+            "n": 48,
+            "p50Ms": 354.85,
+            "p90Ms": 364,
+            "pollGapP50Ms": 13.5,
+            "pollGapP90Ms": 18.2,
+            "loadingSeen": 48,
+            "loadingP50Ms": 314.25
+          },
+          "return": {
+            "n": 48,
+            "p50Ms": 29.45,
+            "p90Ms": 40.1,
+            "pollGapP50Ms": 17.75,
+            "pollGapP90Ms": 27.6
+          },
+          "works": {
+            "n": 48,
+            "p50Ms": 17.8,
+            "p90Ms": 68.3,
+            "pollGapP50Ms": 17.25,
+            "pollGapP90Ms": 36.2
+          }
+        },
+        "groups": {
+          "ive": {
+            "home": {
+              "n": 16,
+              "p50Ms": 20.6,
+              "p90Ms": 31.9,
+              "pollGapP50Ms": 20.2,
+              "pollGapP90Ms": 20.6
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 356.5,
+              "p90Ms": 361.5,
+              "pollGapP50Ms": 17.8,
+              "pollGapP90Ms": 18.5,
+              "loadingSeen": 16,
+              "loadingP50Ms": 318.15
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 26.15,
+              "p90Ms": 34.9,
+              "pollGapP50Ms": 17.6,
+              "pollGapP90Ms": 19.4
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 17.8,
+              "p90Ms": 21.1,
+              "pollGapP50Ms": 17.25,
+              "pollGapP90Ms": 20.5
+            }
+          },
+          "adya": {
+            "home": {
+              "n": 16,
+              "p50Ms": 45.65,
+              "p90Ms": 55.4,
+              "pollGapP50Ms": 30.75,
+              "pollGapP90Ms": 41.1
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 359.8,
+              "p90Ms": 365.5,
+              "pollGapP50Ms": 12.55,
+              "pollGapP90Ms": 13.2,
+              "loadingSeen": 16,
+              "loadingP50Ms": 314.5
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 35.4,
+              "p90Ms": 42.7,
+              "pollGapP50Ms": 22.1,
+              "pollGapP90Ms": 29.9
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 13.5,
+              "p90Ms": 13.8,
+              "pollGapP50Ms": 12.75,
+              "pollGapP90Ms": 12.9
+            }
+          },
+          "cherrybullet": {
+            "home": {
+              "n": 16,
+              "p50Ms": 28.6,
+              "p90Ms": 33.1,
+              "pollGapP50Ms": 20.55,
+              "pollGapP90Ms": 25.2
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 351.4,
+              "p90Ms": 354.4,
+              "pollGapP50Ms": 13.5,
+              "pollGapP90Ms": 14.5,
+              "loadingSeen": 16,
+              "loadingP50Ms": 308.85
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 27.45,
+              "p90Ms": 29.2,
+              "pollGapP50Ms": 14.95,
+              "pollGapP90Ms": 16.3
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 64.3,
+              "p90Ms": 71.6,
+              "pollGapP50Ms": 33.5,
+              "pollGapP90Ms": 38.8
+            }
+          }
+        },
+        "timing": {
+          "resourcesAtReady": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          },
+          "resourcesAfter350ms": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          }
+        }
+      },
+      "after": {
+        "warmupExcluded": 12,
+        "complete": 192,
+        "failed": 0,
+        "all": {
+          "home": {
+            "n": 48,
+            "p50Ms": 32.0,
+            "p90Ms": 50.7,
+            "pollGapP50Ms": 20.95,
+            "pollGapP90Ms": 38.1
+          },
+          "detail": {
+            "n": 48,
+            "p50Ms": 53.2,
+            "p90Ms": 66.3,
+            "pollGapP50Ms": 19.65,
+            "pollGapP90Ms": 26,
+            "loadingSeen": 28,
+            "loadingP50Ms": 15.75
+          },
+          "return": {
+            "n": 48,
+            "p50Ms": 28.4,
+            "p90Ms": 42.9,
+            "pollGapP50Ms": 15.8,
+            "pollGapP90Ms": 29.9
+          },
+          "works": {
+            "n": 48,
+            "p50Ms": 18.5,
+            "p90Ms": 29.7,
+            "pollGapP50Ms": 16.65,
+            "pollGapP90Ms": 21
+          }
+        },
+        "groups": {
+          "ive": {
+            "home": {
+              "n": 16,
+              "p50Ms": 20.95,
+              "p90Ms": 32.5,
+              "pollGapP50Ms": 20.3,
+              "pollGapP90Ms": 20.9
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 52.95,
+              "p90Ms": 54.5,
+              "pollGapP50Ms": 15.5,
+              "pollGapP90Ms": 22.8,
+              "loadingSeen": 10,
+              "loadingP50Ms": 15.1
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 25.85,
+              "p90Ms": 35.6,
+              "pollGapP50Ms": 13.05,
+              "pollGapP90Ms": 19.3
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 18.5,
+              "p90Ms": 21.2,
+              "pollGapP50Ms": 17.85,
+              "pollGapP90Ms": 20.6
+            }
+          },
+          "adya": {
+            "home": {
+              "n": 16,
+              "p50Ms": 39.65,
+              "p90Ms": 56.5,
+              "pollGapP50Ms": 26.75,
+              "pollGapP90Ms": 44.1
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 64.45,
+              "p90Ms": 66.8,
+              "pollGapP50Ms": 18.05,
+              "pollGapP90Ms": 20.5,
+              "loadingSeen": 16,
+              "loadingP50Ms": 18.1
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 40.05,
+              "p90Ms": 44.6,
+              "pollGapP50Ms": 27.05,
+              "pollGapP90Ms": 31.9
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 13.5,
+              "p90Ms": 14.2,
+              "pollGapP50Ms": 12.6,
+              "pollGapP90Ms": 13.4
+            }
+          },
+          "cherrybullet": {
+            "home": {
+              "n": 16,
+              "p50Ms": 30.3,
+              "p90Ms": 34.2,
+              "pollGapP50Ms": 19.05,
+              "pollGapP90Ms": 24.6
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 51.95,
+              "p90Ms": 54.2,
+              "pollGapP50Ms": 25.5,
+              "pollGapP90Ms": 26.5,
+              "loadingSeen": 2,
+              "loadingP50Ms": 16.65
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 27.65,
+              "p90Ms": 29.5,
+              "pollGapP50Ms": 14.9,
+              "pollGapP90Ms": 16.6
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 21.55,
+              "p90Ms": 34.9,
+              "pollGapP50Ms": 20.55,
+              "pollGapP90Ms": 21.2
+            }
+          }
+        },
+        "timing": {
+          "resourcesAtReady": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          },
+          "resourcesAfter350ms": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "viewport": 1440,
+      "content": 1425,
+      "order": "baababba",
+      "before": {
+        "warmupExcluded": 12,
+        "complete": 192,
+        "failed": 0,
+        "all": {
+          "home": {
+            "n": 48,
+            "p50Ms": 34.5,
+            "p90Ms": 60,
+            "pollGapP50Ms": 22.2,
+            "pollGapP90Ms": 45.9
+          },
+          "detail": {
+            "n": 48,
+            "p50Ms": 360.1,
+            "p90Ms": 364.8,
+            "pollGapP50Ms": 13.9,
+            "pollGapP90Ms": 18.2,
+            "loadingSeen": 48,
+            "loadingP50Ms": 313.85
+          },
+          "return": {
+            "n": 48,
+            "p50Ms": 28.8,
+            "p90Ms": 43.3,
+            "pollGapP50Ms": 17.0,
+            "pollGapP90Ms": 30.6
+          },
+          "works": {
+            "n": 48,
+            "p50Ms": 16.5,
+            "p90Ms": 70.3,
+            "pollGapP50Ms": 15.85,
+            "pollGapP90Ms": 36.3
+          }
+        },
+        "groups": {
+          "ive": {
+            "home": {
+              "n": 16,
+              "p50Ms": 24.45,
+              "p90Ms": 34.8,
+              "pollGapP50Ms": 20.5,
+              "pollGapP90Ms": 21.3
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 353.3,
+              "p90Ms": 361.7,
+              "pollGapP50Ms": 17.95,
+              "pollGapP90Ms": 18.5,
+              "loadingSeen": 16,
+              "loadingP50Ms": 312.8
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 25.7,
+              "p90Ms": 26.6,
+              "pollGapP50Ms": 13.4,
+              "pollGapP90Ms": 19.9
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 16.5,
+              "p90Ms": 17,
+              "pollGapP50Ms": 15.8,
+              "pollGapP90Ms": 16.4
+            }
+          },
+          "adya": {
+            "home": {
+              "n": 16,
+              "p50Ms": 44.5,
+              "p90Ms": 62.3,
+              "pollGapP50Ms": 38.15,
+              "pollGapP90Ms": 48.1
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 361.2,
+              "p90Ms": 365.1,
+              "pollGapP50Ms": 13.2,
+              "pollGapP90Ms": 13.7,
+              "loadingSeen": 16,
+              "loadingP50Ms": 311.5
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 35.55,
+              "p90Ms": 44.1,
+              "pollGapP50Ms": 22.6,
+              "pollGapP90Ms": 31.2
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 13.5,
+              "p90Ms": 14.2,
+              "pollGapP50Ms": 12.6,
+              "pollGapP90Ms": 13.3
+            }
+          },
+          "cherrybullet": {
+            "home": {
+              "n": 16,
+              "p50Ms": 32.15,
+              "p90Ms": 35.3,
+              "pollGapP50Ms": 23.7,
+              "pollGapP90Ms": 26.8
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 360.95,
+              "p90Ms": 365,
+              "pollGapP50Ms": 13.9,
+              "pollGapP90Ms": 14.3,
+              "loadingSeen": 16,
+              "loadingP50Ms": 317.95
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 28.25,
+              "p90Ms": 31.4,
+              "pollGapP50Ms": 15.45,
+              "pollGapP90Ms": 18.7
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 61.0,
+              "p90Ms": 76.8,
+              "pollGapP50Ms": 30.7,
+              "pollGapP90Ms": 41.7
+            }
+          }
+        },
+        "timing": {
+          "resourcesAtReady": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          },
+          "resourcesAfter350ms": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          }
+        }
+      },
+      "after": {
+        "warmupExcluded": 12,
+        "complete": 192,
+        "failed": 0,
+        "all": {
+          "home": {
+            "n": 48,
+            "p50Ms": 34.35,
+            "p90Ms": 46.7,
+            "pollGapP50Ms": 22.15,
+            "pollGapP90Ms": 34.4
+          },
+          "detail": {
+            "n": 48,
+            "p50Ms": 62.4,
+            "p90Ms": 73.1,
+            "pollGapP50Ms": 18.5,
+            "pollGapP90Ms": 26.5,
+            "loadingSeen": 32,
+            "loadingP50Ms": 18.05
+          },
+          "return": {
+            "n": 48,
+            "p50Ms": 29.4,
+            "p90Ms": 43.9,
+            "pollGapP50Ms": 17.0,
+            "pollGapP90Ms": 31
+          },
+          "works": {
+            "n": 48,
+            "p50Ms": 16.05,
+            "p90Ms": 29.4,
+            "pollGapP50Ms": 15.0,
+            "pollGapP90Ms": 22.5
+          }
+        },
+        "groups": {
+          "ive": {
+            "home": {
+              "n": 16,
+              "p50Ms": 31.65,
+              "p90Ms": 36.8,
+              "pollGapP50Ms": 19.9,
+              "pollGapP90Ms": 22.5
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 57.5,
+              "p90Ms": 61,
+              "pollGapP50Ms": 17.25,
+              "pollGapP90Ms": 27.5,
+              "loadingSeen": 9,
+              "loadingP50Ms": 16.8
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 26.2,
+              "p90Ms": 33.9,
+              "pollGapP50Ms": 13.7,
+              "pollGapP90Ms": 21.1
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 16.05,
+              "p90Ms": 16.5,
+              "pollGapP50Ms": 15.4,
+              "pollGapP90Ms": 15.8
+            }
+          },
+          "adya": {
+            "home": {
+              "n": 16,
+              "p50Ms": 44.6,
+              "p90Ms": 63.8,
+              "pollGapP50Ms": 32.05,
+              "pollGapP90Ms": 48.5
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 71.15,
+              "p90Ms": 76.1,
+              "pollGapP50Ms": 23.2,
+              "pollGapP90Ms": 27.1,
+              "loadingSeen": 13,
+              "loadingP50Ms": 23
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 40.05,
+              "p90Ms": 44.3,
+              "pollGapP50Ms": 27.2,
+              "pollGapP90Ms": 31.3
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 13.6,
+              "p90Ms": 13.8,
+              "pollGapP50Ms": 12.7,
+              "pollGapP90Ms": 12.9
+            }
+          },
+          "cherrybullet": {
+            "home": {
+              "n": 16,
+              "p50Ms": 30.85,
+              "p90Ms": 36.1,
+              "pollGapP50Ms": 19.4,
+              "pollGapP90Ms": 27.2
+            },
+            "detail": {
+              "n": 16,
+              "p50Ms": 62.4,
+              "p90Ms": 66.5,
+              "pollGapP50Ms": 17.7,
+              "pollGapP90Ms": 19.8,
+              "loadingSeen": 10,
+              "loadingP50Ms": 17.7
+            },
+            "return": {
+              "n": 16,
+              "p50Ms": 28.85,
+              "p90Ms": 30.7,
+              "pollGapP50Ms": 15.8,
+              "pollGapP90Ms": 17.7
+            },
+            "works": {
+              "n": 16,
+              "p50Ms": 26.3,
+              "p90Ms": 33.2,
+              "pollGapP50Ms": 18.55,
+              "pollGapP90Ms": 22.7
+            }
+          }
+        },
+        "timing": {
+          "resourcesAtReady": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          },
+          "resourcesAfter350ms": {
+            "reportedScriptTransferBytesSum": 0,
+            "actionsWithScriptTransfer": 0,
+            "detailCatalogBytesByGroup": {
+              "ive": [
+                7963
+              ],
+              "adya": [
+                5918
+              ],
+              "cherrybullet": [
+                8470
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "builds": "同一台 Windows 电脑，分包前副本和第 53 轮生产构建。两个库各自仅使用匿名空分数据，均未附加两项补录。",
+  "targetCheck": "apps/idol-site/tests/browser/catalog-speed-targets.mjs",
+  "diagnostic": {
+    "scope": "同一早期副本与 Windows 第 53 轮整合版。首次重测 768 次，均读到可用控件。页面呈现正常，但两版 Cherry Bullet 的首个可用站内链接属于不同剪辑。整轮不用于最终计时。",
+    "operations": 768,
+    "conflict": "P.O.W! (Play On the World)",
+    "reference": "apps/idol-site/data/cherrybullet-public.json",
+    "recheck": "按同一团、同一版 MV、返回地址核对。保留原页面和站内舞台顺序。",
+    "widths": [
+      {
+        "viewport": 390,
+        "otherwiseMatched": 176,
+        "before": {
+          "page": "/artists/cherrybullet?section=works",
+          "target": "/?view=works&work=recvxyH5pza4kq&returnTo=%2Fartists%2Fcherrybullet%3Fsection%3Dworks",
+          "kind": "mv",
+          "video": "85h-tVHNasg",
+          "observations": 16
+        },
+        "after": {
+          "page": "/artists/cherrybullet?section=works",
+          "target": "/?view=works&work=recvxyH5pza4kq&video=stage&returnTo=%2Fartists%2Fcherrybullet%3Fsection%3Dworks",
+          "kind": "stage",
+          "video": "qtf3k5V1Y5M",
+          "observations": 16
+        }
+      },
+      {
+        "viewport": 1440,
+        "otherwiseMatched": 176,
+        "before": {
+          "page": "/artists/cherrybullet?section=works",
+          "target": "/?view=works&work=recvxyH5pza4kq&returnTo=%2Fartists%2Fcherrybullet%3Fsection%3Dworks",
+          "kind": "mv",
+          "video": "85h-tVHNasg",
+          "observations": 16
+        },
+        "after": {
+          "page": "/artists/cherrybullet?section=works",
+          "target": "/?view=works&work=recvxyH5pza4kq&video=stage&returnTo=%2Fartists%2Fcherrybullet%3Fsection%3Dworks",
+          "kind": "stage",
+          "video": "qtf3k5V1Y5M",
+          "observations": 16
+        }
+      }
+    ]
+  },
+  "videos": {
+    "ive": [
+      "Y8JFxS1HlDo",
+      "rNGPgQB4Be8"
+    ],
+    "adya": [
+      "v08zVNXb4is",
+      "v08zVNXb4is"
+    ],
+    "cherrybullet": [
+      "85h-tVHNasg",
+      "85h-tVHNasg"
+    ]
+  },
+  "videoOrder": [
+    "home",
+    "works"
+  ],
+  "series": "interaction-speed-operations.csv"
+}

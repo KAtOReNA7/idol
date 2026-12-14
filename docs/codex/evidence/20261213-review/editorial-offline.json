@@ -1,0 +1,584 @@
+{
+  "date": "2026-12-14",
+  "scope": "本机生产构建，Codex 内置浏览器。按 23 团来源清单中六团目录和 WOOAH 旧详情逐页打开。匿名代理让每次新文档的首次团体目录读取延迟 850 毫秒后返回 503，按钮重试返回 200，状态码与访问顺序逐条对照。未加载外部视频。",
+  "source": "editorial-sources.json",
+  "actions": "统计封面和文字或 WOOAH 单个主按钮的实际链接。逐项核作品、版本和完整返回地址。每页点击一次重新读取，未逐一点击 798 个链接。出处链接不计。",
+  "groups": [
+    {
+      "group": "izone",
+      "pages": 14,
+      "cards": 53,
+      "links": 106
+    },
+    {
+      "group": "fromis9",
+      "pages": 20,
+      "cards": 95,
+      "links": 190
+    },
+    {
+      "group": "everglow",
+      "pages": 14,
+      "cards": 59,
+      "links": 118
+    },
+    {
+      "group": "rocketpunch",
+      "pages": 15,
+      "cards": 62,
+      "links": 124
+    },
+    {
+      "group": "cherrybullet",
+      "pages": 11,
+      "cards": 44,
+      "links": 88
+    },
+    {
+      "group": "weeekly",
+      "pages": 15,
+      "cards": 74,
+      "links": 148
+    },
+    {
+      "group": "wooah",
+      "pages": 24,
+      "cards": 24,
+      "links": 24
+    }
+  ],
+  "baseline": {
+    "viewport": 390,
+    "pages": 113,
+    "actionsPerState": 798,
+    "outboundMainActions": {
+      "loading": 0,
+      "error": 798,
+      "retrySuccess": 0
+    }
+  },
+  "after": [
+    {
+      "viewport": 390,
+      "body": [
+        375
+      ],
+      "pages": 113,
+      "failedThenRecovered": 113,
+      "actionsPerState": 798,
+      "outboundMainActionsOnFailure": 0
+    },
+    {
+      "viewport": 320,
+      "body": [
+        305
+      ],
+      "pages": 113,
+      "failedThenRecovered": 113,
+      "actionsPerState": 798,
+      "outboundMainActionsOnFailure": 0
+    },
+    {
+      "viewport": 1440,
+      "body": [
+        1425
+      ],
+      "pages": 113,
+      "failedThenRecovered": 113,
+      "actionsPerState": 798,
+      "outboundMainActionsOnFailure": 0
+    }
+  ],
+  "returnCheck": {
+    "method": "另以 390 像素进入六团首页、作品、MV 筛选、发行，各选最后一张卡的文字入口。第一次和返回后均收到 503。Enter 打开，点作品内返回按钮。焦点须仍在同一链接，相同目标的次序相同，页面纵向读数和入口顶部允许 4 像素差。",
+    "fields": "改前与改后两组各含四个值，依次是离开、返回时的页面滚动位置及离开、返回时的链接顶部，单位 CSS 像素，位置在浏览器端取整。",
+    "before": 12,
+    "after": 24,
+    "focus": [
+      24,
+      24
+    ],
+    "maxTopDelta": [
+      21,
+      0
+    ]
+  },
+  "readings": [
+    {
+      "path": "/artists/izone",
+      "work": "recvxyH5pzMZA0",
+      "before": [
+        9041,
+        9041,
+        468,
+        468
+      ],
+      "after": [
+        9041,
+        9041,
+        468,
+        468
+      ]
+    },
+    {
+      "path": "/artists/izone?section=works",
+      "work": "recvxyH5pzi1oo",
+      "before": [
+        8653,
+        8653,
+        468,
+        468
+      ],
+      "after": [
+        8653,
+        8653,
+        468,
+        468
+      ]
+    },
+    {
+      "path": "/artists/izone?section=works&format=mv",
+      "work": "recvxyH5pzi1oo",
+      "before": [
+        4973,
+        4973,
+        468,
+        468
+      ],
+      "after": [
+        4973,
+        4973,
+        468,
+        468
+      ]
+    },
+    {
+      "path": "/artists/izone?section=records&release=izone-bugs-4027020",
+      "work": "recvxyH5pzi1oo",
+      "before": [
+        1237,
+        1237,
+        468,
+        468
+      ],
+      "after": [
+        1237,
+        1237,
+        468,
+        468
+      ]
+    },
+    {
+      "path": "/artists/fromis9",
+      "work": "recvxyOz5XJpI9",
+      "before": [
+        2803,
+        2802,
+        468,
+        469
+      ],
+      "after": [
+        2803,
+        2803,
+        468,
+        468
+      ]
+    },
+    {
+      "path": "/artists/fromis9?section=works",
+      "work": "recvxyOz5XpBWP",
+      "before": [
+        14886,
+        14885,
+        487,
+        488
+      ],
+      "after": [
+        14886,
+        14886,
+        487,
+        487
+      ]
+    },
+    {
+      "path": "/artists/fromis9?section=works&format=mv",
+      "work": "recvxyOz5XpBWP",
+      "before": [
+        7531,
+        7530,
+        487,
+        488
+      ],
+      "after": [
+        7531,
+        7531,
+        487,
+        487
+      ]
+    },
+    {
+      "path": "/artists/fromis9?section=records&release=fromis9-bugs-20827312",
+      "work": "recvxyOz5XaZIt",
+      "before": [
+        2189,
+        2188,
+        487,
+        488
+      ],
+      "after": [
+        2189,
+        2189,
+        487,
+        487
+      ]
+    },
+    {
+      "path": "/artists/everglow",
+      "work": "recvxyH5pzPbao",
+      "before": [
+        2584,
+        2584,
+        467,
+        467
+      ],
+      "after": [
+        2584,
+        2584,
+        467,
+        467
+      ]
+    },
+    {
+      "path": "/artists/everglow?section=works",
+      "work": "recvxyH5pzrXIE",
+      "before": [
+        9163,
+        9143,
+        494,
+        515
+      ],
+      "after": [
+        9163,
+        9163,
+        494,
+        494
+      ]
+    },
+    {
+      "path": "/artists/everglow?section=works&format=mv",
+      "work": "recvxyH5pzrXIE",
+      "before": [
+        4761,
+        4741,
+        495,
+        515
+      ],
+      "after": [
+        4761,
+        4761,
+        495,
+        495
+      ]
+    },
+    {
+      "path": "/artists/everglow?section=records&release=everglow-bugs-4141746",
+      "work": "recvxyH5pznMiW",
+      "before": [
+        1830,
+        1809,
+        495,
+        516
+      ],
+      "after": [
+        1830,
+        1830,
+        495,
+        495
+      ]
+    },
+    {
+      "path": "/artists/rocketpunch",
+      "work": "recvxyH5pzb37S",
+      "before": [
+        2817,
+        2817,
+        468,
+        469
+      ],
+      "after": [
+        2817,
+        2817,
+        468,
+        468
+      ]
+    },
+    {
+      "path": "/artists/rocketpunch?section=works",
+      "work": "recvxyH5pzgOnj",
+      "before": [
+        8113,
+        8093,
+        470,
+        490
+      ],
+      "after": [
+        8113,
+        8113,
+        470,
+        470
+      ]
+    },
+    {
+      "path": "/artists/rocketpunch?section=works&format=mv",
+      "work": "recvxyH5pzgOnj",
+      "before": [
+        4353,
+        4333,
+        471,
+        491
+      ],
+      "after": [
+        4353,
+        4353,
+        471,
+        471
+      ]
+    },
+    {
+      "path": "/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900",
+      "work": "recvxyH5pzPAfy",
+      "before": [
+        1701,
+        1681,
+        470,
+        490
+      ],
+      "after": [
+        1701,
+        1701,
+        470,
+        470
+      ]
+    },
+    {
+      "path": "/artists/cherrybullet",
+      "work": "recvxyH5pzU0qX",
+      "before": [
+        2868,
+        2868,
+        469,
+        469
+      ],
+      "after": [
+        2868,
+        2868,
+        469,
+        469
+      ]
+    },
+    {
+      "path": "/artists/cherrybullet?section=works",
+      "work": "recvxyH5pzpsgI",
+      "before": [
+        5167,
+        5149,
+        464,
+        482
+      ],
+      "after": [
+        5167,
+        5167,
+        464,
+        464
+      ]
+    },
+    {
+      "path": "/artists/cherrybullet?section=works&format=mv",
+      "work": "recvxyH5pzpsgI",
+      "before": [
+        2512,
+        2494,
+        464,
+        482
+      ],
+      "after": [
+        2512,
+        2512,
+        464,
+        464
+      ]
+    },
+    {
+      "path": "/artists/cherrybullet?section=records&release=cherrybullet-bugs-4084323",
+      "work": "recvxyH5pza4kq",
+      "before": [
+        1548,
+        1530,
+        464,
+        482
+      ],
+      "after": [
+        1548,
+        1548,
+        464,
+        464
+      ]
+    },
+    {
+      "path": "/artists/weeekly",
+      "work": "recvxyH5pzr7Nc",
+      "before": [
+        2499,
+        2499,
+        469,
+        469
+      ],
+      "after": [
+        2499,
+        2499,
+        469,
+        469
+      ]
+    },
+    {
+      "path": "/artists/weeekly?section=works",
+      "work": "recvxyH5pzp3fa",
+      "before": [
+        8833,
+        8814,
+        578,
+        596
+      ],
+      "after": [
+        8833,
+        8833,
+        578,
+        578
+      ]
+    },
+    {
+      "path": "/artists/weeekly?section=works&format=mv",
+      "work": "recvxyH5pzp3fa",
+      "before": [
+        4941,
+        4922,
+        578,
+        597
+      ],
+      "after": [
+        4941,
+        4941,
+        578,
+        578
+      ]
+    },
+    {
+      "path": "/artists/weeekly?section=records&release=weeekly-bugs-4104137",
+      "work": "recvxyH5pzCrq5",
+      "before": [
+        1575,
+        1557,
+        578,
+        596
+      ],
+      "after": [
+        1575,
+        1575,
+        578,
+        578
+      ]
+    }
+  ],
+  "finalRepeat": {
+    "scope": "本机整合后复验。三宽各 24 个末卡文字入口，Enter 进入、点返回。已逐行核对 144 次首次读取的 503 回执和团体顺序。",
+    "targetCount": 72,
+    "passed": 72,
+    "initialAndReturn503": 144,
+    "maxDeltaPx": 0,
+    "columns": [
+      "width",
+      "path",
+      "work",
+      "scrollBefore",
+      "scrollAfter",
+      "topBefore",
+      "topAfter",
+      "linkIndex",
+      "focused"
+    ],
+    "rows": [
+      [320,"/artists/izone","recvxyH5pzMZA0",7828,7828,468,468,1,true],
+      [320,"/artists/izone?section=works","recvxyH5pzi1oo",7887,7887,468,468,1,true],
+      [320,"/artists/izone?section=works&format=mv","recvxyH5pzi1oo",4532,4532,468,468,1,true],
+      [320,"/artists/izone?section=records&release=izone-bugs-4027020","recvxyH5pzi1oo",1178,1178,468,468,1,true],
+      [320,"/artists/fromis9","recvxyOz5XJpI9",2576,2576,468,468,1,true],
+      [320,"/artists/fromis9?section=works","recvxyOz5XpBWP",13487,13487,488,488,1,true],
+      [320,"/artists/fromis9?section=works&format=mv","recvxyOz5XpBWP",6825,6825,488,488,1,true],
+      [320,"/artists/fromis9?section=records&release=fromis9-bugs-20827312","recvxyOz5XaZIt",2040,2040,488,488,1,true],
+      [320,"/artists/everglow","recvxyH5pzPbao",2362,2362,467,467,1,true],
+      [320,"/artists/everglow?section=works","recvxyH5pzrXIE",8304,8304,495,495,1,true],
+      [320,"/artists/everglow?section=works&format=mv","recvxyH5pzrXIE",4236,4236,495,495,1,true],
+      [320,"/artists/everglow?section=records&release=everglow-bugs-4141746","recvxyH5pznMiW",1691,1691,495,495,1,true],
+      [320,"/artists/rocketpunch","recvxyH5pzb37S",2566,2566,468,468,1,true],
+      [320,"/artists/rocketpunch?section=works","recvxyH5pzgOnj",7403,7403,470,470,1,true],
+      [320,"/artists/rocketpunch?section=works&format=mv","recvxyH5pzgOnj",3977,3977,470,470,1,true],
+      [320,"/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900","recvxyH5pzPAfy",1552,1552,470,470,1,true],
+      [320,"/artists/cherrybullet","recvxyH5pzU0qX",2636,2636,469,469,1,true],
+      [320,"/artists/cherrybullet?section=works","recvxyH5pzpsgI",4779,4779,464,464,1,true],
+      [320,"/artists/cherrybullet?section=works&format=mv","recvxyH5pzpsgI",2358,2358,464,464,1,true],
+      [320,"/artists/cherrybullet?section=records&release=cherrybullet-bugs-4084323","recvxyH5pza4kq",1452,1452,463,463,1,true],
+      [320,"/artists/weeekly","recvxyH5pzr7Nc",2288,2288,469,469,1,true],
+      [320,"/artists/weeekly?section=works","recvxyH5pzp3fa",8217,8217,544,544,1,true],
+      [320,"/artists/weeekly?section=works&format=mv","recvxyH5pzp3fa",4637,4637,545,545,1,true],
+      [320,"/artists/weeekly?section=records&release=weeekly-bugs-4104137","recvxyH5pzCrq5",1474,1474,544,544,1,true],
+      [390,"/artists/izone","recvxyH5pzMZA0",9041,9041,468,468,1,true],
+      [390,"/artists/izone?section=works","recvxyH5pzi1oo",8653,8653,468,468,1,true],
+      [390,"/artists/izone?section=works&format=mv","recvxyH5pzi1oo",4973,4973,468,468,1,true],
+      [390,"/artists/izone?section=records&release=izone-bugs-4027020","recvxyH5pzi1oo",1237,1237,468,468,1,true],
+      [390,"/artists/fromis9","recvxyOz5XJpI9",2803,2803,468,468,1,true],
+      [390,"/artists/fromis9?section=works","recvxyOz5XpBWP",14886,14886,487,487,1,true],
+      [390,"/artists/fromis9?section=works&format=mv","recvxyOz5XpBWP",7531,7531,487,487,1,true],
+      [390,"/artists/fromis9?section=records&release=fromis9-bugs-20827312","recvxyOz5XaZIt",2189,2189,487,487,1,true],
+      [390,"/artists/everglow","recvxyH5pzPbao",2584,2584,467,467,1,true],
+      [390,"/artists/everglow?section=works","recvxyH5pzrXIE",9163,9163,494,494,1,true],
+      [390,"/artists/everglow?section=works&format=mv","recvxyH5pzrXIE",4761,4761,495,495,1,true],
+      [390,"/artists/everglow?section=records&release=everglow-bugs-4141746","recvxyH5pznMiW",1830,1830,495,495,1,true],
+      [390,"/artists/rocketpunch","recvxyH5pzb37S",2817,2817,468,468,1,true],
+      [390,"/artists/rocketpunch?section=works","recvxyH5pzgOnj",8113,8113,470,470,1,true],
+      [390,"/artists/rocketpunch?section=works&format=mv","recvxyH5pzgOnj",4353,4353,471,471,1,true],
+      [390,"/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900","recvxyH5pzPAfy",1701,1701,470,470,1,true],
+      [390,"/artists/cherrybullet","recvxyH5pzU0qX",2868,2868,469,469,1,true],
+      [390,"/artists/cherrybullet?section=works","recvxyH5pzpsgI",5167,5167,464,464,1,true],
+      [390,"/artists/cherrybullet?section=works&format=mv","recvxyH5pzpsgI",2512,2512,464,464,1,true],
+      [390,"/artists/cherrybullet?section=records&release=cherrybullet-bugs-4084323","recvxyH5pza4kq",1548,1548,464,464,1,true],
+      [390,"/artists/weeekly","recvxyH5pzr7Nc",2499,2499,469,469,1,true],
+      [390,"/artists/weeekly?section=works","recvxyH5pzp3fa",8833,8833,578,578,1,true],
+      [390,"/artists/weeekly?section=works&format=mv","recvxyH5pzp3fa",4941,4941,578,578,1,true],
+      [390,"/artists/weeekly?section=records&release=weeekly-bugs-4104137","recvxyH5pzCrq5",1575,1575,578,578,1,true],
+      [1440,"/artists/izone","recvxyH5pzMZA0",3567,3567,468,468,1,true],
+      [1440,"/artists/izone?section=works","recvxyH5pzi1oo",5508,5508,468,468,1,true],
+      [1440,"/artists/izone?section=works&format=mv","recvxyH5pzi1oo",2998,2998,468,468,1,true],
+      [1440,"/artists/izone?section=records&release=izone-bugs-4027020","recvxyH5pzi1oo",1392,1392,468,468,1,true],
+      [1440,"/artists/fromis9","recvxyOz5XJpI9",2600,2600,467,467,1,true],
+      [1440,"/artists/fromis9?section=works","recvxyOz5XpBWP",11169,11169,484,484,1,true],
+      [1440,"/artists/fromis9?section=works&format=mv","recvxyOz5XpBWP",5565,5565,484,484,1,true],
+      [1440,"/artists/fromis9?section=records&release=fromis9-bugs-20827312","recvxyOz5XaZIt",1987,1987,484,484,1,true],
+      [1440,"/artists/everglow","recvxyH5pzPbao",2234,2234,467,467,1,true],
+      [1440,"/artists/everglow?section=works","recvxyH5pzrXIE",6515,6515,506,506,1,true],
+      [1440,"/artists/everglow?section=works&format=mv","recvxyH5pzrXIE",3180,3180,506,506,1,true],
+      [1440,"/artists/everglow?section=records&release=everglow-bugs-4141746","recvxyH5pznMiW",1481,1481,506,506,1,true],
+      [1440,"/artists/rocketpunch","recvxyH5pzb37S",2108,2108,468,468,1,true],
+      [1440,"/artists/rocketpunch?section=works","recvxyH5pzgOnj",5601,5601,521,521,1,true],
+      [1440,"/artists/rocketpunch?section=works&format=mv","recvxyH5pzgOnj",3281,3281,521,521,1,true],
+      [1440,"/artists/rocketpunch?section=records&release=rocketpunch-bugs-4090900","recvxyH5pzPAfy",1254,1254,521,521,1,true],
+      [1440,"/artists/cherrybullet","recvxyH5pzU0qX",2736,2736,469,469,1,true],
+      [1440,"/artists/cherrybullet?section=works","recvxyH5pzpsgI",3345,3345,478,478,1,true],
+      [1440,"/artists/cherrybullet?section=works&format=mv","recvxyH5pzpsgI",1855,1855,478,478,1,true],
+      [1440,"/artists/cherrybullet?section=records&release=cherrybullet-bugs-4084323","recvxyH5pza4kq",1263,1263,478,478,1,true],
+      [1440,"/artists/weeekly","recvxyH5pzr7Nc",3009,3009,469,469,1,true],
+      [1440,"/artists/weeekly?section=works","recvxyH5pzp3fa",5990,5990,484,484,1,true],
+      [1440,"/artists/weeekly?section=works&format=mv","recvxyH5pzp3fa",3368,3368,484,484,1,true],
+      [1440,"/artists/weeekly?section=records&release=weeekly-bugs-4104137","recvxyH5pzCrq5",1571,1571,484,484,1,true]
+    ]
+  }
+}

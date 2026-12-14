@@ -1,0 +1,91 @@
+{
+  "title": "补建成员关联时保护本人已有的个人评分记录",
+  "date": "2026-12-14",
+  "environment": {
+    "platform": "Windows x64",
+    "node": "24.16.0",
+    "sqlite": "3.53.0",
+    "data": "仅用内存 SQLite、固定批次的公开名称和合成记录。页面检查采用 React DOM、LinkeDOM 和模拟响应。",
+    "remoteDatabase": false,
+    "browser": false,
+    "privateExports": false,
+    "productionWrites": false,
+    "published": false
+  },
+  "scope": {
+    "batches": [
+      {
+        "endpoint": "/api/manage/relations",
+        "service": "lib/idol/relation-maintenance.ts",
+        "works": { "Touch": 3, "SWICY": 2 }
+      },
+      {
+        "endpoint": "/api/manage/relations/billlie-zap",
+        "service": "lib/idol/billlie-zap-relations.ts",
+        "works": { "ZAP": 7 }
+      }
+    ],
+    "sharedCheck": "lib/idol/relation-personal-scores.ts",
+    "matchingKeys": ["owner_id", "snapshot_id", "work_id", "member_id"],
+    "appliesTo": "仅核对尚无原生关联的目标。存在个人评分记录即保护，跨视频版本、0 分及已清空分值的历史版本均计入。",
+    "unchanged": "本人鉴权、同源限制、整批新增条件、个人分写入规则、已完成操作重放、审批依据、迁移及原件投递规则。",
+    "historicalContext": "docs/codex/evidence/20261028-current-audit/work-members.md 记录这 12 条关系当时已有原生图。没有读取当前正式手帐或重做已完成批次。"
+  },
+  "comparison": {
+    "baseline": "c0864a00",
+    "method": "在同一套当前测试中，将两份关联服务的源码替换为 git show 读取的旧版本并在内存编译。其余依赖、数据、运行平台、测试名称与顺序一致。",
+    "before": { "tests": 16, "passed": 6, "failed": 10, "skipped": 0 },
+    "after": { "tests": 16, "passed": 16, "failed": 0, "skipped": 0 },
+    "casesPerBatch": [
+      { "case": "先保存表现 0 分，再预览或提交旧预览", "before": false, "after": true },
+      { "case": "只保存造型 8.4 分", "before": false, "after": true },
+      { "case": "先保存再清空，保留个人评分版本", "before": false, "after": true },
+      { "case": "同一成员多个视频版本只提示一次，同时列出另一名冲突成员", "before": false, "after": true },
+      { "case": "关联提交已完成预检，个人分在事务开始前先写入", "before": false, "after": true },
+      { "case": "个人分提交已完成预检，关联在事务开始前先写入", "before": true, "after": true },
+      { "case": "其他手帐、快照、作品和成员不误拦，旧回执可核对", "before": true, "after": true },
+      { "case": "部分已关联时可读取，不补建余项", "before": true, "after": true }
+    ]
+  },
+  "transactionOrder": [
+    {
+      "first": "个人评分",
+      "second": "补建关联",
+      "secondResult": "409 EDIT_CONFLICT",
+      "personalScores": 1,
+      "personalJournalEntries": 1,
+      "newRelations": 0,
+      "relationJournalEntries": 0,
+      "generationDelta": 0
+    },
+    {
+      "first": "补建关联",
+      "second": "个人评分",
+      "secondResult": "409 EDIT_CONFLICT",
+      "personalScores": 0,
+      "newRelationsByBatch": [5, 7],
+      "relationJournalEntries": 1
+    }
+  ],
+  "oldReceiptCompatibility": {
+    "method": "分别由旧版服务在内存库首次创建整批关联。保留旧日志并加入一条同作品同成员的合成个人 0 分，再由新版读取和重放同一操作。核对升级前后预览及回执的 JSON 序列化结果，并对比核对操作前后的原生记录、个人评分、保存日志及目录状态。",
+    "batchesChecked": 2,
+    "matchingBlankPreviews": 2,
+    "matchingCompletedPreviews": 2,
+    "matchingReceipts": 2,
+    "matchingFrozenReceipts": 2,
+    "frozenPreviewsRejected": 2,
+    "changedRowsDuringReadAndReplay": 0
+  },
+  "verification": {
+    "cwd": "apps/idol-site",
+    "command": "node --test --test-concurrency=2 --test-reporter=spec tests/relation-maintenance.test.cjs tests/manage-recovery.test.cjs",
+    "passedByFile": { "tests/relation-maintenance.test.cjs": 50, "tests/manage-recovery.test.cjs": 38 },
+    "total": 88,
+    "failed": 0,
+    "skipped": 0,
+    "included": "含新增 16 项服务检查和两页各 1 项模拟 409 提示、停用新增与再次核对检查。页面测试未向服务器发送真实请求。",
+    "typescript": { "version": "5.9.3", "serviceFiles": 3, "diagnostics": 0 },
+    "eslint": { "files": 5, "errors": 0, "existingWarnings": 2, "detail": "两份关联服务从回执中省略 raw 字段时已有的未使用变量警告。" }
+  }
+}

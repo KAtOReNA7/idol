@@ -1,0 +1,284 @@
+{
+  "date": "2026-12-14",
+  "scope": "本地正式工程，空分目录服务端渲染及组件交互。浏览器与正式站实测另计。",
+  "measure": "全页位置按每支作品可见的公开预览文件字节累加，跨作品共图按出现次数计。没有计入原图灯箱、脚本、缓存或真实传输耗时。",
+  "firstBaseline": "binding-review.csv",
+  "firstBatch": "preview-review.csv",
+  "secondBatch": "preview-review-2.csv",
+  "secondWorks": "preview-works-2.csv",
+  "audit": {
+    "catalog": 607,
+    "checked": 3479,
+    "changed": 809,
+    "groups": 37,
+    "works": 216,
+    "members": 200,
+    "sources": 465,
+    "previews": 460,
+    "changedBefore": 1820078430,
+    "changedAfter": 60208832,
+    "allBefore": 2495868435,
+    "allAfter": 735998837,
+    "pathsBefore": 1054367586,
+    "pathsAfter": 35314972,
+    "minVisibleWidth": 480,
+    "minVisibleHeight": 640,
+    "maxRatioError": 0.725342,
+    "maxRGBError": 4.611111,
+    "maxAlphaError": 0,
+    "alphaChannels": 81,
+    "transparent": 0,
+    "retained": [
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Han Chaehee",
+        "bytes": 4876163
+      },
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Koo Hanna",
+        "bytes": 2387640
+      },
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Kwon Yejin",
+        "bytes": 1182858
+      },
+      {
+        "slug": "udtt",
+        "title": "REALLY REALLY",
+        "member": "Risako",
+        "bytes": 1494127
+      }
+    ],
+    "batches": {
+      "first": {
+        "positions": 628,
+        "works": 199,
+        "groups": 35,
+        "members": 173,
+        "sources": 396,
+        "previews": 391,
+        "generated": 374,
+        "generatedBytes": 30302960,
+        "before": 1713154499,
+        "after": 51234956,
+        "allAfter": 833948892,
+        "above5MiB": [
+          {
+            "slug": "triples",
+            "title": "Are You Alive",
+            "videoId": "pTycfmVzdl8",
+            "bytes": 5673465
+          },
+          {
+            "slug": "triples",
+            "title": "Baby Flower",
+            "videoId": "6q8UMVXhXsE",
+            "bytes": 14517257
+          },
+          {
+            "slug": "triples",
+            "title": "Baby Flower (Japanese Ver.)",
+            "videoId": "QYJROwbyeHQ",
+            "bytes": 14517257
+          },
+          {
+            "slug": "triples",
+            "title": "Christmas Alone",
+            "videoId": "28mVLa2S9yw",
+            "bytes": 14517257
+          },
+          {
+            "slug": "genblue",
+            "title": "ACT LIKE THAT",
+            "videoId": "69QCKEYOAZs",
+            "bytes": 5352914
+          },
+          {
+            "slug": "genblue",
+            "title": "夜市王 Night Market Queen",
+            "videoId": "o5EdYwk8k9o",
+            "bytes": 5352914
+          },
+          {
+            "slug": "udtt",
+            "title": "REALLY REALLY",
+            "videoId": "aKRY80dEkJw",
+            "bytes": 9940788
+          },
+          {
+            "slug": "loona",
+            "title": "LUMINOUS",
+            "videoId": "lLug6h74acE",
+            "bytes": 6522520
+          },
+          {
+            "slug": "stayc",
+            "title": "MEOW",
+            "videoId": "b8yjHGQ4hA4",
+            "bytes": 5454487
+          }
+        ]
+      },
+      "second": {
+        "positions": 181,
+        "works": 18,
+        "groups": 4,
+        "members": 47,
+        "sources": 69,
+        "previews": 69,
+        "generated": 58,
+        "generatedBytes": 2942704,
+        "before": 106923931,
+        "after": 8973876,
+        "allAfter": 735998837,
+        "above5MiB": [
+          {
+            "slug": "udtt",
+            "title": "REALLY REALLY",
+            "videoId": "aKRY80dEkJw",
+            "bytes": 9940788
+          }
+        ]
+      }
+    }
+  },
+  "secondBatchDetails": {
+    "positionsByRoute": {
+      "作品公开署名": 123,
+      "作品成员": 58
+    },
+    "positionsByMethod": {
+      "沿用既有 WebP": 11,
+      "等比另存": 170
+    },
+    "usedCrops": 175,
+    "usedFull": 6,
+    "minVisibleWidth": 480,
+    "minVisibleHeight": 640,
+    "largestAbsoluteRGBDifferenceMean": 4.416088,
+    "largestAbsoluteAlphaDifferenceMean": 0,
+    "largestRatioErrorPixels": 0.429477,
+    "alphaChannels": 6,
+    "transparent": 0,
+    "newPreviews": 58,
+    "newBytes": 2942704,
+    "reusedWebP": 11,
+    "reusedBytes": 597450,
+    "aliasPaths": 0,
+    "sourcesBytes": 37344969,
+    "sourceContentBytes": 37344969,
+    "previewBytes": 3540154,
+    "largestPreview": 91620,
+    "smallestPreview": 23312
+  },
+  "combinedDetails": {
+    "positionsByRoute": {
+      "作品公开署名": 223,
+      "作品成员": 523,
+      "团体资料参考": 63
+    },
+    "positionsByMethod": {
+      "同原件复用": 5,
+      "沿用既有 WebP": 28,
+      "等比另存": 776
+    },
+    "usedCrops": 711,
+    "usedFull": 98,
+    "minVisibleWidth": 480,
+    "minVisibleHeight": 640,
+    "largestAbsoluteRGBDifferenceMean": 4.611111,
+    "largestAbsoluteAlphaDifferenceMean": 0,
+    "largestRatioErrorPixels": 0.725342,
+    "alphaChannels": 81,
+    "transparent": 0,
+    "newPreviews": 432,
+    "newBytes": 33245664,
+    "reusedWebP": 28,
+    "reusedBytes": 2069308,
+    "aliasPaths": 5,
+    "sourcesBytes": 1054367586,
+    "sourceContentBytes": 1011969384,
+    "previewBytes": 35314972,
+    "largestPreview": 375532,
+    "smallestPreview": 22412
+  },
+  "secondBatchComparison": {
+    "thresholdBytes": 5242880,
+    "generatedBytesBudget": 5767168,
+    "targets": {
+      "works": 8,
+      "positions": 125,
+      "before": 71908071,
+      "after": 6324594,
+      "reductionPercent": 91.205
+    },
+    "sameOriginalsElsewhere": {
+      "works": 10,
+      "positions": 58,
+      "before": 35191534,
+      "after": 2824956,
+      "reductionPercent": 91.973
+    },
+    "changedOnly": {
+      "works": 18,
+      "positions": 181,
+      "before": 106923931,
+      "after": 8973876,
+      "reductionPercent": 91.607
+    },
+    "selectedPagesIncludingRetained": {
+      "works": 18,
+      "positions": 183,
+      "before": 107099605,
+      "after": 9149550,
+      "reductionPercent": 91.457
+    },
+    "sourceWebPChecked": 759,
+    "samePhotoReused": 11,
+    "skippedUDTT": 1
+  },
+  "combinedReductionPercent": {
+    "positions": 96.692,
+    "allPositions": 70.511,
+    "paths": 96.651
+  },
+  "checks": {
+    "renderedPublicPositions": 3479,
+    "missing": 0,
+    "orderCaptionSourceOrHistoryDifferences": 0,
+    "untouchedFirstPositions": 628,
+    "untouchedFirstGeneratedFiles": 374,
+    "untouchedOtherPositions": 2670,
+    "newWrites": 58,
+    "repeatWrites": 0,
+    "componentDialogs": 809,
+    "componentMemberLinks": 523,
+    "privateWrites": 0,
+    "testPasses": 5,
+    "plansOnly": {
+      "first": [
+        597,
+        1884
+      ],
+      "second": [
+        54,
+        543
+      ],
+      "combined": [
+        648,
+        2427
+      ],
+      "comparePages": 12,
+      "comparePositionsPerWidthPerBuild": 14
+    }
+  },
+  "commands": [
+    "node scripts/audit-portrait-previews.mjs --details",
+    "node --test tests/portrait-previews.test.cjs"
+  ]
+}

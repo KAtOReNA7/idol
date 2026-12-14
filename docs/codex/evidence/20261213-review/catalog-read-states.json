@@ -1,0 +1,453 @@
+{
+  "scope": "成员、影片和观看筛选分别复现。首份 HTML 只传路由，等待读取、失败和就绪使用同输入的合成宿主。就绪按公开投影核作品和成员，队列使用合成状态和分数。",
+  "profiles": {
+    "before": {
+      "profiles": 74,
+      "emptyOnFirstResponse": 74,
+      "emptyDuringRead": 74,
+      "emptyOnFailure": 74,
+      "failureStatus": 74,
+      "withWork": 73,
+      "prematureEmptyThenWork": 73,
+      "readyEmpty": 1,
+      "uniquePerPersonLinks": 722
+    },
+    "after": {
+      "profiles": 74,
+      "emptyOnFirstResponse": 0,
+      "emptyDuringRead": 0,
+      "emptyOnFailure": 0,
+      "failureStatus": 74,
+      "withWork": 73,
+      "prematureEmptyThenWork": 0,
+      "readyEmpty": 1,
+      "uniquePerPersonLinks": 722
+    },
+    "byGroup": {
+      "vcha": {
+        "profiles": 6,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 6,
+        "withWork": 6,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 18
+      },
+      "hitgs": {
+        "profiles": 5,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 5,
+        "withWork": 5,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 28
+      },
+      "atheart": {
+        "profiles": 7,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 7,
+        "withWork": 6,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 1,
+        "uniquePerPersonLinks": 12
+      },
+      "idle": {
+        "profiles": 6,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 6,
+        "withWork": 6,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 153
+      },
+      "izone": {
+        "profiles": 12,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 12,
+        "withWork": 12,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 121
+      },
+      "fromis9": {
+        "profiles": 9,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 9,
+        "withWork": 9,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 120
+      },
+      "everglow": {
+        "profiles": 6,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 6,
+        "withWork": 6,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 58
+      },
+      "rocketpunch": {
+        "profiles": 6,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 6,
+        "withWork": 6,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 66
+      },
+      "cherrybullet": {
+        "profiles": 10,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 10,
+        "withWork": 10,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 55
+      },
+      "weeekly": {
+        "profiles": 7,
+        "emptyOnFirstResponse": 0,
+        "emptyDuringRead": 0,
+        "emptyOnFailure": 0,
+        "failureStatus": 7,
+        "withWork": 7,
+        "prematureEmptyThenWork": 0,
+        "readyEmpty": 0,
+        "uniquePerPersonLinks": 91
+      }
+    },
+    "identityChanges": 0,
+    "readyWorkChanges": 0,
+    "actualEmpty": [
+      "/artists/atheart?section=members&member=recvxAPQCFJ093"
+    ]
+  },
+  "media": {
+    "total": 204,
+    "groups": 21,
+    "additionalProfiles": 6,
+    "before": {
+      "cold": {
+        "anyUnavailabilityText": 61,
+        "falseNoWork": 24,
+        "falseNoCast": 0,
+        "falseNoMemberMv": 0,
+        "externalPrimary": 25,
+        "wooahInternalPrimary": 0
+      },
+      "pending": {
+        "anyUnavailabilityText": 61,
+        "falseNoWork": 24,
+        "falseNoCast": 0,
+        "falseNoMemberMv": 0,
+        "externalPrimary": 25,
+        "wooahInternalPrimary": 0
+      },
+      "error": {
+        "anyUnavailabilityText": 65,
+        "falseNoWork": 24,
+        "falseNoCast": 18,
+        "falseNoMemberMv": 6,
+        "externalPrimary": 25,
+        "wooahInternalPrimary": 0
+      }
+    },
+    "after": {
+      "cold": {
+        "anyUnavailabilityText": 37,
+        "falseNoWork": 0,
+        "falseNoCast": 0,
+        "falseNoMemberMv": 0,
+        "externalPrimary": 1,
+        "wooahInternalPrimary": 24
+      },
+      "pending": {
+        "anyUnavailabilityText": 37,
+        "falseNoWork": 0,
+        "falseNoCast": 0,
+        "falseNoMemberMv": 0,
+        "externalPrimary": 1,
+        "wooahInternalPrimary": 24
+      },
+      "error": {
+        "anyUnavailabilityText": 61,
+        "falseNoWork": 0,
+        "falseNoCast": 0,
+        "falseNoMemberMv": 0,
+        "externalPrimary": 25,
+        "wooahInternalPrimary": 0
+      }
+    },
+    "readyChanges": 0,
+    "realEmptyCast": [
+      "/artists/wooah?section=works&format=mv&media=recvxyH5pzrrSO",
+      "/artists/wooah?section=works&format=mv&media=recvxyH5pzQxpW",
+      "/artists/wooah?section=works&format=mv&media=recvxIYG1FSCws"
+    ],
+    "failureNotes": "24 条 WOOAH 仍明确告知评分与观看记录入口暂不可用，保留重试和官方视频。此项计在 anyUnavailabilityText，不等同于无作品或无成员。",
+    "wooahActions": [
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzlG0W",
+        "target": "/?view=works&work=recvxyH5pzlG0W&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzlG0W"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzV8fK",
+        "target": "/?view=works&work=recvxyH5pzV8fK&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzV8fK"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pz4VGa",
+        "target": "/?view=works&work=recvxyH5pz4VGa&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pz4VGa"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzTgrL",
+        "target": "/?view=works&work=recvxyH5pzTgrL&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzTgrL"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzzH06",
+        "target": "/?view=works&work=recvxyH5pzzH06&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzzH06"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pz4vBM",
+        "target": "/?view=works&work=recvxyH5pz4vBM&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pz4vBM"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzAava",
+        "target": "/?view=works&work=recvxyH5pzAava&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzAava"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pz0vNt",
+        "target": "/?view=works&work=recvxyH5pz0vNt&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pz0vNt"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzHfj0",
+        "target": "/?view=works&work=recvxyH5pzHfj0&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzHfj0"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzgBlW",
+        "target": "/?view=works&work=recvxyH5pzgBlW&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzgBlW"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzZfyK",
+        "target": "/?view=works&work=recvxyH5pzZfyK&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzZfyK"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzrrSO",
+        "target": "/?view=works&work=recvxyH5pzrrSO&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzrrSO"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxyH5pzQxpW",
+        "target": "/?view=works&work=recvxyH5pzQxpW&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxyH5pzQxpW"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=mv&media=recvxIYG1FSCws",
+        "target": "/?view=works&work=recvxIYG1FSCws&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dmv%26media%3DrecvxIYG1FSCws"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pzlG0W%3A09uOyeNBJD4",
+        "target": "/?view=works&work=recvxyH5pzlG0W&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pzlG0W%253A09uOyeNBJD4"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pzV8fK%3ARPr9ff1N2hU",
+        "target": "/?view=works&work=recvxyH5pzV8fK&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pzV8fK%253ARPr9ff1N2hU"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pz4VGa%3ApzXgr-mWw0g",
+        "target": "/?view=works&work=recvxyH5pz4VGa&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pz4VGa%253ApzXgr-mWw0g"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pzTgrL%3AttS52RNH3tM",
+        "target": "/?view=works&work=recvxyH5pzTgrL&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pzTgrL%253AttS52RNH3tM"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pzzH06%3A1gWGdSpyWWE",
+        "target": "/?view=works&work=recvxyH5pzzH06&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pzzH06%253A1gWGdSpyWWE"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pz4vBM%3A0ujr4IJcJpQ",
+        "target": "/?view=works&work=recvxyH5pz4vBM&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pz4vBM%253A0ujr4IJcJpQ"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pzAava%3AG8NEGAPdqD4",
+        "target": "/?view=works&work=recvxyH5pzAava&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pzAava%253AG8NEGAPdqD4"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pz0vNt%3A6JSb2MaK4Fk",
+        "target": "/?view=works&work=recvxyH5pz0vNt&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pz0vNt%253A6JSb2MaK4Fk"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pzHfj0%3AZiB9Ld67bpU",
+        "target": "/?view=works&work=recvxyH5pzHfj0&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pzHfj0%253AZiB9Ld67bpU"
+      },
+      {
+        "url": "/artists/wooah?section=works&format=stage&media=wooah%3Astage%3ArecvxyH5pzgBlW%3AZ3dO1xEYdqk",
+        "target": "/?view=works&work=recvxyH5pzgBlW&video=stage&returnTo=%2Fartists%2Fwooah%3Fsection%3Dworks%26format%3Dstage%26media%3Dwooah%253Astage%253ArecvxyH5pzgBlW%253AZ3dO1xEYdqk"
+      }
+    ]
+  },
+  "queues": {
+    "checked": 447,
+    "scope": "51 团三项队列，另查 49 团对应 MV 与舞台筛选。不支持该筛选的页面只检查未出现误导性空提示。原生 ifeye、izna、UDTT 在这组检查中只覆盖服务器返回的内容。",
+    "before": {
+      "total": 72,
+      "cold": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 18,
+        "saysNoResult": 63,
+        "anyZeroOrNoResult": 72,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 0
+      },
+      "waiting": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 18,
+        "saysNoResult": 63,
+        "anyZeroOrNoResult": 72,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 0
+      },
+      "error": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 18,
+        "saysNoResult": 72,
+        "anyZeroOrNoResult": 72,
+        "retryControl": 72,
+        "explicitFailure": 72,
+        "renderedLinkedTargets": 0
+      },
+      "visitorError": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 18,
+        "saysNoResult": 72,
+        "anyZeroOrNoResult": 72,
+        "retryControl": 72,
+        "explicitFailure": 72,
+        "renderedLinkedTargets": 0
+      },
+      "ready": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 0,
+        "saysNoResult": 0,
+        "anyZeroOrNoResult": 0,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 72
+      },
+      "zero": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 18,
+        "saysNoResult": 72,
+        "anyZeroOrNoResult": 72,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 0
+      }
+    },
+    "after": {
+      "total": 72,
+      "cold": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 0,
+        "saysNoResult": 0,
+        "anyZeroOrNoResult": 0,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 0
+      },
+      "waiting": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 0,
+        "saysNoResult": 0,
+        "anyZeroOrNoResult": 0,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 0
+      },
+      "error": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 0,
+        "saysNoResult": 0,
+        "anyZeroOrNoResult": 0,
+        "retryControl": 72,
+        "explicitFailure": 72,
+        "renderedLinkedTargets": 0
+      },
+      "visitorError": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 0,
+        "saysNoResult": 0,
+        "anyZeroOrNoResult": 0,
+        "retryControl": 72,
+        "explicitFailure": 72,
+        "renderedLinkedTargets": 0
+      },
+      "ready": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 0,
+        "saysNoResult": 0,
+        "anyZeroOrNoResult": 0,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 72
+      },
+      "zero": {
+        "checked": 72,
+        "queueSelected": 72,
+        "prematureOrActualZero": 18,
+        "saysNoResult": 72,
+        "anyZeroOrNoResult": 72,
+        "retryControl": 0,
+        "explicitFailure": 0,
+        "renderedLinkedTargets": 0
+      }
+    },
+    "otherInputs": 375,
+    "comparison": {
+      "sameInputs": 447,
+      "changed": 72,
+      "changedReady": [],
+      "changedZero": []
+    },
+    "slugs": [
+      "cherrybullet",
+      "everglow",
+      "fromis9",
+      "genblue",
+      "izone",
+      "rocketpunch",
+      "weeekly",
+      "wooah"
+    ]
+  }
+}

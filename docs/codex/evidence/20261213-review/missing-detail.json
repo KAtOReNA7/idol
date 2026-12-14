@@ -1,0 +1,1925 @@
+{
+  "environment": "Codex 内置浏览器 · 本机匿名合成数据 · 阻止外部媒体，未播放",
+  "widths": [
+    320,
+    390,
+    1440
+  ],
+  "figma": {
+    "section": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1990-8442",
+    "columns": [
+      "id",
+      "width",
+      "subject",
+      "button",
+      "panelWidth",
+      "panelHeight",
+      "buttonWidth",
+      "buttonHeight"
+    ],
+    "readBack": [
+      [
+        "1990:8443",
+        1440,
+        "作品",
+        "返回 AtHeart",
+        1100,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8452",
+        1440,
+        "作品",
+        "返回 W!TCHX",
+        1100,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8461",
+        1440,
+        "成员",
+        "返回 IVE",
+        1100,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8470",
+        1440,
+        "作品",
+        "返回作品库",
+        1100,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8479",
+        1440,
+        "成员",
+        "返回成员档案",
+        1100,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8488",
+        1440,
+        "团体",
+        "返回团体索引",
+        1100,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8497",
+        1440,
+        "作品",
+        "返回上一页",
+        1100,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8506",
+        1440,
+        "作品",
+        "返回 《KILL MY DOUBT》",
+        1100,
+        190,
+        171,
+        44
+      ],
+      [
+        "1990:8515",
+        390,
+        "作品",
+        "返回 AtHeart",
+        350,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8524",
+        390,
+        "作品",
+        "返回 W!TCHX",
+        350,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8533",
+        390,
+        "成员",
+        "返回 IVE",
+        350,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8542",
+        390,
+        "作品",
+        "返回作品库",
+        350,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8551",
+        390,
+        "成员",
+        "返回成员档案",
+        350,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8560",
+        390,
+        "团体",
+        "返回团体索引",
+        350,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8569",
+        390,
+        "作品",
+        "返回上一页",
+        350,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8578",
+        390,
+        "作品",
+        "返回 《KILL MY DOUBT》",
+        350,
+        190,
+        171,
+        44
+      ],
+      [
+        "1990:8587",
+        320,
+        "作品",
+        "返回 AtHeart",
+        280,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8596",
+        320,
+        "作品",
+        "返回 W!TCHX",
+        280,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8605",
+        320,
+        "成员",
+        "返回 IVE",
+        280,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8614",
+        320,
+        "作品",
+        "返回作品库",
+        280,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8623",
+        320,
+        "成员",
+        "返回成员档案",
+        280,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8632",
+        320,
+        "团体",
+        "返回团体索引",
+        280,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8641",
+        320,
+        "作品",
+        "返回上一页",
+        280,
+        190,
+        120,
+        44
+      ],
+      [
+        "1990:8650",
+        320,
+        "作品",
+        "返回 《KILL MY DOUBT》",
+        280,
+        190,
+        171,
+        44
+      ]
+    ],
+    "issues": [],
+    "scope": "返回上一页只在组件中检查。无来源和无效来源的作品共用返回作品库的画稿。"
+  },
+  "before": {
+    "cases": 21,
+    "passed": 12,
+    "lostSearch": 6,
+    "rows": [
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [
+          "未回到目标",
+          "搜索词未还原"
+        ],
+        "query": "3!4!",
+        "returnedQuery": [],
+        "filters": [
+          "全部（605）",
+          "第 1 / 26 页"
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [
+          "未回到目标",
+          "搜索词未还原"
+        ],
+        "query": "BLALA",
+        "returnedQuery": [],
+        "filters": [
+          "全部（605）",
+          "第 1 / 26 页"
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回手帐",
+        "destination": "/?view=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [
+          "未回到目标"
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": []
+      },
+      {
+        "width": 320,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回手帐",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": []
+      },
+      {
+        "width": 320,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回手帐",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": []
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": []
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [
+          "未回到目标",
+          "搜索词未还原"
+        ],
+        "query": "3!4!",
+        "returnedQuery": [],
+        "filters": [
+          "全部（605）",
+          "第 1 / 26 页"
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [
+          "未回到目标",
+          "搜索词未还原"
+        ],
+        "query": "BLALA",
+        "returnedQuery": [],
+        "filters": [
+          "全部（605）",
+          "第 1 / 26 页"
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回手帐",
+        "destination": "/?view=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [
+          "未回到目标"
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": []
+      },
+      {
+        "width": 390,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回手帐",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": []
+      },
+      {
+        "width": 390,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回手帐",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": []
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": []
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [
+          "未回到目标",
+          "搜索词未还原"
+        ],
+        "query": "3!4!",
+        "returnedQuery": [],
+        "filters": [
+          "全部（605）",
+          "第 1 / 26 页"
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [
+          "未回到目标",
+          "搜索词未还原"
+        ],
+        "query": "BLALA",
+        "returnedQuery": [],
+        "filters": [
+          "全部（605）",
+          "第 1 / 26 页"
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回手帐",
+        "destination": "/?view=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [
+          "未回到目标"
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": []
+      },
+      {
+        "width": 1440,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回手帐",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": []
+      },
+      {
+        "width": 1440,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回手帐",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": []
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回手帐",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": []
+      }
+    ]
+  },
+  "pointer": {
+    "cases": 24,
+    "passed": 24,
+    "lostSearch": 0,
+    "rows": [
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回 AtHeart",
+        "destination": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [],
+        "query": "3!4!",
+        "returnedQuery": [
+          "3!4!"
+        ],
+        "filters": [
+          "音乐影像"
+        ],
+        "frame": "1990:8587",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回 W!TCHX",
+        "destination": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [],
+        "query": "BLALA",
+        "returnedQuery": [
+          "BLALA"
+        ],
+        "filters": [
+          "MV"
+        ],
+        "frame": "1990:8596",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回 IVE",
+        "destination": "/artists/ive?section=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [],
+        "frame": "1990:8605",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8614",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回成员档案",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": [],
+        "frame": "1990:8623",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回团体索引",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": [],
+        "frame": "1990:8632",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8614",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=%2Fartists%2Fitzy%2Freleases%2Fkill-my-doubt",
+        "label": "返回 《KILL MY DOUBT》",
+        "destination": "/artists/itzy/releases/kill-my-doubt",
+        "expected": "/artists/itzy/releases/kill-my-doubt",
+        "issues": [],
+        "frame": "1990:8650",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          169.36,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回 AtHeart",
+        "destination": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [],
+        "query": "3!4!",
+        "returnedQuery": [
+          "3!4!"
+        ],
+        "filters": [
+          "音乐影像"
+        ],
+        "frame": "1990:8515",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回 W!TCHX",
+        "destination": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [],
+        "query": "BLALA",
+        "returnedQuery": [
+          "BLALA"
+        ],
+        "filters": [
+          "MV"
+        ],
+        "frame": "1990:8524",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回 IVE",
+        "destination": "/artists/ive?section=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [],
+        "frame": "1990:8533",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8542",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回成员档案",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": [],
+        "frame": "1990:8551",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回团体索引",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": [],
+        "frame": "1990:8560",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8542",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=%2Fartists%2Fitzy%2Freleases%2Fkill-my-doubt",
+        "label": "返回 《KILL MY DOUBT》",
+        "destination": "/artists/itzy/releases/kill-my-doubt",
+        "expected": "/artists/itzy/releases/kill-my-doubt",
+        "issues": [],
+        "frame": "1990:8578",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          169.36,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回 AtHeart",
+        "destination": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [],
+        "query": "3!4!",
+        "returnedQuery": [
+          "3!4!"
+        ],
+        "filters": [
+          "音乐影像"
+        ],
+        "frame": "1990:8443",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回 W!TCHX",
+        "destination": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [],
+        "query": "BLALA",
+        "returnedQuery": [
+          "BLALA"
+        ],
+        "filters": [
+          "MV"
+        ],
+        "frame": "1990:8452",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回 IVE",
+        "destination": "/artists/ive?section=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [],
+        "frame": "1990:8461",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8470",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回成员档案",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": [],
+        "frame": "1990:8479",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回团体索引",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": [],
+        "frame": "1990:8488",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8470",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=%2Fartists%2Fitzy%2Freleases%2Fkill-my-doubt",
+        "label": "返回 《KILL MY DOUBT》",
+        "destination": "/artists/itzy/releases/kill-my-doubt",
+        "expected": "/artists/itzy/releases/kill-my-doubt",
+        "issues": [],
+        "frame": "1990:8506",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          169.36,
+          44
+        ]
+      }
+    ]
+  },
+  "keyboard": {
+    "cases": 24,
+    "passed": 24,
+    "lostSearch": 0,
+    "rows": [
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回 AtHeart",
+        "destination": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [],
+        "query": "3!4!",
+        "returnedQuery": [
+          "3!4!"
+        ],
+        "filters": [
+          "音乐影像"
+        ],
+        "frame": "1990:8587",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回 W!TCHX",
+        "destination": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [],
+        "query": "BLALA",
+        "returnedQuery": [
+          "BLALA"
+        ],
+        "filters": [
+          "MV"
+        ],
+        "frame": "1990:8596",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回 IVE",
+        "destination": "/artists/ive?section=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [],
+        "frame": "1990:8605",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8614",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回成员档案",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": [],
+        "frame": "1990:8623",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回团体索引",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": [],
+        "frame": "1990:8632",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8614",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 320,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=%2Fartists%2Fitzy%2Freleases%2Fkill-my-doubt",
+        "label": "返回 《KILL MY DOUBT》",
+        "destination": "/artists/itzy/releases/kill-my-doubt",
+        "expected": "/artists/itzy/releases/kill-my-doubt",
+        "issues": [],
+        "frame": "1990:8650",
+        "panel": [
+          20,
+          118.67,
+          280,
+          189.7
+        ],
+        "button": [
+          169.36,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回 AtHeart",
+        "destination": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [],
+        "query": "3!4!",
+        "returnedQuery": [
+          "3!4!"
+        ],
+        "filters": [
+          "音乐影像"
+        ],
+        "frame": "1990:8515",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回 W!TCHX",
+        "destination": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [],
+        "query": "BLALA",
+        "returnedQuery": [
+          "BLALA"
+        ],
+        "filters": [
+          "MV"
+        ],
+        "frame": "1990:8524",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回 IVE",
+        "destination": "/artists/ive?section=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [],
+        "frame": "1990:8533",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8542",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回成员档案",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": [],
+        "frame": "1990:8551",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回团体索引",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": [],
+        "frame": "1990:8560",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8542",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 390,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=%2Fartists%2Fitzy%2Freleases%2Fkill-my-doubt",
+        "label": "返回 《KILL MY DOUBT》",
+        "destination": "/artists/itzy/releases/kill-my-doubt",
+        "expected": "/artists/itzy/releases/kill-my-doubt",
+        "issues": [],
+        "frame": "1990:8578",
+        "panel": [
+          20,
+          118.67,
+          350,
+          189.7
+        ],
+        "button": [
+          169.36,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "label": "返回 AtHeart",
+        "destination": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "expected": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "issues": [],
+        "query": "3!4!",
+        "returnedQuery": [
+          "3!4!"
+        ],
+        "filters": [
+          "音乐影像"
+        ],
+        "frame": "1990:8443",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "label": "返回 W!TCHX",
+        "destination": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "expected": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "issues": [],
+        "query": "BLALA",
+        "returnedQuery": [
+          "BLALA"
+        ],
+        "filters": [
+          "MV"
+        ],
+        "frame": "1990:8452",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember&returnTo=%2Fartists%2Five%3Fsection%3Dmembers",
+        "label": "返回 IVE",
+        "destination": "/artists/ive?section=members",
+        "expected": "/artists/ive?section=members",
+        "issues": [],
+        "frame": "1990:8461",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8470",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "成员",
+        "source": "/?view=members&member=recMissingMember",
+        "label": "返回成员档案",
+        "destination": "/?view=members",
+        "expected": "/?view=members",
+        "issues": [],
+        "frame": "1990:8479",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "团体",
+        "source": "/?view=groups&group=recMissingGroup",
+        "label": "返回团体索引",
+        "destination": "/?view=groups",
+        "expected": "/?view=groups",
+        "issues": [],
+        "frame": "1990:8488",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=https%3A%2F%2Fexample.invalid%2F",
+        "label": "返回作品库",
+        "destination": "/?view=works",
+        "expected": "/?view=works",
+        "issues": [],
+        "frame": "1990:8470",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          120,
+          44
+        ]
+      },
+      {
+        "width": 1440,
+        "subject": "作品",
+        "source": "/?view=works&work=recMissingWork&returnTo=%2Fartists%2Fitzy%2Freleases%2Fkill-my-doubt",
+        "label": "返回 《KILL MY DOUBT》",
+        "destination": "/artists/itzy/releases/kill-my-doubt",
+        "expected": "/artists/itzy/releases/kill-my-doubt",
+        "issues": [],
+        "frame": "1990:8506",
+        "panel": [
+          300,
+          70,
+          1100,
+          189.7
+        ],
+        "button": [
+          169.36,
+          44
+        ]
+      }
+    ]
+  },
+  "reviewedHandoff": {
+    "cases": 24,
+    "passed": 24,
+    "status503": {
+      "atheart": 12,
+      "witchx": 12
+    },
+    "rows": [
+      {
+        "width": 320,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM",
+        "catalogRead": "normal",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 320,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric",
+        "catalogRead": "normal",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 320,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "catalogRead": "normal",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "query": [
+          "3!4!"
+        ]
+      },
+      {
+        "width": 320,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "catalogRead": "normal",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "query": [
+          "BLALA"
+        ]
+      },
+      {
+        "width": 320,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM",
+        "catalogRead": "503",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 320,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric",
+        "catalogRead": "503",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 320,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "catalogRead": "503",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "query": [
+          "3!4!"
+        ]
+      },
+      {
+        "width": 320,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "catalogRead": "503",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "query": [
+          "BLALA"
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM",
+        "catalogRead": "normal",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric",
+        "catalogRead": "normal",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "catalogRead": "normal",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "query": [
+          "3!4!"
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "catalogRead": "normal",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "query": [
+          "BLALA"
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM",
+        "catalogRead": "503",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric",
+        "catalogRead": "503",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "catalogRead": "503",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "query": [
+          "3!4!"
+        ]
+      },
+      {
+        "width": 390,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "catalogRead": "503",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "query": [
+          "BLALA"
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM",
+        "catalogRead": "normal",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric",
+        "catalogRead": "normal",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "catalogRead": "normal",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "query": [
+          "3!4!"
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "catalogRead": "normal",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "query": [
+          "BLALA"
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM",
+        "catalogRead": "503",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric",
+        "catalogRead": "503",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&format=mv",
+        "query": [
+          ""
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "atheart",
+        "source": "/artists/atheart?section=works&format=mv&media=atheart%3Ab6bSGu1YdRM&q=3!4!",
+        "catalogRead": "503",
+        "work": "recNativeMvb6bSGu1YdRM",
+        "title": "3!4!",
+        "poster": "/artist/atheart/review-originals/video-b6bSGu1YdRM.jpg",
+        "playback": "官方 X",
+        "returned": "/artists/atheart?section=works&q=3%214%21&format=mv",
+        "query": [
+          "3!4!"
+        ]
+      },
+      {
+        "width": 1440,
+        "artist": "witchx",
+        "source": "/artists/witchx?section=works&format=mv&media=blala-lyric&q=BLALA",
+        "catalogRead": "503",
+        "work": "recNativeMvDYigxyW8Oiw",
+        "title": "BLALA",
+        "poster": "/artist/witchx/review-20261024/DYigxyW8Oiw-maxres.jpg",
+        "playback": "Official Lyric Video",
+        "returned": "/artists/witchx?section=works&q=BLALA&format=mv",
+        "query": [
+          "BLALA"
+        ]
+      }
+    ]
+  }
+}

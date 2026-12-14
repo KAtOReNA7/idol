@@ -1,0 +1,227 @@
+{
+  "checked": {
+    "date": "2026-12-14",
+    "timeZone": "Asia/Shanghai",
+    "window": "01:11–01:21",
+    "scope": "公开节目页、可公开读取的目录和元数据。未登录，未读取私人数据或视频流，未作站内播放和画质测试。"
+  },
+  "currentMatchCount": 0,
+  "criteria": "须能证明是原绑定的同一期、同音轨、同一剪辑和同一区间，并提供可在本站独立嵌入、保留原评分归属的来源。0 表示没有找到满足条件的新候选。",
+  "officialRecords": [
+    {
+      "workId": "recvxyHuKMCtUB",
+      "sourceKey": "bilibili:BV1JctKeyEgw:cid:25864110751:p:2",
+      "show": "日本テレビ with MUSIC",
+      "broadcast": "2024-09-14 19:00–20:54 JST",
+      "programme": "https://www.ntv.co.jp/withmusic/json_cms/artist_backnumber.json",
+      "artistNotice": "https://ive-official.jp/mob/news/diarKijiShw.php?site=DIVE&id=278471",
+      "status": [
+        200,
+        200
+      ],
+      "programmeObservation": "目录月份为 2024-03 至 2026-03。2024-09-14 一期列七组，其中 IVE 的字段为 name、image。艺人页列 CRUSH 与 LOVE DIVE。",
+      "leads": [
+        {
+          "id": "eiIXLfJwyoM",
+          "publisher": "한겨울의베일",
+          "oEmbedHTTP": 200,
+          "watchPageDuration": "PT3M30S",
+          "title": "240914  NTV withMUSIC IVE 'CRUSH' HDR10 4K DIVeON",
+          "reason": "旧线索，标题称 4K，不证明实际可选画质、发布权限或与 P2 的剪辑一致。"
+        },
+        {
+          "id": "pqLUJfICKkA",
+          "publisher": "Ann Youngz",
+          "oEmbedHTTP": 200,
+          "watchPageDuration": "PT3M27S",
+          "title": "240914 IVE 아이브 - Crush",
+          "reason": "同日同曲，标题、说明缺少节目、原片和剪辑依据。"
+        }
+      ]
+    },
+    {
+      "workId": "rec28ldfRTrOnV",
+      "sourceKey": "bilibili:BV1bhU8BWEso:cid:34265369310:p:1",
+      "show": "TBS PLAYLIST",
+      "broadcast": "2025-11-25 期，11 月 26 日凌晨 JST",
+      "programme": "https://www.tbs.co.jp/playlist-tbs/archive/20251125/",
+      "status": [
+        200
+      ],
+      "programmeObservation": "对应条目包括 tripleS ∞!、Password、EP 介绍和宣传图。未列该单曲可独立嵌入的节目视频。",
+      "leads": [
+        {
+          "catalog": "https://sssflix.vercel.app/api/triples-data",
+          "rowId": "1382",
+          "date": "2025-11-26",
+          "title": "2025.11.26 [PERFORMANCE] tripleS Hatchi ‘Password’ on TBS Playlist",
+          "sourceChannelAsListed": "tripleS21 CHAEWON",
+          "durationAsListed": "00:05:33",
+          "listedMembers": 8,
+          "id": "KNSc9jGIV24",
+          "oEmbedHTTP": 404,
+          "reason": "公开索引未列备选链接。无法核对具体剪辑、来源授权或与原 P1 的关系。"
+        },
+        {
+          "id": "x9ui8b4",
+          "provider": "Dailymotion",
+          "seconds": 628,
+          "publisher": "MangoNim",
+          "reason": "同日的 PIVIM Interview #4，标题与节目不符。"
+        }
+      ]
+    },
+    {
+      "workId": "recvxyH5pzoMAf",
+      "sourceKey": "bilibili:BV1bo4y1x7LV:cid:1115512650:p:1@1085-1273",
+      "show": "テレビ東京 プレミアMelodiX!",
+      "broadcast": "2023-05-01 26:50 JST",
+      "programme": "https://www.tv-tokyo.co.jp/melodix_premium/backnumber/202305.html#230501",
+      "artistIndex": "https://www.tv-tokyo.co.jp/melodix_premium/artistlist/index.html",
+      "status": [
+        200,
+        200
+      ],
+      "programmeObservation": "按未被注释的 230501 场次和出演者目录互证，STAYC 演唱 Teddy Bear -Japanese ver.-。该条只有图、团名和曲名。",
+      "leads": [
+        {
+          "url": "https://www.bilibili.tv/en/video/4786993177041408",
+          "pageHTTP": 412,
+          "priorListSeconds": 191,
+          "originalIntervalSeconds": 188,
+          "reason": "时长差异不能单独断定不同版。旧登记为 Premium 转载，当前无法核对原区间和最高画质。"
+        },
+        {
+          "id": "x8ia3dd",
+          "provider": "Dailymotion",
+          "seconds": 200,
+          "reason": "标题为 2023-02-14 Showcase，与目标场次不同。"
+        }
+      ]
+    },
+    {
+      "workId": "recvxyHuKM2Gwu",
+      "sourceKey": "bilibili:BV19D4y1r7c6:cid:867429881:p:1",
+      "show": "テレビ朝日 MUSIC STATION",
+      "broadcast": "2022-10-14 21:00 JST",
+      "artistNotice": "https://ive-official.jp/mob/news/diarKijiShw.php?site=DIVE&id=203648",
+      "status": [
+        200
+      ],
+      "programmeObservation": "艺人公告明确首场日本音乐节目直播与日版 ELEVEN。公告只指向节目网站。",
+      "leads": [
+        {
+          "ids": [
+            "2SH8rZqED5A",
+            "_8eIHnK6Wnc"
+          ],
+          "oEmbedHTTP": [
+            200,
+            200
+          ],
+          "watchPageHTTP": [
+            429,
+            429
+          ],
+          "reason": "两条标题明示 CLEAN MR Removed，音轨已处理。没有重试受限网页。"
+        },
+        {
+          "url": "https://www.bilibili.tv/en/video/4797338052859394",
+          "pageHTTP": 412,
+          "reason": "只有检索标题，同场整段及站内画质未核实。"
+        },
+        {
+          "id": "x8f2fx9",
+          "provider": "Dailymotion",
+          "seconds": 195,
+          "reason": "Japanese ver. Music Video，非该次节目演出。"
+        }
+      ]
+    }
+  ],
+  "search": {
+    "notes": "公开搜索仅用于找线索，时间筛选按索引返回，不保证覆盖全部上传或实际首发日期。TVer 条目只据公开检索索引，未检查客户端加载后的内容。",
+    "indexedQueries": [
+      {
+        "query": "IVE \"CRUSH\" \"with MUSIC\" 240914 日本テレビ 2024年9月14日 フル 動画",
+        "afterDate": "2026-11-22",
+        "returnedRows": 10
+      },
+      {
+        "query": "\"tripleS\" \"Password\" TBS \"PLAYLIST\" 251126 11月25日 パフォーマンス",
+        "afterDate": "2026-11-22",
+        "returnedRows": 10
+      },
+      {
+        "query": "STAYC \"Teddy Bear\" 230501 \"MelodiX\" プレミアMelodiX! テレビ東京 JAPANESE ライブ",
+        "afterDate": "2026-11-22",
+        "returnedRows": 10
+      },
+      {
+        "query": "\"IVE\" \"ELEVEN\" 221014 ミュージックステーション 2022年10月14日 Mステ 日本語 ver.",
+        "afterDate": "2026-11-22",
+        "returnedRows": 0
+      },
+      {
+        "query": "with MUSIC バックナンバー 2024 9月14日 IVE",
+        "domains": "tver.jp",
+        "returnedRows": 10
+      },
+      {
+        "query": "PLAYLIST 2025年11月25日 tripleS",
+        "domains": "tver.jp,help.tver.jp",
+        "returnedRows": 10
+      },
+      {
+        "query": "プレミアMelodiX STAYC 2023 テレ東 配信",
+        "domains": "tver.jp,help.tver.jp",
+        "returnedRows": 10
+      },
+      {
+        "query": "ミュージックステーション 2022年10月14日 IVE",
+        "domains": "tver.jp,help.tver.jp",
+        "returnedRows": 10
+      }
+    ],
+    "dailymotion": {
+      "endpoint": "https://api.dailymotion.com/videos",
+      "fields": "id,title,duration,owner.screenname,owner.verified,allow_embed,created_time,description",
+      "limit": 100,
+      "searches": [
+        {
+          "search": "IVE CRUSH with MUSIC 240914",
+          "rows": 100
+        },
+        {
+          "search": "tripleS Password PLAYLIST 251126",
+          "rows": 100
+        },
+        {
+          "search": "STAYC Teddy Bear 230501 Melodix",
+          "rows": 4
+        },
+        {
+          "search": "IVE ELEVEN 221014 music station",
+          "rows": 100
+        }
+      ],
+      "distinctVideoIds": 303,
+      "description": "只查每个查询的首批结果。用标题和说明检索团体、曲名、节目或日期并逐项核对，四组内相符线索只有 x9ui8b4，实为采访。"
+    }
+  },
+  "accessLimits": {
+    "notes": "未绕过访问限制。HTTP 状态只说明本次元数据请求。",
+    "http403": [
+      "https://www.sonymusic.co.jp/artist/IVE/info/545880",
+      "https://www.sonymusic.co.jp/artist/IVE/info/566714",
+      "https://www.sonymusic.co.jp/json/v2/artist/tripleS/video/category/ALL/start/0/count/100",
+      "https://www.sonymusic.co.jp/json/v2/artist/tripleS/information/start/0/count/10",
+      "https://help.tver.jp/hc/ja/articles/5106957474201"
+    ],
+    "http406": [
+      "https://post.tv-asahi.co.jp/post-198780/",
+      "https://www.tv-asahi.co.jp/music/",
+      "https://www.tv-asahi.co.jp/music/contents/m_lineup/backnumber.html"
+    ]
+  }
+}

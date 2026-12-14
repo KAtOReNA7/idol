@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-14",
+  "environment": "Codex 内置浏览器，本机匿名生产构建，视口高 900 像素，无媒体启动和个人保存。",
+  "script": "apps/idol-site/tests/browser/artist-screen-journeys.mjs",
+  "scope": "按场景、宽度、操作方式和原入口分别记，包含键盘与指针在同一位置的交叉验证。",
+  "diagnostic": [
+    {
+      "version": 5,
+      "method": "keyboard",
+      "width": 390,
+      "group": "kiiikiii",
+      "scene": 9,
+      "passed": false,
+      "readings": [
+        {
+          "scrollBefore": 0,
+          "scrollAfter": 28,
+          "topBefore": 456,
+          "topAfter": 428,
+          "inView": true,
+          "focused": true,
+          "stableReads": 0
+        }
+      ]
+    },
+    {
+      "version": 6,
+      "method": "keyboard",
+      "width": 390,
+      "group": "kiiikiii",
+      "scene": 9,
+      "passed": false,
+      "readings": [
+        {
+          "scrollBefore": 68,
+          "scrollAfter": 55,
+          "topBefore": 388,
+          "topAfter": 401,
+          "inView": true,
+          "focused": true,
+          "stableReads": 0
+        }
+      ]
+    },
+    {
+      "version": 6,
+      "method": "focused",
+      "width": 390,
+      "group": "kiiikiii",
+      "scene": 9,
+      "passed": true,
+      "readings": [
+        {
+          "scrollBefore": 68,
+          "scrollAfter": 68,
+          "topBefore": 388,
+          "topAfter": 388,
+          "inView": true,
+          "focused": true,
+          "stableReads": 4
+        }
+      ]
+    },
+    {
+      "version": 6,
+      "method": "pointer",
+      "width": 390,
+      "group": "kiiikiii",
+      "scene": 9,
+      "passed": true,
+      "readings": [
+        {
+          "scrollBefore": 68,
+          "scrollAfter": 68,
+          "topBefore": 388,
+          "topAfter": 388,
+          "inView": true,
+          "focused": true,
+          "stableReads": 4
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "scenes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "widths": [
+        390,
+        1440
+      ],
+      "version": 6,
+      "stageActivation": "focused",
+      "directoryActivation": "focused",
+      "timelineActivation": "focused",
+      "passed": 36,
+      "failed": 0,
+      "partial": 0,
+      "strict": 32,
+      "maxTopDelta": 0,
+      "maxScrollDelta": 0
+    },
+    {
+      "scenes": [
+        2,
+        6,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "widths": [
+        390,
+        1440
+      ],
+      "version": 6,
+      "stageActivation": "pointer",
+      "directoryActivation": "pointer",
+      "timelineActivation": "pointer",
+      "passed": 22,
+      "failed": 0,
+      "partial": 0,
+      "strict": 22,
+      "maxTopDelta": 0,
+      "maxScrollDelta": 0
+    },
+    {
+      "scenes": [
+        0
+      ],
+      "widths": [
+        320,
+        390,
+        1440
+      ],
+      "version": 6,
+      "stageActivation": "focused",
+      "directoryActivation": "focused",
+      "timelineActivation": "focused",
+      "passed": 3,
+      "failed": 0,
+      "partial": 0,
+      "strict": 0,
+      "maxTopDelta": 0,
+      "maxScrollDelta": 0
+    }
+  ],
+  "sources": [
+    "https://atheart.jp/contents/424319",
+    "https://www.soompi.com/article/1863734wpp/athearts-aurora-to-go-on-hiatus-due-to-health-just-2-months-after-return"
+  ],
+  "finalCheck": {
+    "build": "Windows 53 · 00337b6f",
+    "matchedPreviousReadings": true,
+    "strictReturns": 54,
+    "compared": "相同 36 个代表场景、22 个指针场景及 3 组来源核对。三份独立批次均从头运行。两次返回的滚动、顶边、可见、焦点和稳定读数逐条相同。"
+  },
+  "returns": [
+    {"batch":"artists","scene":1,"width":390,"group":"nmixx","scrollBefore":0,"scrollAfter":0,"topBefore":264,"topAfter":264,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":1,"width":390,"group":"nmixx","scrollBefore":757,"scrollAfter":757,"topBefore":581,"topAfter":581,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":2,"width":390,"group":"kiiikiii","scrollBefore":0,"scrollAfter":0,"topBefore":389,"topAfter":389,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":3,"width":390,"group":"aespa","scrollBefore":0,"scrollAfter":0,"topBefore":275,"topAfter":275,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":4,"width":390,"group":"kiiikiii","scrollBefore":29,"scrollAfter":29,"topBefore":497,"topAfter":497,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":5,"width":390,"group":"nmixx","scrollBefore":261,"scrollAfter":261,"topBefore":259,"topAfter":259,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":6,"width":390,"group":"stayc","scrollBefore":30,"scrollAfter":30,"topBefore":515,"topAfter":515,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":9,"width":390,"group":"kiiikiii","scrollBefore":68,"scrollAfter":68,"topBefore":388,"topAfter":388,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":10,"width":390,"group":"nmixx","scrollBefore":223,"scrollAfter":223,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":11,"width":390,"group":"stayc","scrollBefore":1833,"scrollAfter":1833,"topBefore":651,"topAfter":651,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":12,"width":390,"group":"aespa","scrollBefore":1275,"scrollAfter":1275,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":13,"width":390,"group":"xg","scrollBefore":2203,"scrollAfter":2203,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":14,"width":390,"group":"itzy","scrollBefore":1193,"scrollAfter":1193,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":15,"width":390,"group":"lesserafim","scrollBefore":1426,"scrollAfter":1426,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":16,"width":390,"group":"ifeye","scrollBefore":196,"scrollAfter":196,"topBefore":629,"topAfter":629,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":17,"width":390,"group":"oddyouth","scrollBefore":14,"scrollAfter":14,"topBefore":371,"topAfter":371,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":1,"width":1440,"group":"nmixx","scrollBefore":67,"scrollAfter":67,"topBefore":272,"topAfter":272,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":1,"width":1440,"group":"nmixx","scrollBefore":329,"scrollAfter":329,"topBefore":556,"topAfter":556,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":2,"width":1440,"group":"kiiikiii","scrollBefore":179,"scrollAfter":179,"topBefore":258,"topAfter":258,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":3,"width":1440,"group":"aespa","scrollBefore":61,"scrollAfter":61,"topBefore":210,"topAfter":210,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":4,"width":1440,"group":"kiiikiii","scrollBefore":37,"scrollAfter":37,"topBefore":486,"topAfter":486,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":5,"width":1440,"group":"nmixx","scrollBefore":70,"scrollAfter":70,"topBefore":473,"topAfter":473,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":6,"width":1440,"group":"stayc","scrollBefore":70,"scrollAfter":70,"topBefore":482,"topAfter":482,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"artists","scene":9,"width":1440,"group":"kiiikiii","scrollBefore":111,"scrollAfter":111,"topBefore":388,"topAfter":388,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":10,"width":1440,"group":"nmixx","scrollBefore":323,"scrollAfter":323,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":11,"width":1440,"group":"stayc","scrollBefore":2003,"scrollAfter":2003,"topBefore":651,"topAfter":651,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":12,"width":1440,"group":"aespa","scrollBefore":1299,"scrollAfter":1299,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":13,"width":1440,"group":"xg","scrollBefore":1729,"scrollAfter":1729,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":14,"width":1440,"group":"itzy","scrollBefore":1329,"scrollAfter":1329,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":15,"width":1440,"group":"lesserafim","scrollBefore":1282,"scrollAfter":1282,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":16,"width":1440,"group":"ifeye","scrollBefore":15,"scrollAfter":15,"topBefore":456,"topAfter":456,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"artists","scene":17,"width":1440,"group":"oddyouth","scrollBefore":114,"scrollAfter":114,"topBefore":230,"topAfter":230,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":2,"width":390,"group":"kiiikiii","scrollBefore":0,"scrollAfter":0,"topBefore":389,"topAfter":389,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"point","scene":6,"width":390,"group":"stayc","scrollBefore":30,"scrollAfter":30,"topBefore":515,"topAfter":515,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"point","scene":9,"width":390,"group":"kiiikiii","scrollBefore":68,"scrollAfter":68,"topBefore":388,"topAfter":388,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":10,"width":390,"group":"nmixx","scrollBefore":223,"scrollAfter":223,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":11,"width":390,"group":"stayc","scrollBefore":1833,"scrollAfter":1833,"topBefore":651,"topAfter":651,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":12,"width":390,"group":"aespa","scrollBefore":1275,"scrollAfter":1275,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":13,"width":390,"group":"xg","scrollBefore":2203,"scrollAfter":2203,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":14,"width":390,"group":"itzy","scrollBefore":1193,"scrollAfter":1193,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":15,"width":390,"group":"lesserafim","scrollBefore":1426,"scrollAfter":1426,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":16,"width":390,"group":"ifeye","scrollBefore":196,"scrollAfter":196,"topBefore":629,"topAfter":629,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":17,"width":390,"group":"oddyouth","scrollBefore":14,"scrollAfter":14,"topBefore":371,"topAfter":371,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":2,"width":1440,"group":"kiiikiii","scrollBefore":179,"scrollAfter":179,"topBefore":258,"topAfter":258,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"point","scene":6,"width":1440,"group":"stayc","scrollBefore":70,"scrollAfter":70,"topBefore":482,"topAfter":482,"inView":true,"focused":true,"stableReads":3},
+    {"batch":"point","scene":9,"width":1440,"group":"kiiikiii","scrollBefore":111,"scrollAfter":111,"topBefore":388,"topAfter":388,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":10,"width":1440,"group":"nmixx","scrollBefore":323,"scrollAfter":323,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":11,"width":1440,"group":"stayc","scrollBefore":2003,"scrollAfter":2003,"topBefore":651,"topAfter":651,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":12,"width":1440,"group":"aespa","scrollBefore":1299,"scrollAfter":1299,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":13,"width":1440,"group":"xg","scrollBefore":1729,"scrollAfter":1729,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":14,"width":1440,"group":"itzy","scrollBefore":1329,"scrollAfter":1329,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":15,"width":1440,"group":"lesserafim","scrollBefore":1282,"scrollAfter":1282,"topBefore":468,"topAfter":468,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":16,"width":1440,"group":"ifeye","scrollBefore":15,"scrollAfter":15,"topBefore":456,"topAfter":456,"inView":true,"focused":true,"stableReads":4},
+    {"batch":"point","scene":17,"width":1440,"group":"oddyouth","scrollBefore":114,"scrollAfter":114,"topBefore":230,"topAfter":230,"inView":true,"focused":true,"stableReads":4}
+  ]
+}

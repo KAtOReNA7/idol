@@ -1,0 +1,1124 @@
+{
+  "scope": "51 团 593 路径。直接把请求参数交给真实页面，首份 React 响应不注入目录和导航状态。验收画稿见 initial-route-design.json。",
+  "conditions": "改前为本轮修正团页请求参数之前。预加载单独对照后续 21 团同一批输入，统计本地原文件尺寸，不能相加为实测传输节省。",
+  "before": {
+    "byKind": {
+      "overview": 51,
+      "members": 51,
+      "works": 51,
+      "updates": 51,
+      "stage": 49,
+      "member": 338,
+      "search": 2
+    },
+    "wrongHomeSelected": {
+      "members": 33,
+      "works": 32,
+      "updates": 34,
+      "stage": 31,
+      "member": 221
+    },
+    "members": {
+      "home-with-loading": 145,
+      "home-other-member-links": 93,
+      "distinct-with-loading": 32,
+      "selected-identity": 63,
+      "client-fragment": 5
+    },
+    "sameHomeBody": {
+      "members": 35,
+      "works": 34,
+      "updates": 36,
+      "stage": 33,
+      "member": 243,
+      "search": 0
+    },
+    "headingsFound": {
+      "members": 22,
+      "works": 16,
+      "updates": 20,
+      "stage": 14
+    }
+  },
+  "after": {
+    "byKind": {
+      "overview": 51,
+      "members": 51,
+      "works": 51,
+      "updates": 51,
+      "stage": 49,
+      "member": 338,
+      "search": 2
+    },
+    "wrongHomeSelected": {},
+    "members": {
+      "distinct-with-loading": 160,
+      "home-with-loading": 13,
+      "selected-identity": 160,
+      "client-fragment": 5
+    },
+    "sameHomeBody": {
+      "members": 3,
+      "works": 3,
+      "updates": 3,
+      "stage": 3,
+      "member": 18,
+      "search": 0
+    },
+    "headingsFound": {
+      "members": 27,
+      "works": 27,
+      "updates": 25,
+      "stage": 25
+    }
+  },
+  "preloadAndNavigationPass": {
+    "before": {
+      "members": 19,
+      "works": 19,
+      "updates": 19,
+      "stage": 19,
+      "member": 124
+    },
+    "after": {},
+    "removedFromProfilesAndSections": {
+      "groups": 9,
+      "urls": 92,
+      "memberUrls": 56,
+      "uniqueAssets": 12,
+      "sourceBytes": 2928514,
+      "sources": [
+        {
+          "asset": "/artist/hearts2hearts/figma-hero.jpg",
+          "bytes": 1142439
+        },
+        {
+          "asset": "/artist/ive/love-dive/official-mark.png",
+          "bytes": 4914
+        },
+        {
+          "asset": "/artist/ive/love-dive/starship-april.webp",
+          "bytes": 50724
+        },
+        {
+          "asset": "/artist/katseye/hero.webp",
+          "bytes": 215594
+        },
+        {
+          "asset": "/artist/kiiikiii/uncut-gem/group.webp",
+          "bytes": 74474
+        },
+        {
+          "asset": "/artist/kiiikiii/uncut-gem/wordmark.png",
+          "bytes": 25743
+        },
+        {
+          "asset": "/artist/meovv/figma-20261017/group-spotify-hero.jpg",
+          "bytes": 414166
+        },
+        {
+          "asset": "/artist/newjeans/debut/group.webp",
+          "bytes": 155024
+        },
+        {
+          "asset": "/artist/newjeans/debut/identity.webp",
+          "bytes": 68090
+        },
+        {
+          "asset": "/artist/nmixx/hero.webp",
+          "bytes": 394370
+        },
+        {
+          "asset": "/artist/saymyname/hero.webp",
+          "bytes": 246110
+        },
+        {
+          "asset": "/artist/stayc/hero.webp",
+          "bytes": 136866
+        }
+      ]
+    },
+    "includingTwoMoreSectionFixes": {
+      "groups": 11,
+      "urls": 100,
+      "memberUrls": 56,
+      "uniqueAssets": 16,
+      "sourceBytes": 3335554,
+      "sources": [
+        {
+          "asset": "/artist/hearts2hearts/figma-hero.jpg",
+          "bytes": 1142439
+        },
+        {
+          "asset": "/artist/itzy/hero.webp",
+          "bytes": 244762
+        },
+        {
+          "asset": "/artist/itzy/identity/official-logo.png",
+          "bytes": 12556
+        },
+        {
+          "asset": "/artist/ive/love-dive/official-mark.png",
+          "bytes": 4914
+        },
+        {
+          "asset": "/artist/ive/love-dive/starship-april.webp",
+          "bytes": 50724
+        },
+        {
+          "asset": "/artist/katseye/hero.webp",
+          "bytes": 215594
+        },
+        {
+          "asset": "/artist/kiiikiii/uncut-gem/group.webp",
+          "bytes": 74474
+        },
+        {
+          "asset": "/artist/kiiikiii/uncut-gem/wordmark.png",
+          "bytes": 25743
+        },
+        {
+          "asset": "/artist/lesserafim/hero.webp",
+          "bytes": 139100
+        },
+        {
+          "asset": "/artist/lesserafim/identity/official-logo.png",
+          "bytes": 10622
+        },
+        {
+          "asset": "/artist/meovv/figma-20261017/group-spotify-hero.jpg",
+          "bytes": 414166
+        },
+        {
+          "asset": "/artist/newjeans/debut/group.webp",
+          "bytes": 155024
+        },
+        {
+          "asset": "/artist/newjeans/debut/identity.webp",
+          "bytes": 68090
+        },
+        {
+          "asset": "/artist/nmixx/hero.webp",
+          "bytes": 394370
+        },
+        {
+          "asset": "/artist/saymyname/hero.webp",
+          "bytes": 246110
+        },
+        {
+          "asset": "/artist/stayc/hero.webp",
+          "bytes": 136866
+        }
+      ]
+    },
+    "overviewChanges": 0,
+    "otherChanges": {
+      "unis": {
+        "changed": 12,
+        "profiles": 8,
+        "uniqueRemoved": [
+          "/artist/unis/native-figma-20261019/663-1589.svg",
+          "/artist/unis/native-figma-20261019/663-2692.svg",
+          "/artist/unis/native-figma-20261019/663-1602.svg",
+          "/artist/unis/native-figma-20261019/663-2708.svg",
+          "/artist/unis/native-figma-20261019/659-18406.svg"
+        ],
+        "uniqueAdded": [
+          "/artist/unis/native-figma-20261019/663-154.svg",
+          "/artist/unis/native-figma-20261019/659-18687.svg",
+          "/artist/unis/native-figma-20261019/659-19005.svg"
+        ],
+        "removedBytes": 740,
+        "addedBytes": 467
+      },
+      "loona": {
+        "changed": 16,
+        "profiles": 12,
+        "uniqueRemoved": [],
+        "uniqueAdded": [
+          "/artist/loona/approved-home/logo-loona.png"
+        ],
+        "removedBytes": 0,
+        "addedBytes": 11132
+      },
+      "kep1er": {
+        "changed": 13,
+        "profiles": 9,
+        "uniqueRemoved": [
+          "/artist/kep1er/native/663-8477.svg",
+          "/artist/kep1er/native/663-8069.svg",
+          "/artist/kep1er/native/663-7875.svg",
+          "/artist/kep1er/native/663-7001.svg",
+          "/artist/kep1er/native/663-8484.svg",
+          "/artist/kep1er/native/663-8076.svg",
+          "/artist/kep1er/native/663-7898.svg",
+          "/artist/kep1er/native/663-7024.svg",
+          "/artist/kep1er/native/663-7895.svg",
+          "/artist/kep1er/native/663-7021.svg",
+          "/artist/kep1er/native/663-8494.svg",
+          "/artist/kep1er/native/663-8087.svg",
+          "/artist/kep1er/native/663-8632.svg",
+          "/artist/kep1er/native/663-8224.svg",
+          "/artist/kep1er/native/663-8055.svg",
+          "/artist/kep1er/native/663-7181.svg",
+          "/artist/kep1er/native/663-8630.svg",
+          "/artist/kep1er/native/663-8053.svg",
+          "/artist/kep1er/native/663-7179.svg",
+          "/artist/kep1er/native/663-8011.svg"
+        ],
+        "uniqueAdded": [
+          "/artist/kep1er/native/663-3532.svg",
+          "/artist/kep1er/native/663-4370.svg",
+          "/artist/kep1er/native/663-3533.svg",
+          "/artist/kep1er/native/663-4379.svg",
+          "/artist/kep1er/native/663-8876.svg",
+          "/artist/kep1er/native/663-8657.svg",
+          "/artist/kep1er/native/663-8658.svg",
+          "/artist/kep1er/retained-source/roster-nav-home-390.svg",
+          "/artist/kep1er/native/663-3621.svg",
+          "/artist/kep1er/native/663-4467.svg",
+          "/artist/kep1er/native/663-4477.svg",
+          "/artist/kep1er/native/771-1096.svg",
+          "/artist/kep1er/native/663-4576.svg",
+          "/artist/kep1er/native/771-1097.svg",
+          "/artist/kep1er/native/771-1182.svg",
+          "/artist/kep1er/retained-source-20261019/secondary/library-1440/footer-wordmark.svg",
+          "/artist/kep1er/native/663-8542.svg",
+          "/artist/kep1er/native/663-8864.svg",
+          "/artist/kep1er/native/663-5238.svg",
+          "/artist/kep1er/native/663-8866.svg",
+          "/artist/kep1er/native/663-8992.svg",
+          "/artist/kep1er/retained-source/timeline-footer-wordmark-1440.svg",
+          "/artist/kep1er/retained-source/timeline-footer-arrow-1440.svg",
+          "/artist/kep1er/native/663-8646.svg",
+          "/artist/kep1er/native/663-4481.svg",
+          "/artist/kep1er/native/663-8647.svg",
+          "/artist/kep1er/native/663-8719.svg",
+          "/artist/kep1er/retained-source-20261019/secondary/profile-1440/footer-wordmark.svg",
+          "/artist/kep1er/native/663-8729.svg",
+          "/artist/kep1er/native/663-7943.svg"
+        ],
+        "removedBytes": 16218,
+        "addedBytes": 29527
+      }
+    }
+  },
+  "byGroup": [
+    {
+      "slug": "meovv",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "home-with-loading": 5
+        },
+        "wrongHomeSelected": 9
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "izna",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "home-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "home-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "triples",
+      "paths": 29,
+      "before": {
+        "profiles": {
+          "home-with-loading": 24
+        },
+        "wrongHomeSelected": 28
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 24
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "madein",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "home-with-loading": 7
+        },
+        "wrongHomeSelected": 11
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "ifeye",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-with-loading": 6
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "home-with-loading": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "genblue",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "rescene",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "home-with-loading": 5
+        },
+        "wrongHomeSelected": 9
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "unis",
+      "paths": 13,
+      "before": {
+        "profiles": {
+          "home-with-loading": 8
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 8
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "badvillain",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 7
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "qwer",
+      "paths": 9,
+      "before": {
+        "profiles": {
+          "distinct-with-loading": 4
+        },
+        "wrongHomeSelected": 8
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 4
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "vvup",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "youngposse",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "bewave",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "candyshop",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "oddyouth",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "adya",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "geenius",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "tracer",
+      "paths": 9,
+      "before": {
+        "profiles": {
+          "selected-identity": 4
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 4
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "witchx",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "spia",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "udtt",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "client-fragment": 5
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "client-fragment": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "vcha",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "hitgs",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 5
+        },
+        "wrongHomeSelected": 9
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "atheart",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 7
+        },
+        "wrongHomeSelected": 11
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "idle",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "izone",
+      "paths": 17,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 12
+        },
+        "wrongHomeSelected": 16
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 12
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "fromis9",
+      "paths": 14,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 9
+        },
+        "wrongHomeSelected": 13
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 9
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "loona",
+      "paths": 17,
+      "before": {
+        "profiles": {
+          "home-with-loading": 12
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 12
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "everglow",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "rocketpunch",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "cherrybullet",
+      "paths": 15,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 10
+        },
+        "wrongHomeSelected": 14
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 10
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "weeekly",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 7
+        },
+        "wrongHomeSelected": 11
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "wooah",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-other-member-links": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "purplekiss",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "distinct-with-loading": 7
+        },
+        "wrongHomeSelected": 11
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "billlie",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "home-with-loading": 7
+        },
+        "wrongHomeSelected": 11
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "kep1er",
+      "paths": 14,
+      "before": {
+        "profiles": {
+          "home-with-loading": 9
+        },
+        "wrongHomeSelected": 13
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 9
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "newjeans",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "home-with-loading": 5
+        },
+        "wrongHomeSelected": 9
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "babymonster",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "distinct-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "illit",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 9
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "xg",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "selected-identity": 7
+        },
+        "wrongHomeSelected": 1
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "aespa",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-with-loading": 4
+        },
+        "wrongHomeSelected": 6
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 4
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "ive",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-with-loading": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "kissoflife",
+      "paths": 9,
+      "before": {
+        "profiles": {
+          "distinct-with-loading": 4
+        },
+        "wrongHomeSelected": 0
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 4
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "stayc",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-with-loading": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "nmixx",
+      "paths": 12,
+      "before": {
+        "profiles": {
+          "home-with-loading": 7
+        },
+        "wrongHomeSelected": 11
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 7
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "hearts2hearts",
+      "paths": 13,
+      "before": {
+        "profiles": {
+          "home-with-loading": 8
+        },
+        "wrongHomeSelected": 12
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 8
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "kiiikiii",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "home-with-loading": 5
+        },
+        "wrongHomeSelected": 9
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "itzy",
+      "paths": 10,
+      "before": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 4
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 5
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "lesserafim",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 4
+      },
+      "after": {
+        "profiles": {
+          "selected-identity": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "saymyname",
+      "paths": 13,
+      "before": {
+        "profiles": {
+          "home-with-loading": 8
+        },
+        "wrongHomeSelected": 12
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 8
+        },
+        "wrongHomeSelected": 0
+      }
+    },
+    {
+      "slug": "katseye",
+      "paths": 11,
+      "before": {
+        "profiles": {
+          "home-with-loading": 6
+        },
+        "wrongHomeSelected": 10
+      },
+      "after": {
+        "profiles": {
+          "distinct-with-loading": 6
+        },
+        "wrongHomeSelected": 0
+      }
+    }
+  ]
+}

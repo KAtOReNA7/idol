@@ -1,0 +1,331 @@
+{
+  "date": "2026-12-14",
+  "scope": "本机生产构建，Codex 内置浏览器。31 次同址、同宽、同图配对。XG 是无位移的成员目录对照。Hearts2Hearts 首页大字标只在桌面显示。",
+  "method": "匿名只读预览。仅对下列七份原图延迟 1900 毫秒，禁止缓存。图像未完成且 naturalWidth 为 0 时，页面已加载超过 820 毫秒并连续稳定至少 190 毫秒。图像完成解码后再等几何读数稳定 220 毫秒。实际浏览宽度 320、390、1440，视口高 900。表中均为 CSS 像素。",
+  "fields": {
+    "body": "正文可用宽度，扣除滚动条。",
+    "finalBox": "两次构建原图到达后的共同 x、y、宽、高。对比未取整读数相同。",
+    "imageHeight": "图片下载前的预留高度。",
+    "boxDelta": "原图到达后最近一级容器的高度减去到达前高度。",
+    "next": "在图片父元素至上层五级容器的下一个可见兄弟中，按纵向变化最大选取。依次为标签、类名、加载前后的页面 y 和有符号差值。",
+    "frames": "顺序为读取中、原图到达。XG 使用原稿。"
+  },
+  "summary": {
+    "paired": 31,
+    "affectedLogos": [
+      28,
+      0
+    ],
+    "neighborMovedAtLeastPointOnePixel": [
+      14,
+      0
+    ],
+    "maxNeighborShift": [
+      65.719,
+      0
+    ],
+    "unchangedAfterDecode": 31,
+    "overflow": 0
+  },
+  "figma": {
+    "section": "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8442",
+    "frames": 56,
+    "images": 28,
+    "boundsIssues": 0,
+    "originals": [
+      {
+        "group": "genblue",
+        "views": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-1134",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=851-1421"
+        ]
+      },
+      {
+        "group": "atheart",
+        "views": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1168-1095",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1169-3403"
+        ]
+      },
+      {
+        "group": "fromis9",
+        "views": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1219-1102",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1219-1113"
+        ]
+      },
+      {
+        "group": "everglow",
+        "views": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1230-1095",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1230-1106"
+        ]
+      },
+      {
+        "group": "xg",
+        "views": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1719-8302",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1719-8323"
+        ]
+      },
+      {
+        "group": "stayc",
+        "views": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1415-3536",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1415-3551"
+        ]
+      },
+      {
+        "group": "hearts2hearts",
+        "views": [
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=591-1393",
+          "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=591-5764"
+        ]
+      }
+    ]
+  },
+  "targets": [
+    {
+      "id": "everglow-header",
+      "path": "/artists/everglow",
+      "selector": ".eg-header .eg-brand > img",
+      "src": "/artist/everglow/official-20261025/logo.png",
+      "source": "apps/idol-site/components/candidate/everglow-design.tsx",
+      "sourceSize": [
+        2516,
+        371
+      ],
+      "oldAttributes": [
+        1200,
+        120
+      ],
+      "newAttributes": [
+        2516,
+        371
+      ]
+    },
+    {
+      "id": "everglow-footer",
+      "path": "/artists/everglow",
+      "selector": ".eg-footer img",
+      "src": "/artist/everglow/official-20261025/logo.png",
+      "source": "apps/idol-site/components/candidate/everglow-design.tsx",
+      "sourceSize": [
+        2516,
+        371
+      ],
+      "oldAttributes": [
+        100,
+        40
+      ],
+      "newAttributes": [
+        2516,
+        371
+      ]
+    },
+    {
+      "id": "fromis9-footer",
+      "path": "/artists/fromis9",
+      "selector": ".f9-footer img",
+      "src": "/artist/fromis9/official-20261025/logo-original.png",
+      "source": "apps/idol-site/components/candidate/fromis9-design.tsx",
+      "sourceSize": [
+        500,
+        229
+      ],
+      "oldAttributes": [
+        100,
+        40
+      ],
+      "newAttributes": [
+        500,
+        229
+      ]
+    },
+    {
+      "id": "genblue-nav",
+      "path": "/artists/genblue",
+      "selector": ".gb-navigation .gb-brand > img",
+      "src": "/artist/genblue/portraits/company-wordmark.png",
+      "source": "apps/idol-site/components/genblue/bluecut-experience.tsx",
+      "sourceSize": [
+        400,
+        65
+      ],
+      "oldAttributes": [
+        112,
+        17
+      ],
+      "newAttributes": [
+        400,
+        65
+      ]
+    },
+    {
+      "id": "xg-roster",
+      "path": "/artists/xg?section=members",
+      "selector": ".xg-roster-header .xg-roster-brand > img",
+      "src": "/artist/xg/official-profile-mark.svg",
+      "source": "apps/idol-site/components/xg-member-directory.tsx",
+      "sourceSize": [
+        480,
+        170
+      ],
+      "oldAttributes": [
+        54,
+        19.125
+      ],
+      "newAttributes": [
+        54,
+        19.125
+      ]
+    },
+    {
+      "id": "atheart-header",
+      "path": "/artists/atheart",
+      "selector": ".ah-header .ah-brand > img",
+      "src": "/artist/atheart/review-originals/logo.png",
+      "source": "apps/idol-site/components/atheart-artist.tsx",
+      "sourceSize": [
+        1000,
+        248
+      ],
+      "oldAttributes": [
+        null,
+        null
+      ],
+      "newAttributes": [
+        1000,
+        248
+      ]
+    },
+    {
+      "id": "atheart-footer",
+      "path": "/artists/atheart",
+      "selector": ".ah-footer .ah-brand > img",
+      "src": "/artist/atheart/review-originals/logo.png",
+      "source": "apps/idol-site/components/atheart-artist.tsx",
+      "sourceSize": [
+        1000,
+        248
+      ],
+      "oldAttributes": [
+        null,
+        null
+      ],
+      "newAttributes": [
+        1000,
+        248
+      ]
+    },
+    {
+      "id": "hearts2hearts-header",
+      "path": "/artists/hearts2hearts",
+      "selector": ".h2h-header .h2h-brand > img",
+      "src": "/artist/hearts2hearts/logo.svg",
+      "source": "apps/idol-site/components/hearts2hearts-artist.tsx",
+      "sourceSize": [
+        602,
+        70
+      ],
+      "oldAttributes": [
+        null,
+        null
+      ],
+      "newAttributes": [
+        602,
+        70
+      ]
+    },
+    {
+      "id": "hearts2hearts-masthead",
+      "path": "/artists/hearts2hearts",
+      "selector": ".h2h-masthead h1 > img",
+      "src": "/artist/hearts2hearts/logo.svg",
+      "source": "apps/idol-site/components/hearts2hearts-artist.tsx",
+      "sourceSize": [
+        602,
+        70
+      ],
+      "oldAttributes": [
+        null,
+        null
+      ],
+      "newAttributes": [
+        602,
+        70
+      ]
+    },
+    {
+      "id": "stayc-header",
+      "path": "/artists/stayc",
+      "selector": ".sc-header .sc-brand > img",
+      "src": "/artist/stayc/identity/highup-logo.svg",
+      "source": "apps/idol-site/components/stayc-artist.tsx",
+      "sourceSize": [
+        200,
+        60
+      ],
+      "oldAttributes": [
+        null,
+        null
+      ],
+      "newAttributes": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "stayc-footer",
+      "path": "/artists/stayc",
+      "selector": ".sc-footer .sc-footer-mark > img",
+      "src": "/artist/stayc/identity/highup-logo.svg",
+      "source": "apps/idol-site/components/stayc-artist.tsx",
+      "sourceSize": [
+        200,
+        60
+      ],
+      "oldAttributes": [
+        null,
+        null
+      ],
+      "newAttributes": [
+        200,
+        60
+      ]
+    }
+  ],
+  "readings": [
+    {"slot":"everglow-header","width":320,"body":305,"finalBox":[20,22,170,25.063],"before":{"imageHeight":17,"boxDelta":8.063,"next":["NAV","",61,69.063,8.063]},"after":{"imageHeight":25.063,"boxDelta":0,"next":["NAV","",69.063,69.063,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8443","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8445"]},
+    {"slot":"everglow-footer","width":320,"body":305,"finalBox":[20,5809.594,150.979,22.26],"before":{"imageHeight":60.385,"boxDelta":-20.802,"next":["DIV","",5883.261,5870.521,-12.74]},"after":{"imageHeight":22.26,"boxDelta":0,"next":["DIV","",5870.521,5870.521,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8448","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8450"]},
+    {"slot":"fromis9-footer","width":320,"body":305,"finalBox":[22,7023.938,136.844,62.667],"before":{"imageHeight":54.729,"boxDelta":7.938,"next":["DIV","",7088.667,7096.604,7.938]},"after":{"imageHeight":62.667,"boxDelta":0,"next":["DIV","",7096.604,7096.604,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8453","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8455"]},
+    {"slot":"genblue-nav","width":320,"body":305,"finalBox":[20,16,112,18.198],"before":{"imageHeight":17,"boxDelta":1.198,"next":["NAV","",45,46.198,1.198]},"after":{"imageHeight":18.198,"boxDelta":0,"next":["NAV","",46.198,46.198,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8458","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8460"]},
+    {"slot":"xg-roster","width":320,"body":305,"finalBox":[31,22.438,54,19.125],"before":{"imageHeight":19.125,"boxDelta":0,"next":["A","xg-roster-home",8,8,0]},"after":{"imageHeight":19.125,"boxDelta":0,"next":["A","xg-roster-home",8,8,0]},"frames":[]},
+    {"slot":"atheart-header","width":320,"body":305,"finalBox":[94.333,15.615,116,28.76],"before":{"imageHeight":0,"boxDelta":0,"next":["A","ah-home-link",24,24,0]},"after":{"imageHeight":28.76,"boxDelta":0,"next":["A","ah-home-link",24,24,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8463","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8465"]},
+    {"slot":"atheart-footer","width":320,"body":305,"finalBox":[15.229,5024.198,116,28.76],"before":{"imageHeight":0,"boxDelta":28.76,"next":["P","",5050.021,5078.781,28.76]},"after":{"imageHeight":28.76,"boxDelta":0,"next":["P","",5078.781,5078.781,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8470","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8472"]},
+    {"slot":"hearts2hearts-header","width":320,"body":305,"finalBox":[16,25.656,178,20.688],"before":{"imageHeight":0,"boxDelta":0,"next":["BUTTON","h2h-menu-toggle",12,12,0]},"after":{"imageHeight":20.688,"boxDelta":0,"next":["BUTTON","h2h-menu-toggle",12,12,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8477","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8479"]},
+    {"slot":"stayc-header","width":320,"body":305,"finalBox":[20,21.5,110,33],"before":{"imageHeight":0,"boxDelta":0,"next":["NAV","",29.75,29.75,0]},"after":{"imageHeight":33,"boxDelta":0,"next":["NAV","",29.75,29.75,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8494","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8496"]},
+    {"slot":"stayc-footer","width":320,"body":305,"finalBox":[20,8217.667,128,38.396],"before":{"imageHeight":0,"boxDelta":0,"next":["A","",8227.792,8227.792,0]},"after":{"imageHeight":38.396,"boxDelta":0,"next":["A","",8227.792,8227.792,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8507","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8509"]},
+    {"slot":"everglow-header","width":390,"body":375,"finalBox":[20,22,170,25.063],"before":{"imageHeight":17,"boxDelta":8.063,"next":["NAV","",61,69.063,8.063]},"after":{"imageHeight":25.063,"boxDelta":0,"next":["NAV","",69.063,69.063,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8520","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8522"]},
+    {"slot":"everglow-footer","width":390,"body":375,"finalBox":[20,5793.677,192.146,28.323],"before":{"imageHeight":76.854,"boxDelta":-37.271,"next":["DIV","",5886.844,5857.636,-29.208]},"after":{"imageHeight":28.323,"boxDelta":0,"next":["DIV","",5857.636,5857.636,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8525","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8527"]},
+    {"slot":"fromis9-footer","width":390,"body":375,"finalBox":[22,6944.438,140,64.115],"before":{"imageHeight":56,"boxDelta":8.115,"next":["DIV","",7010.438,7018.552,8.115]},"after":{"imageHeight":64.115,"boxDelta":0,"next":["DIV","",7018.552,7018.552,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8530","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8532"]},
+    {"slot":"genblue-nav","width":390,"body":375,"finalBox":[20,16,112,18.198],"before":{"imageHeight":17,"boxDelta":1.198,"next":["NAV","",45,46.198,1.198]},"after":{"imageHeight":18.198,"boxDelta":0,"next":["NAV","",46.198,46.198,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8535","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8537"]},
+    {"slot":"xg-roster","width":390,"body":375,"finalBox":[31,22.438,54,19.125],"before":{"imageHeight":19.125,"boxDelta":0,"next":["A","xg-roster-home",8,8,0]},"after":{"imageHeight":19.125,"boxDelta":0,"next":["A","xg-roster-home",8,8,0]},"frames":[]},
+    {"slot":"atheart-header","width":390,"body":375,"finalBox":[129.333,15.615,116,28.76],"before":{"imageHeight":0,"boxDelta":0,"next":["A","ah-home-link",24,24,0]},"after":{"imageHeight":28.76,"boxDelta":0,"next":["A","ah-home-link",24,24,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8540","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8542"]},
+    {"slot":"atheart-footer","width":390,"body":375,"finalBox":[18.729,5087.594,116,28.76],"before":{"imageHeight":0,"boxDelta":28.76,"next":["P","",5113.417,5142.177,28.76]},"after":{"imageHeight":28.76,"boxDelta":0,"next":["P","",5142.177,5142.177,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8547","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8549"]},
+    {"slot":"hearts2hearts-header","width":390,"body":375,"finalBox":[16,24.083,205,23.833],"before":{"imageHeight":0,"boxDelta":0,"next":["BUTTON","h2h-menu-toggle",12,12,0]},"after":{"imageHeight":23.833,"boxDelta":0,"next":["BUTTON","h2h-menu-toggle",12,12,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8554","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8556"]},
+    {"slot":"stayc-header","width":390,"body":375,"finalBox":[20,21.5,110,33],"before":{"imageHeight":0,"boxDelta":0,"next":["NAV","",29.75,29.75,0]},"after":{"imageHeight":33,"boxDelta":0,"next":["NAV","",29.75,29.75,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8571","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8573"]},
+    {"slot":"stayc-footer","width":390,"body":375,"finalBox":[20,8309.521,128,38.396],"before":{"imageHeight":0,"boxDelta":0,"next":["A","",8319.646,8319.646,0]},"after":{"imageHeight":38.396,"boxDelta":0,"next":["A","",8319.646,8319.646,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8584","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8586"]},
+    {"slot":"everglow-header","width":1440,"body":1425,"finalBox":[132.333,34.698,190,28.01],"before":{"imageHeight":19,"boxDelta":0,"next":["NAV","",26,26,0]},"after":{"imageHeight":28.01,"boxDelta":0,"next":["NAV","",26,26,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8597","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8599"]},
+    {"slot":"everglow-footer","width":1440,"body":1425,"finalBox":[550.031,5344.386,200,29.49],"before":{"imageHeight":80,"boxDelta":-19.448,"next":["DIV","",5338.573,5328.854,-9.719]},"after":{"imageHeight":29.49,"boxDelta":0,"next":["DIV","",5328.854,5328.854,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8602","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8604"]},
+    {"slot":"fromis9-footer","width":1440,"body":1425,"finalBox":[580.531,6712.188,140,64.115],"before":{"imageHeight":56,"boxDelta":0,"next":["DIV","",6711.969,6711.969,0]},"after":{"imageHeight":64.115,"boxDelta":0,"next":["DIV","",6711.969,6711.969,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8607","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8609"]},
+    {"slot":"genblue-nav","width":1440,"body":1425,"finalBox":[16,32,96,15.594],"before":{"imageHeight":14.563,"boxDelta":1.031,"next":["NAV","",78.563,79.594,1.031]},"after":{"imageHeight":15.594,"boxDelta":0,"next":["NAV","",79.594,79.594,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8612","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8614"]},
+    {"slot":"xg-roster","width":1440,"body":1440,"finalBox":[107,23.938,54,19.125],"before":{"imageHeight":19.125,"boxDelta":0,"next":["MAIN","xg-roster-wrap xg-roster-content",67,67,0]},"after":{"imageHeight":19.125,"boxDelta":0,"next":["MAIN","xg-roster-wrap xg-roster-content",67,67,0]},"frames":[]},
+    {"slot":"atheart-header","width":1440,"body":1425,"finalBox":[646.333,15.635,132,32.729],"before":{"imageHeight":0,"boxDelta":0,"next":["A","ah-home-link",22,22,0]},"after":{"imageHeight":32.729,"boxDelta":0,"next":["A","ah-home-link",22,22,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8617","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8619"]},
+    {"slot":"atheart-footer","width":1440,"body":1425,"finalBox":[120,4829.708,132,32.729],"before":{"imageHeight":0,"boxDelta":12.583,"next":["P","",4830.708,4837,6.292]},"after":{"imageHeight":32.729,"boxDelta":0,"next":["P","",4837,4837,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8624","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8626"]},
+    {"slot":"hearts2hearts-header","width":1440,"body":1425,"finalBox":[48,28.771,262,30.458],"before":{"imageHeight":0,"boxDelta":0,"next":["MAIN","",88,88,0]},"after":{"imageHeight":30.458,"boxDelta":0,"next":["MAIN","",88,88,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8631","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8633"]},
+    {"slot":"hearts2hearts-masthead","width":1440,"body":1425,"finalBox":[48,104,720,83.719],"before":{"imageHeight":0,"boxDelta":65.719,"next":["FIGURE","",132,197.719,65.719]},"after":{"imageHeight":83.719,"boxDelta":0,"next":["SPAN","h2h-heart",92,92,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8648","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8650"]},
+    {"slot":"stayc-header","width":1440,"body":1425,"finalBox":[48,24.802,128,38.396],"before":{"imageHeight":0,"boxDelta":0,"next":["NAV","",34.104,34.104,0]},"after":{"imageHeight":38.396,"boxDelta":0,"next":["NAV","",34.104,34.104,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8665","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8667"]},
+    {"slot":"stayc-footer","width":1440,"body":1425,"finalBox":[594.333,7358.479,128,38.396],"before":{"imageHeight":0,"boxDelta":0,"next":["A","",7368.604,7368.604,0]},"after":{"imageHeight":38.396,"boxDelta":0,"next":["A","",7368.604,7368.604,0]},"frames":["https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8678","https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1984-8680"]}
+  ]
+}

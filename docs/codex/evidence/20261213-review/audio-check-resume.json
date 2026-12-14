@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-14",
+  "scope": "Windows 整合生产构建，Codex 内置浏览器。最初的 320 像素批次与同批续测各记一次。正式站和三宽独立复验另计。",
+  "before": {
+    "checks": 3623,
+    "groups": 50,
+    "failed": 1,
+    "shardChecks": 941,
+    "target": {
+      "width": 320,
+      "part": 0,
+      "slug": "everglow",
+      "kind": "mv",
+      "id": "recvxyH5pzrXIE",
+      "members": 6,
+      "identityOk": true,
+      "inlinePlayers": 0,
+      "overflow": 0,
+      "scoreY": 1044,
+      "overlap": false,
+      "mvScopeOk": false,
+      "ok": false
+    }
+  },
+  "resume": {
+    "sameBatch": true,
+    "newAttempt": true,
+    "previouslyPassedGroups": 11,
+    "rerunGroups": [
+      "everglow"
+    ],
+    "sameCases": true,
+    "checks": 67,
+    "failed": 0,
+    "target": {
+      "width": 320,
+      "part": 0,
+      "slug": "everglow",
+      "kind": "mv",
+      "id": "recvxyH5pzrXIE",
+      "members": 6,
+      "identityOk": true,
+      "inlinePlayers": 0,
+      "overflow": 0,
+      "scoreY": 1044,
+      "overlap": false,
+      "mvScopeOk": true,
+      "ok": true,
+      "scoreContext": {
+        "members": 6,
+        "tab": "音源 / MV",
+        "scope": "作品与本曲成员评分",
+        "audio": "专辑音源 · EVERGLOW - Topic",
+        "companion": "观看官方 MV"
+      }
+    }
+  },
+  "change": "只改本机浏览器检查和回归。原规则将仍有六位成员的专辑音源按 MV 分核验。音源需要单独的官方 MV 入口和作品分数，其他作品要求原 MV 标签且没有音源提示。"
+}

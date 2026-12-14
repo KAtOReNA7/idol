@@ -1,0 +1,11 @@
+{
+  "checkedOn": "2026-12-14",
+  "scope": "Codex 内置浏览器 · 本机独立内存 SQLite · AtHeart《3!4!》七张公开成员照及当前个人评分组件。所有分数为合成输入，每轮开始前清空模拟库。",
+  "source": "apps/idol-site/tests/browser/score-server.cjs",
+  "productionWrites": 0,
+  "rows": [
+    {"width":1440,"contentWidth":1425,"result":"7/7 人通过 · 零分、小数、回滚、丢回执、重试与页面重载均已核对 · 设定 1440 px，页面可用 1425 px，横向超出 0 px","checks":"照片与本人入口、双项输入、0 分、小数、数据库回滚、成功但回执丢失、重试、刷新后逐项核对","members":7,"requests":9,"writes":7,"overflow":0},
+    {"width":390,"contentWidth":375,"result":"7/7 人通过 · 零分、小数、回滚、丢回执、重试与页面重载均已核对 · 设定 390 px，页面可用 375 px，横向超出 0 px","checks":"照片与本人入口、双项输入、0 分、小数、数据库回滚、成功但回执丢失、重试、刷新后逐项核对","members":7,"requests":9,"writes":7,"overflow":0},
+    {"width":390,"mode":"逐键手测一次回执丢失","member":"Michi","initial":[0,8.5],"afterLoss":"已评分 1/7 人 · 保存请求 1 次 · 实际写入 1 笔 · Michi 表现 0 / 造型 8.5","afterRetry":"已评分 1/7 人 · 保存请求 2 次 · 实际写入 1 笔 · Michi 表现 0 / 造型 8.5","afterReload":"已评分 1/7 人 · 保存请求 2 次 · 实际写入 1 笔 · Michi 表现 0 / 造型 8.5","fieldValues":["0","8.5"]}
+  ]
+}

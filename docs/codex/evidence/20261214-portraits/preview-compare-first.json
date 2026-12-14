@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-14",
+  "scope": "同一设备 Codex 内置浏览器，两个匿名版本、同一作品 ID 与版本、同一成员顺序、同一画框，响应不缓存。每个宽度两端各 14 个目标位置。仅比较这些图片的实际请求，不计点击放大的原图。",
+  "source": "tests/browser/mv-preview-comparison.cjs",
+  "input": "初始 c0864a00 工作树 614 条，升级版含另两条已获准作品共 616 条。抽查三首在两个版本完全相同。两端均不向浏览器暴露私人记录。",
+  "result": {
+    "status": "passed",
+    "pages": 12,
+    "total": 12,
+    "byWidth": {
+      "390": {
+        "positions": 14,
+        "before": {
+          "transferBytes": 117355594,
+          "encodedBodyBytes": 117351394,
+          "proxyBodyBytes": 117351394,
+          "maxCropError": 0.01021185661011259
+        },
+        "after": {
+          "transferBytes": 1235692,
+          "encodedBodyBytes": 1231492,
+          "proxyBodyBytes": 1231492,
+          "maxCropError": 0.01021185661011259
+        },
+        "savedTransferBytes": 116119902,
+        "reductionPercent": 98.947,
+        "pairs": [
+          {
+            "slug": "tracer",
+            "videoId": "924WxkHMdxU",
+            "workId": "rec28ldfRTrPq2",
+            "positions": 4,
+            "before": {
+              "transferBytes": 48833566,
+              "encodedBodyBytes": 48832366,
+              "proxyBodyBytes": 48832366,
+              "maxCropError": 0.01021185661011259
+            },
+            "after": {
+              "transferBytes": 404618,
+              "encodedBodyBytes": 403418,
+              "proxyBodyBytes": 403418,
+              "maxCropError": 0.01021185661011259
+            }
+          },
+          {
+            "slug": "illit",
+            "videoId": "negtrQu5mTA",
+            "workId": "rec28ldfRTrK64",
+            "positions": 5,
+            "before": {
+              "transferBytes": 40978299,
+              "encodedBodyBytes": 40976799,
+              "proxyBodyBytes": 40976799,
+              "maxCropError": 0.008735062833324037
+            },
+            "after": {
+              "transferBytes": 390118,
+              "encodedBodyBytes": 388618,
+              "proxyBodyBytes": 388618,
+              "maxCropError": 0.008735062833324037
+            }
+          },
+          {
+            "slug": "fromis9",
+            "videoId": "peoZYyEvY-k",
+            "workId": "recvxyOz5XFVzt",
+            "positions": 5,
+            "before": {
+              "transferBytes": 27543729,
+              "encodedBodyBytes": 27542229,
+              "proxyBodyBytes": 27542229,
+              "maxCropError": 0.0069478352864393855
+            },
+            "after": {
+              "transferBytes": 440956,
+              "encodedBodyBytes": 439456,
+              "proxyBodyBytes": 439456,
+              "maxCropError": 0.0069478352864393855
+            }
+          }
+        ]
+      },
+      "1440": {
+        "positions": 14,
+        "before": {
+          "transferBytes": 117355594,
+          "encodedBodyBytes": 117351394,
+          "proxyBodyBytes": 117351394,
+          "maxCropError": 0.014951422029554351
+        },
+        "after": {
+          "transferBytes": 1235692,
+          "encodedBodyBytes": 1231492,
+          "proxyBodyBytes": 1231492,
+          "maxCropError": 0.014951422029554351
+        },
+        "savedTransferBytes": 116119902,
+        "reductionPercent": 98.947,
+        "pairs": [
+          {
+            "slug": "tracer",
+            "videoId": "924WxkHMdxU",
+            "workId": "rec28ldfRTrPq2",
+            "positions": 4,
+            "before": {
+              "transferBytes": 48833566,
+              "encodedBodyBytes": 48832366,
+              "proxyBodyBytes": 48832366,
+              "maxCropError": 0.014951422029554351
+            },
+            "after": {
+              "transferBytes": 404618,
+              "encodedBodyBytes": 403418,
+              "proxyBodyBytes": 403418,
+              "maxCropError": 0.014951422029554351
+            }
+          },
+          {
+            "slug": "illit",
+            "videoId": "negtrQu5mTA",
+            "workId": "rec28ldfRTrK64",
+            "positions": 5,
+            "before": {
+              "transferBytes": 40978299,
+              "encodedBodyBytes": 40976799,
+              "proxyBodyBytes": 40976799,
+              "maxCropError": 0.009943552835750324
+            },
+            "after": {
+              "transferBytes": 390118,
+              "encodedBodyBytes": 388618,
+              "proxyBodyBytes": 388618,
+              "maxCropError": 0.009943552835750324
+            }
+          },
+          {
+            "slug": "fromis9",
+            "videoId": "peoZYyEvY-k",
+            "workId": "recvxyOz5XFVzt",
+            "positions": 5,
+            "before": {
+              "transferBytes": 27543729,
+              "encodedBodyBytes": 27542229,
+              "proxyBodyBytes": 27542229,
+              "maxCropError": 0.007172378540039048
+            },
+            "after": {
+              "transferBytes": 440956,
+              "encodedBodyBytes": 439456,
+              "proxyBodyBytes": 439456,
+              "maxCropError": 0.007172378540039048
+            }
+          }
+        ]
+      }
+    },
+    "failures": []
+  }
+}

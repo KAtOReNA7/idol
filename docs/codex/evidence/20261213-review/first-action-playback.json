@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-14",
+  "scope": "本机 Windows 第 53 轮生产构建，Codex 内置浏览器 1440 × 900。直接打开旧链接，核片名、上传和按钮中心点后按坐标点击，不再等待坐标稳定。正常网络和浏览器缓存，不限制页面脚本。仅验证新按钮下的两个实际播放器。",
+  "previous": "editorial-playback.json",
+  "criteria": [
+    "按旧地址、标题、频道、嵌入编号和播放器内原片地址核对，标题只合并空格与 Unicode NFC。",
+    "静音起播，排除广告，正时间连续两次增加且解码尺寸相同。手选菜单中最高一档后独立读两次，须实际解码至所选画质。",
+    "未离开本站，未出现新的 YouTube 原站标签。取得读数即关闭。登录和独立码率均未测得。"
+  ],
+  "limits": "保留 BEWAVE 首次未取得媒体的记录。仅代表两条本机短播，不重复计入之前的 39 支。未核登录或独立码率。",
+  "attempts": [
+    {
+      "index": 0,
+      "id": "ArzJgb9gJZk",
+      "group": "bewave",
+      "label": "Christmas Eve · 知言 & 允瑟 · Special Clip",
+      "page": "/artists/bewave?section=works&format=mv&media=christmas-eve-special-clip",
+      "login": "未测得",
+      "bitrate": "未测得",
+      "width": 1440,
+      "author": "BEWAVE · 仅供观看",
+      "press": {
+        "x": 329,
+        "y": 362,
+        "hit": true,
+        "scroll": 0
+      },
+      "body": 1440,
+      "embed": "/embed/ArzJgb9gJZk",
+      "auto": {
+        "ok": false,
+        "kind": "auto",
+        "reason": "嵌入框已打开，11 秒内未取得主视频元素。没有解码和进度读数。"
+      },
+      "leftPage": false,
+      "newExternal": 0,
+      "ok": false
+    },
+    {
+      "index": 0,
+      "id": "ArzJgb9gJZk",
+      "group": "bewave",
+      "label": "Christmas Eve · 知言 & 允瑟 · Special Clip",
+      "page": "/artists/bewave?section=works&format=mv&media=christmas-eve-special-clip",
+      "login": "未测得",
+      "bitrate": "未测得",
+      "width": 1440,
+      "author": "BEWAVE · 仅供观看",
+      "press": {
+        "x": 329,
+        "y": 362,
+        "hit": true,
+        "scroll": 0
+      },
+      "body": 1440,
+      "embed": "/embed/ArzJgb9gJZk",
+      "auto": {
+        "ok": true,
+        "played": [
+          0.0188,
+          0.112175
+        ],
+        "decoded": [
+          1920,
+          1080
+        ],
+        "muted": true,
+        "duration": 176.581,
+        "sourceTitle": "BEWAVE (비웨이브) 지언&윤슬 '크리스마스 이브' Special Clip (Prod.지케이(GK)) - YouTube",
+        "playerLinkMatches": true,
+        "ad": false
+      },
+      "options": {
+        "defaultMenu": "画质 1080p",
+        "choices": [
+          "2160p",
+          "1440p",
+          "1080p",
+          "720p",
+          "480p",
+          "360p",
+          "240p",
+          "144p"
+        ],
+        "selected": "2160p",
+        "auto": "自动 (1080p)"
+      },
+      "highest": {
+        "ok": true,
+        "played": [
+          0.021748,
+          0.073257
+        ],
+        "decoded": [
+          3840,
+          2160
+        ],
+        "muted": true,
+        "duration": 176.581,
+        "sourceTitle": "BEWAVE (비웨이브) 지언&윤슬 '크리스마스 이브' Special Clip (Prod.지케이(GK)) - YouTube",
+        "playerLinkMatches": true,
+        "ad": false
+      },
+      "leftPage": false,
+      "newExternal": 0,
+      "ok": true
+    },
+    {
+      "index": 9,
+      "id": "6dYelUvJA3A",
+      "group": "witchx",
+      "label": "BLALA · Moving Mix 4K",
+      "page": "/artists/witchx?section=works&format=mv&media=blala-moving-mix",
+      "login": "未测得",
+      "bitrate": "未测得",
+      "width": 1440,
+      "author": "WITCHX [ 위치스 ] · 仅供观看",
+      "press": {
+        "x": 712,
+        "y": 719,
+        "hit": true,
+        "scroll": 0
+      },
+      "body": 1425,
+      "embed": "/embed/6dYelUvJA3A",
+      "auto": {
+        "ok": true,
+        "played": [
+          0.055216,
+          0.15108
+        ],
+        "decoded": [
+          1280,
+          720
+        ],
+        "muted": true,
+        "duration": 198.061,
+        "sourceTitle": "[ Witchx 위치스 ] 'BLALA' Moving Mix 4K ( 블랄라 교차편집 4K ) - YouTube",
+        "playerLinkMatches": true,
+        "ad": false
+      },
+      "options": {
+        "defaultMenu": "画质 720p",
+        "choices": [
+          "2160p",
+          "1440p",
+          "1080p",
+          "720p",
+          "480p",
+          "360p",
+          "240p",
+          "144p"
+        ],
+        "selected": "2160p",
+        "auto": "自动 (720p)"
+      },
+      "highest": {
+        "ok": true,
+        "played": [
+          0.040406,
+          0.138743
+        ],
+        "decoded": [
+          3840,
+          2160
+        ],
+        "muted": true,
+        "duration": 198.061,
+        "sourceTitle": "[ Witchx 위치스 ] 'BLALA' Moving Mix 4K ( 블랄라 교차편집 4K ) - YouTube",
+        "playerLinkMatches": true,
+        "ad": false
+      },
+      "leftPage": false,
+      "newExternal": 0,
+      "ok": true
+    }
+  ]
+}

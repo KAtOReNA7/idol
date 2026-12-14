@@ -1,0 +1,341 @@
+{
+  "date": "2026-12-14",
+  "method": "Codex 内置浏览器，正式 WorkDetail，独立内存 SQLite。三个 iframe 的内容宽 320、390、1440。未调用正式网站或读取私人记录。",
+  "reverseSource": "AtHeart《3!4!》米奇 · Michi。对历史评分模拟一个不同视频，录入 0 和 8.4 后切换到有公开署名的 b6bSGu1YdRM。点击本人署名照片下的入口。原历史卡内同一个表单继续接收核对操作，返回开始编辑的视频后保存和读回。",
+  "scenarios": {
+    "draft": "保留输入，焦点在还原成员评分。",
+    "saving": "已写入，等待响应。焦点在原成员卡，禁用输入及重复提交。",
+    "retry": "丢失响应，焦点到核对上次保存，原请求逐字节重发。"
+  },
+  "reactTest": {
+    "source": "apps/idol-site/tests/personal-mv-draft.test.cjs",
+    "cases": "AtHeart 与 W!TCHX，各对不同影片、空链接转回原片，检查草稿、保存中、待核对。",
+    "total": 12,
+    "before": 6,
+    "after": 12
+  },
+  "forward": {
+    "passed": 36,
+    "slots": [
+      "card",
+      "native",
+      "personal",
+      "roster"
+    ],
+    "clientWidths": [
+      320,
+      390,
+      1440
+    ],
+    "requests": 60,
+    "writes": 36,
+    "confirmed": 36,
+    "screens": 240,
+    "inputs": 480,
+    "clipped": 0,
+    "overflow": 0,
+    "suffixOverlap": 0,
+    "misplaced": 0
+  },
+  "reverse": {
+    "passed": 9,
+    "slots": [
+      "native"
+    ],
+    "clientWidths": [
+      320,
+      390,
+      1440
+    ],
+    "requests": 12,
+    "writes": 9,
+    "confirmed": 9,
+    "screens": 45,
+    "inputs": 90,
+    "clipped": 0,
+    "overflow": 0,
+    "suffixOverlap": 0,
+    "misplaced": 0
+  },
+  "figma": {
+    "atheart": [
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1169-3128",
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1169-5788"
+    ],
+    "witchx": [
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1099-3828",
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1100-10118"
+    ],
+    "conflict": [
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1926-5534",
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1926-5542"
+    ],
+    "unconfirmed": [
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1926-5574",
+      "https://www.figma.com/design/zeLNExz4TbpWRW3uiahef7/?node-id=1926-5579"
+    ]
+  },
+  "runs": [
+    {
+      "width": 320,
+      "clientWidth": 320,
+      "scenario": "draft",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 233.33334350585938,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 126.33333587646484,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "restore",
+      "writes": 1,
+      "requests": 1,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 320,
+      "clientWidth": 320,
+      "scenario": "saving",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 233.33334350585938,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 126.33333587646484,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "card",
+      "writes": 1,
+      "requests": 1,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 320,
+      "clientWidth": 320,
+      "scenario": "retry",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 233.33334350585938,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 126.33333587646484,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "retry",
+      "writes": 1,
+      "requests": 2,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 390,
+      "clientWidth": 390,
+      "scenario": "draft",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 303.3333435058594,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 161.33334350585938,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "restore",
+      "writes": 1,
+      "requests": 1,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 390,
+      "clientWidth": 390,
+      "scenario": "saving",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 303.3333435058594,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 161.33334350585938,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "card",
+      "writes": 1,
+      "requests": 1,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 390,
+      "clientWidth": 390,
+      "scenario": "retry",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 303.3333435058594,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 161.33334350585938,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "retry",
+      "writes": 1,
+      "requests": 2,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 1440,
+      "clientWidth": 1440,
+      "scenario": "draft",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 488,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 167.4375,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "restore",
+      "writes": 1,
+      "requests": 1,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 1440,
+      "clientWidth": 1440,
+      "scenario": "saving",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 488,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 167.4375,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "card",
+      "writes": 1,
+      "requests": 1,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    },
+    {
+      "width": 1440,
+      "clientWidth": 1440,
+      "scenario": "retry",
+      "entryTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 488,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "creditTarget": {
+        "name": "给米奇 · Michi评分",
+        "width": 167.4375,
+        "height": 44,
+        "at24": true,
+        "at44": true
+      },
+      "belowPhoto": true,
+      "focus": "retry",
+      "writes": 1,
+      "requests": 2,
+      "confirmed": 1,
+      "identical": true,
+      "readback": [
+        0,
+        8.4
+      ]
+    }
+  ]
+}
